@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "reel-lens": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python=3.13",
+        "reel-lens-mcp==0.5.3"
+      ],
+      "env": {}
+    }
+  }
+}
