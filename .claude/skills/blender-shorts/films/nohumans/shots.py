@@ -168,13 +168,13 @@ def I2():  # your cat? fine
     def up(t): p(t,.0,0,14*math.sin(t*1.5)-10,4+3*math.sin(t*1.1),.7);e.rotation_euler=(0,0,rad(24));shotcam(c,(.16-.06*t,-2.62+.10*t,.90),(.09,-1.12,.70),t,42,(0,-1.32,.78),.5,0,18)
     return up,D
 def J1():  # the heating is off
-    world((.30,.42,.60),.5);wl=paint((.30,.32,.32));wall(5,2.7,wl,(0,1.0,0),0,(.5,1.5,1.4,1.2),plain((.6,.6,.58),.5));floor(6,5,wood((.16,.09,.05),(.08,.04,.02),1,.5),(0,-1,0));pic(6,6,TXT+'garden.png',(.8,4.5,2),(90,0,0),em=.9);wm=plain((.66,.66,.63),.45,.2);par([box(.10,.12,.62,wm,((i-4)*.115,0,.40),bev=.04,seg=4) for i in range(9)]+[box(1.1,.06,.06,wm,(0,0,.12)),box(1.1,.06,.06,wm,(0,0,.68))],empty((.5,.88,0)));sn=plain((.85,.89,.94),.75);land.grid(-.35,1.35,.70,1.0,60,20,lambda X,Y:.85+.05*np.exp(-((X-.5)/.6)**2)+.012*land.pnoise(X*9,Y*9),sn);fl_=land.grid(-1.6,2.4,-.5,.98,90,50,lambda X,Y:.10*np.exp(-((X-.5)/.75)**2-((Y-.85)/.45)**2)-.012+.008*land.pnoise(X*8,Y*8),sn);rn=np.random.default_rng(3);S_=[(ball(rn.uniform(.004,.009),sn),V((rn.uniform(-.9,1.8),rn.uniform(-.9,1.6),0)),rn.random(),rn.uniform(0,6.28)) for _ in range(260)];ic=thinglass((.86,.94,1),1.31);[limb([(-.15+i*.10,.90,.86),(-.15+i*.10,.90,.80),(-.15+i*.10,.90,.86-rn.uniform(.08,.24))],[.013,.010,.001],ic) for i in range(14)];area((-1.4,-1.6,2.0),(.4,.6,1),.9,34,(.75,.86,1));area((.5,1.6,1.7),(.4,0,.8),1.0,40,(.8,.9,1));c=cam((0,-2,1.3),(.4,.8,1),46,2,3.5);D=1.15
+    world((.30,.42,.60),.5);wl=paint((.30,.32,.32));wall(5,2.7,wl,(0,1.0,0),0,(.5,1.5,1.4,1.2),plain((.6,.6,.58),.5));floor(6,5,wood((.16,.09,.05),(.08,.04,.02),1,.5),(0,-1,0));pic(9,9,TXT+'garden.png',(.8,-30,2),(90,0,0),em=.0);box(14,.05,10,glow((.46,.56,.70),.95),(.8,13,3),bev=0);land.grid(-7,9,2,13,40,40,lambda X,Y:.3+.05*Y+.10*land.pnoise(X,Y),plain((.62,.70,.82),.9));dkb=plain((.05,.055,.07),.9);[land.tree((x,y,.4),h_,i,leaves=0,bark=dkb) for i,(x,y,h_) in enumerate(((-.9,6.5,3.6),(1.9,8.5,4.4),(3.2,6.8,3.2),(.6,11,5)))];wm=plain((.66,.66,.63),.45,.2);par([box(.10,.12,.62,wm,((i-4)*.115,0,.40),bev=.04,seg=4) for i in range(9)]+[box(1.1,.06,.06,wm,(0,0,.12)),box(1.1,.06,.06,wm,(0,0,.68))],empty((.5,.88,0)));sn=plain((.85,.89,.94),.75);land.grid(-.35,1.35,.70,1.0,60,20,lambda X,Y:.85+.05*np.exp(-((X-.5)/.6)**2)+.012*land.pnoise(X*9,Y*9),sn);fl_=land.grid(-1.6,2.4,-.5,.98,90,50,lambda X,Y:.10*np.exp(-((X-.5)/.75)**2-((Y-.85)/.45)**2)-.012+.008*land.pnoise(X*8,Y*8),sn);rn=np.random.default_rng(3);S_=[(ball(rn.uniform(.004,.009),sn),V((rn.uniform(-.9,1.8),rn.uniform(-.9,1.6),0)),rn.random(),rn.uniform(0,6.28)) for _ in range(260)];ic=thinglass((.86,.94,1),1.31);[limb([(-.15+i*.10,.90,.86),(-.15+i*.10,.90,.80),(-.15+i*.10,.90,.86-rn.uniform(.08,.24))],[.013,.010,.001],ic) for i in range(14)];area((-1.4,-1.6,2.0),(.4,.6,1),.9,34,(.75,.86,1));area((.5,1.6,1.7),(.4,0,.8),1.0,40,(.8,.9,1));c=cam((0,-2,1.3),(.4,.8,1),46,2,3.5);D=1.15
     def up(t):
         for o,p,r,f in S_: u=(r+t*.22)%1;o.location=p+V((.08*math.sin(u*8+f),.05*math.cos(u*7+f),2.5*(1-u)))
         shotcam(c,(.10+.10*t,-1.75+.1*t,1.22),(.45,.8,.98),t,50,(.5,.85,.9),.7,0,19)
     return up,D
 def J2():  # even the cockroaches freeze
-    world((.35,.48,.68),.5);e,ms=scan('roach',.075,faces=200000);fr=[ms[0]];sn=plain((.86,.90,.95),.7);land.grid(-.35,.35,-.3,.5,110,110,lambda X,Y:.006*land.pnoise(X*14,Y*14)+.003*land.pnoise(X*45,Y*45)-.004,sn);ic=thinglass((.90,.96,1),1.31);rn=np.random.default_rng(5);bpy.context.view_layer.update();M=ms[0];v=np.empty(len(M.data.vertices)*3,np.float32);M.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);top=v[v[:,2]>v[:,2].max()*.35];Q=top[rn.integers(0,len(top),900)];cr=plain((.90,.94,1),.35,0,.5);me=bpy.data.meshes.new('cr');bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=1,radius=.00062);bm.to_mesh(me);bm.free();me.materials.append(cr);K=[(link(bpy.data.objects.new('c',me)),V(q),rn.uniform(.3,1.6),rn.uniform(0,.9)) for q in Q];[setattr(o,'parent',e) for o,_,_,_ in K];S_=[(ball(rn.uniform(.0007,.0016),sn),V((rn.uniform(-.12,.12),rn.uniform(-.12,.2),0)),rn.random()) for _ in range(120)];area((-.2,-.25,.3),(0,0,.01),.15,1.5,(1,.95,.9));area((.25,.2,.2),(0,0,.01),.15,1.6,(.5,.72,1));c=cam((0,-.2,.08),(0,0,.01),34,.2,5);c.data.clip_start=.002;D=2.3
+    world((.35,.48,.68),.5);e,ms=scan('roach',.075,faces=200000);fr=[ms[0]];sn=plain((.86,.90,.95),.7);land.grid(-.35,.35,-.3,.5,110,110,lambda X,Y:.006*land.pnoise(X*14,Y*14)+.003*land.pnoise(X*45,Y*45)-.004,sn);ic=thinglass((.90,.96,1),1.31);rn=np.random.default_rng(5);bpy.context.view_layer.update();M=ms[0];v=np.empty(len(M.data.vertices)*3,np.float32);M.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);top=v[v[:,2]>v[:,2].max()*.35];Q=top[rn.integers(0,len(top),2200)];cr=plain((.90,.94,1),.35,0,.5);me=bpy.data.meshes.new('cr');bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=1,radius=.00036);bm.to_mesh(me);bm.free();me.materials.append(cr);K=[(link(bpy.data.objects.new('c',me)),V(q),rn.uniform(.3,1.6),rn.uniform(0,.9)) for q in Q];[setattr(o,'parent',e) for o,_,_,_ in K];S_=[(ball(rn.uniform(.0007,.0016),sn),V((rn.uniform(-.12,.12),rn.uniform(-.12,.2),0)),rn.random()) for _ in range(120)];area((-.2,-.25,.3),(0,0,.01),.15,1.5,(1,.95,.9));area((.25,.2,.2),(0,0,.01),.15,1.6,(.5,.72,1));c=cam((0,-.2,.08),(0,0,.01),34,.2,5);c.data.clip_start=.002;D=2.3
     def up(t):
         for o,q,s,g in K: k=sm((t-.2-g)/.4);o.location=q;o.scale=[max(1e-3,s*k)]*3
         for o,p,r in S_: u=(r+t*.5)%1;o.location=p+V((.01*math.sin(u*9),0,.16*(1-u)))
@@ -191,7 +191,7 @@ def K2():  # or they don't make it: an empty bowl, a collar
 def L1():  # deer in the avenue
     land.daysky(16,150,.13,3.2,.6,col=(1,.85,.65));avenue(1,0,11,5,cars=1,gr=1.4);H=[]
     for i,(x,y,rz,ph) in enumerate(((-1.6,8.5,18,.1),(1.5,11.0,-10,.45))): e,p=quad('deer',1.3 if i==0 else .9);e.location=(x,y,0);H.append((e,p,x,y,rz,ph))
-    [sapling(x,y,h,i) for i,(x,y,h) in enumerate(((-5.2,14,4.5),(5.4,18,5),(-5,30,6)))];area((-5,2,4),(-1,8,1),2,260,(1,.88,.68));c=cam((0,0,1.5),(0,9,1.4),46,8,4);D=1.65
+    [sapling(x,y,h,i) for i,(x,y,h) in enumerate(((-5.2,14,4.5),(5.4,18,5),(-5,30,6)))];area((-5,2,4),(-1,8,1),2,600,(1,.88,.68));c=cam((0,0,1.5),(0,9,1.4),46,8,4);D=1.65
     def up(t):
         for e,p,x,y,rz,ph in H: u=t*.62+ph;e.location=(x+.30*t*math.sin(rad(rz)),y-.80*t,0);e.rotation_euler=(0,0,rad(rz));p(t,u,.8,10*math.sin(t*1.3+ph*5),2)
         shotcam(c,(.7-.2*t,.3+.2*t,1.35),(-.35,9,2.0),t,52,(-1.4,7.6,1.5),.8,0,23)
@@ -217,10 +217,10 @@ def M1():  # the wheel at Pripyat
         shotcam(c,(-1.4+.3*t,-1.5+.3*t,1.7),(1.1,24,10.4),t,62,(1.5,22,8),1,0,25)
     return up,D
 def M2():  # an empty classroom
-    world((.40,.46,.52),.35);wl=land.ground((.30,.34,.30),(.42,.42,.36),2.5,.01,.9);wall(7,3,wl,(0,4.6,0),0,(-1.2,1.7,1.7,1.5),plain((.35,.36,.33),.9));wall(9,3,wl,(-3,2,0),90);wall(9,3,wl,(3,2,0),-90);floor(8,9,land.ground((.13,.10,.07),(.22,.19,.14),3,.02),(0,2,0));box(2.6,.05,1.1,plain((.03,.07,.05),.7),(1.3,4.55,1.6));pic(8,8,TXT+'garden.png',(-1.6,9,2.4),(90,0,0),em=1.6);wd=wood((.30,.20,.12),(.18,.11,.06),1,.8);rn=np.random.default_rng(3)
+    world((.40,.46,.52),.35);wl=land.ground((.30,.34,.30),(.42,.42,.36),2.5,.01,.9);wall(7,4.4,wl,(0,4.6,0),0,(-1.2,1.7,1.7,1.5),plain((.35,.36,.33),.9));wall(9,4.4,wl,(-3,2,0),90);wall(9,4.4,wl,(3,2,0),-90);floor(8,9,land.ground((.13,.10,.07),(.22,.19,.14),3,.02),(0,2,0));box(2.6,.05,1.1,plain((.03,.07,.05),.7),(1.3,4.55,1.6));pic(8,8,TXT+'garden.png',(-1.6,9,2.4),(90,0,0),em=1.6);wd=wood((.30,.20,.12),(.18,.11,.06),1,.8);rn=np.random.default_rng(3)
     for i in range(3):
         for j in range(3): x,y=(i-1)*1.5+rn.normal(0,.1),.7+j*1.25;t_=table((x,y,0),.95,.5,.70,wd);t_.rotation_euler=(0,0,rad(rn.normal(0,9)));ch=chair((x+.1,y-.55,0),180+rn.normal(0,25),wd);(setattr(ch,'rotation_euler',(rad(88),0,rad(40))),setattr(ch,'location',(x+.4,y-.5,.2))) if (i+j)%4==1 else None
-    pp=plain((.62,.58,.48),.9);[box(.21,.29,.002,pp,(rn.uniform(-2.3,2.3),rn.uniform(-.6,4),.004+.001*i),(0,0,rn.uniform(0,180)),bev=0) for i in range(46)];gm=land.grassmat();land.blades(np.stack([rn.uniform(-2.8,2.8,1200),rn.uniform(2.8,4.5,1200),np.zeros(1200)],1),.20,gm,.004,.4);v,g=vines(-1.1,1.1,2.6,4,3,260);v.location=(-1.2,4.62,.3);area((-1.4,4.0,2.4),(-.5,1,0),1.0,75,(1,.9,.74),120);area((1.8,-.8,2.4),(0,2,.6),.8,14,(.6,.75,1));c=cam((0,-1,1.4),(0,3,1),54,3,4);D=1.35
+    pp=plain((.62,.58,.48),.9);[box(.21,.29,.002,pp,(rn.uniform(-2.3,2.3),rn.uniform(-.6,4),.004+.001*i),(0,0,rn.uniform(0,180)),bev=0) for i in range(46)];gm=land.grassmat();land.blades(np.stack([rn.uniform(-2.8,2.8,1200),rn.uniform(2.8,4.5,1200),np.zeros(1200)],1),.20,gm,.004,.4);v,g=vines(-1.1,1.1,2.6,4,3,260);v.location=(-1.2,4.62,.3);area((-1.4,4.0,2.4),(-.5,1,0),1.0,75,(1,.9,.74),120);area((1.8,-.8,2.4),(0,2,.6),.8,60,(.6,.75,1));c=cam((0,-1,1.4),(0,3,1),54,3,4);D=1.35
     def up(t): shotcam(c,(.5-.15*t,-1.2+.25*t,1.35),(-.15,3.2,.98),t,58,(0,2,.8),.9,0,26)
     return up,D
 def N1():  # scientists counted
@@ -242,7 +242,7 @@ def N2():  # seven times more wolves
     return up,D
 def N3():  # eye to eye
     pripyat();[land.tree((x,y,0),h,i,leaves=5000,mat=land.leafmat((.09,.09,.02),(.22,.17,.05))) for i,(x,y,h) in enumerate(((-3.5,9,7),(3.6,11,8),(0,16,9)))];e,p=quad('wolf',2.4);e.location=(0,2,0);area((-1.6,-.2,1.9),(0,1.2,.9),.7,30,(1,.86,.66));area((1.5,2.6,1.7),(0,1.4,.9),.6,34,(.6,.76,1));c=cam((0,0,1),(0,1.3,.9),36,1.4,2.8);D=1.65
-    def up(t): p(t,0,0,-10+10*sm((t-.2)/.5),8,.1,.05);k=sm(t/1.6);shotcam(c,(.22-.12*k,lr(-.15,.25,k),.98),(0,1.35,.90),t,34,(0,1.0,.90),.5,0,29)
+    def up(t): p(t,0,0,-10+10*sm((t-.2)/.5),8,.1,.05);k=sm(t/1.6);shotcam(c,(.95-.25*k,lr(-.75,-.30,k),1.02),(.02,1.30,.90),t,30,(.05,1.05,.95),.5,0,29)
     return up,D
 def O1():  # thousands of years on
     land.daysky(22,150,.14,3.4,.6,col=(1,.9,.75));avenue(2,0,14,5,cars=0,gr=2.2,hmul=.8);rn=np.random.default_rng(6)
@@ -266,7 +266,7 @@ def O2():  # most buildings are gone
         for e,g_ in T: e.scale=[max(.02,sm((t-g_)/.9)) if g_ else 1]*3
         shotcam(c,(-1+.5*t,-8.5+.6*t,2.6),(0,14,8.2),t,60,(0,12,5),1.2,0,31)
     return up,D
-def spaceset(sd=(-.6,-.6,.5),rz=30): space_world(1.7,rz);sun(sd,5.0,(1,.96,.9),.3);area((6,3,-3),(0,0,0),5,260,(.35,.5,1));e=voyager();return e
+def spaceset(sd=(-.6,-.6,.5),rz=30): space_world(3.0,rz);sun(sd,5.0,(1,.96,.9),.3);area((6,3,-3),(0,0,0),5,700,(.35,.5,1));e=voyager();return e
 def P1():  # one thing keeps going
     e=spaceset(rz=140);e.rotation_euler=(rad(70),rad(20),rad(-40));c=cam((0,-20,0),(0,0,0),40,20,8);D=2.2
     def up(t): e.location=(3.6-1.6*t,18-3*t,1.2+.4*t);e.rotation_euler=(rad(70),rad(20),rad(-40+3*t));shotcam(c,(0,-20,0),(0,0,0),t,40,e.location,.5,0,32)
@@ -277,7 +277,7 @@ def P2():  # Voyager
     return up,D
 def Q1():  # music on a golden record
     e=spaceset((-.5,-.8,.45),60);c=cam((0,-2,0),(0,-.9,-.36),30,1,4);D=1.2;area((-.9,-2.2,.6),(0,-.9,-.36),.5,16,(1,.85,.6));area((.8,-1.9,-.9),(0,-.9,-.36),.4,9,(.45,.65,1))
-    def up(t): e.rotation_euler=(0,0,rad(-8+6*t));shotcam(c,(.30-.12*t,-1.72+.08*t,-.18),(.0,-.90,-.355),t,32,(0,-.9,-.36),.2,0,34)
+    def up(t): e.rotation_euler=(0,0,rad(-8+6*t));shotcam(c,(.30-.12*t,-1.72+.08*t,-.18),(-.06,-.90,-.355),t,37,(0,-.9,-.36),.2,0,34)
     return up,D
 def Q2():  # hellos: four faces, as we were
     N=['mum','guy','wo2','doc'];world((.06,.05,.05),.5);H=[];X=[]
@@ -294,7 +294,7 @@ def R1():  # the last sound of us
     return up,D
 def R2():  # between the stars
     e=spaceset((-.6,-.3,.6),100);c=cam((0,-20,0),(0,0,0),40,20,8);D=4.4
-    def up(t): k=t/4.3;e.location=(lr(-1.2,3.0,k),lr(-4,70,k**1.4),lr(-.8,6.5,k));e.rotation_euler=(rad(-70),rad(16),rad(20+6*t));shotcam(c,(0,-15,0),(0,0,.6),t,44,e.location,.5,2*math.sin(t*.4),37)
+    def up(t): k=t/4.3;e.location=(lr(-1.2,3.0,k),lr(-4,40,k**1.4),lr(-.8,6.5,k));e.rotation_euler=(rad(-70),rad(16),rad(20+6*t));shotcam(c,(0,-15,0),(0,0,.6),t,44,e.location,.5,2*math.sin(t*.4),37)
     return up,D
 FN=dict(A=A,B=B,C1=C1,C2=C2,D1=D1,D2=D2,D3=D3,E1=E1,E2=E2,F1=F1,F2=F2,F3=F3,G1=G1,G2=G2,H1=H1,H2=H2,I1=I1,I2=I2,J1=J1,J2=J2,K1=K1,K2=K2,L1=L1,L2=L2,M1=M1,M2=M2,N1=N1,N2=N2,N3=N3,O1=O1,O2=O2,P1=P1,P2=P2,Q1=Q1,Q2=Q2,R1=R1,R2=R2)
 SPEED=1.0

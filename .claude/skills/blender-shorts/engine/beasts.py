@@ -120,10 +120,10 @@ def quad(kind='wolf',fine=1):
     if K.get('stripes'): sh=lambda P:np.clip(np.sin(np.abs(P[:,0])/k*17)*3-1,0,1)*(P[:,2]>.0)
     fur(hd,int(9000*fine),FL*.42,.0008*S+.0002,f1,(0,1,.12),.86,4,lambda P:np.clip((P[:,2]+.20*k)/(.12*k)+.5,0,1)*(P[:,1]>tip+.13*k),.05,HD);fur(hd,int(6000*fine),FL*.42,.0008*S+.0002,f2,(0,1,-.15),.84,5,lambda P:np.clip(.5-(P[:,2]+.20*k)/(.12*k),0,1)*(P[:,1]>tip+.12*k),.05,HD)
     if K.get('stripes'): fur(hd,int(3500*fine),FL*.42,.0010*S+.0002,fd,(0,1,.12),.86,6,sh,.04,HD)
-    nz=ball(.125*k,plain((.012,.009,.009),.25,0,.7),(0,tip+.02*k,-.22*k),(1.05,.75,.80));nz.parent=HD
+    nz=ball((.125 if kind!='wolf' else .100)*k,plain((.012,.009,.009),.25,0,.7),(0,tip+.02*k,-.22*k),(1.05,.75,.80));nz.parent=HD
     for s in(-1,1):
-        o=ball(.105*k if kind!='cat' else .15*k,plain(K['eye'],.05,0,1) if kind in('deer','shrew') else eyeball(.001,K['eye'],(0,0,0),HD).data.materials[0] if 0 else plain(K['eye'],.05,0,1),(s*.315*k,-.80*k,.075*k));o.parent=HD
-        if kind not in('deer','shrew'): p=ball(.058*k if kind!='cat' else .075*k,plain((.003,.003,.003),.03,0,1),(s*.345*k,-.865*k,.085*k),(1,1,1.0 if kind!='cat' else 1.5));p.parent=HD
+        ew=1 if kind not in('wolf','dog') else .78;o=ball(.105*k*ew if kind!='cat' else .15*k,plain(K['eye'],.05,0,1) if kind in('deer','shrew') else eyeball(.001,K['eye'],(0,0,0),HD).data.materials[0] if 0 else plain(K['eye'],.05,0,1),(s*(.315 if ew==1 else .265)*k,-.80*k,.075*k));o.parent=HD
+        if kind not in('deer','shrew'): p=ball(.058*k*ew if kind!='cat' else .075*k,plain((.003,.003,.003),.03,0,1),(s*(.345 if ew==1 else .288)*k,-.80*k-.065*k*ew,.085*k),(1,1,1.0 if kind!='cat' else 1.5));p.parent=HD
         me=bpy.data.meshes.new('ear');n=8;v=[];F=[];E=K['ear']
         for i in range(n+1):
             for j in range(n+1): u=i/n;a=lr(-1.15,1.15,j/n);w=E*.36*math.sin(math.pi*min(1,.22+u*.78))**(.7 if kind in('shrew','deer') else .95);v.append((w*math.sin(a),-w*.55*math.cos(a),u*E))
