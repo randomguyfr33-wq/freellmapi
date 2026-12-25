@@ -58,7 +58,7 @@ else:
     if st:
         from PIL import Image
         f = [f'{W}/{"hd" if hd else "st"}/{a[0]}_{t}.png' for a in A for t in a[1].split(',')]; f = [p for p in f if os.path.exists(p) and os.path.getmtime(p) > old]; S = Image.new('RGB', (360 * min(5, max(1, len(f))), 640 * ((len(f) + 4) // 5 or 1)))
-        for i, p in enumerate(f): S.paste(Image.open(p).convert('RGB'), (i % 5 * 360, i // 5 * 640))
+        for i, p in enumerate(f): S.paste(Image.open(p).convert('RGB').resize((360, 640)), (i % 5 * 360, i // 5 * 640))
         S.save(W + f'/{mode}.jpg', quality=90); print([os.path.basename(p) for p in f], W + f'/{mode}.jpg')
     elif dr:
         from PIL import Image, ImageDraw

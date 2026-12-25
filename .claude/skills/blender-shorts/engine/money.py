@@ -120,7 +120,7 @@ def briefcase(loc=(0,0,0),rz=0,open=105,full=1):
         return par(q,p)
     par([shell(h,empty())],e);L=empty((0,d/2,h+.004),(180-open,0,0));sh=shell(.045,empty((0,-d/2,0)));sh.rotation_euler=(0,0,0);sh.location=(0,d/2,0);L.rotation_euler=(rad(-open+180),0,0);sh.parent=L
     # the lid is a second, shallow tray that hinges up behind the case
-    sh.location=(0,d/2,0);L.location=(0,d/2,h+.002);L.rotation_euler=(rad(180-open),0,0);L.parent=e
+    sh.location=(0,d/2,0);L.location=(0,d/2,h+.002);L.rotation_euler=(rad(180-open),0,0);L.parent=e;e['lid']=L.name
     for x in(-.14,.14): par([box(.045,.008,.028,me_,(x,-d/2-.003,h*.72),bev=.003)],e)
     if full:
         rn=np.random.default_rng(5);X=[];A=[];nz=int(9*full)
@@ -129,3 +129,39 @@ def briefcase(loc=(0,0,0),rz=0,open=105,full=1):
                 for j in(-1,1): X.append((-.2065+i*.0826+rn.normal(0,.0012),j*.0855+rn.normal(0,.001),.0125+BH/2+z*(BH+.0004)));A.append(math.pi/2+rn.normal(0,.012))
         c=cash(X,yaw(A));c.parent=e
     return e
+def lid(e,deg): bpy.data.objects[e['lid']].rotation_euler=(rad(180-deg),0,0)   # open the case by this many degrees
+def setpts(o,P,Q=None,S=None):  # move the points of an instances() object
+    me=o.data;me.vertices.foreach_set('co',np.asarray(P,np.float32).ravel())
+    if Q is not None: me.attributes['rot'].data.foreach_set('value',np.asarray(Q,np.float32).ravel())
+    if S is not None: me.attributes['sc'].data.foreach_set('value',np.asarray(S,np.float32))
+    me.update()
+def spinq(ax,a):  # rotation by angle a about axis ax, for arrays
+    ax=np.asarray(ax,float);ax=ax/np.linalg.norm(ax,axis=1,keepdims=True);a=np.asarray(a)/2;return np.concatenate([np.cos(a)[:,None],ax*np.sin(a)[:,None]],1)
+def settle(o,t,x,y,z,T=1.0,a0=82,turn=2.4):  # a spun coin wobbles and falls flat on height z
+    k=cl(t/T);a=rad(a0)*(1-k)**.62;f=2*math.pi*(turn*t+turn*1.3*t*t);o.rotation_mode='QUATERNION';o.rotation_quaternion=Quaternion((math.cos(f),math.sin(f),0),a)@Quaternion((0,0,1),-f*.92);o.location=(x,y,z+CR*math.sin(a)+CH/2*math.cos(a))
+def hid(e,v):
+    for o in [e]+list(e.children_recursive): o.hide_render=v
+def flipcard(a,b,loc,rz=0,s=.12,head='DAY'):  # a day card that whips round and shows the next day: call f(t,start)
+    A,B=daycard(a,loc,rz,s,head),daycard(b,loc,rz,s,head)
+    def f(t,t0,d=.32):
+        k=sm((t-t0)/d)
+        for e in(A,B): e.rotation_euler=(0,0,rad(rz+360*k))
+        hid(A,k>=.25);hid(B,k<.25)
+    return f
+def doubling(n,z,gap=.0215,seed=0):  # n coins lying in a tight field, nearest the middle first; returns f(t,times): the count doubles at each time, every new coin hops out of an old one
+    C=[(i*gap+(j%2)*gap/2,j*gap*.866) for i in range(-14,15) for j in range(-14,15)];C.sort(key=lambda p:math.hypot(*p)+.001*math.atan2(p[1],p[0]));C=C[:n];rn=np.random.default_rng(seed);O=[coin((x+rn.normal(0,.0008),y+rn.normal(0,.0008),z+CH/2),(0,0,rn.uniform(0,360)),64,1.2) for x,y in C];H=[(o.location.copy(),o.rotation_euler.copy()) for o in O]
+    def f(t,at,d=.24):
+        for i,o in enumerate(O):
+            if not i: continue
+            g=int(math.log2(i));p=i-2**g
+            if g>=len(at) or t<at[g]: o.hide_render=True;continue
+            o.hide_render=False;k=cl((t-at[g])/d);a,b=H[p][0],H[i][0];e=1-(1-k)**2;o.location=a.lerp(b,e)+V((0,0,(.012+.45*(a-b).length)*4*k*(1-k)));o.rotation_euler=(2*math.pi*k*(1 if (b-a).y<0 else -1),0,H[i][1].z)
+    f.coins=O;return f
+def glassy(tint=(.93,.97,.96)):  # light glass that costs almost nothing to render
+    m=bpy.data.materials.new('glass');m.use_nodes=True;t=m.node_tree;N=t.nodes;L=t.links;N.clear();o=N.new('ShaderNodeOutputMaterial');a=N.new('ShaderNodeBsdfTransparent');a.inputs[0].default_value=(*tint,1);g=N.new('ShaderNodeBsdfGlossy');g.inputs['Roughness'].default_value=.03;f=N.new('ShaderNodeLayerWeight');f.inputs[0].default_value=.5;p=N.new('ShaderNodeMath');p.operation='POWER';p.inputs[1].default_value=3;q=N.new('ShaderNodeMath');q.operation='MULTIPLY_ADD';q.inputs[1].default_value=.45;q.inputs[2].default_value=.035;L.new(f.outputs['Facing'],p.inputs[0]);L.new(p.outputs[0],q.inputs[0]);x=N.new('ShaderNodeMixShader');L.new(q.outputs[0],x.inputs[0]);L.new(a.outputs[0],x.inputs[1]);L.new(g.outputs[0],x.inputs[2]);L.new(x.outputs[0],o.inputs[0]);return m
+def jar(n=512,r=.041,h=.125,seed=0):  # glass jar with n pennies (512 fill about a third of a litre)
+    g=glassy();P=[lathe([(0,.001),(r*.93,.001),(r,.006),(r,h*.80),(r*.86,h*.90),(r*.86,h),(r*.82,h),(r*.82,h*.9),(r*.96,h*.79),(r*.96,.008),(0,.006)],g),lathe([(r*.86,h),(r*.90,h+.002),(r*.90,h+.006),(r*.84,h+.006)],g)];rn=np.random.default_rng(seed);fill=n*7.0e-7/(math.pi*(r*.95)**2);a=rn.random(n)*6.28;q=(r*.95-CR*.92)*np.sqrt(rn.random(n));q=np.where(rn.random(n)<.45,(r*.95-CR*.92)*rn.uniform(.93,1,n),q);X=np.stack([q*np.cos(a),q*np.sin(a),.010+fill*np.sort(rn.random(n))],-1);P.append(instances(X,quats(np.tile([0,0,1.],(n,1)),32,rn),stash(coin(n=40,shine=1.1))));P.append(cyl(r*.80,r*.80,fill*.92,plain((.12,.05,.03),.5,.6),(0,0,.009+fill*.44)));return par(P,empty())
+def bucket(c=(.10,.22,.42),fill=1,seed=0):  # 32,768 pennies fill one like this to the brim (and weigh 82 kg)
+    P=[lathe([(0,0),(.105,0),(.145,.25),(.153,.253),(.153,.262),(.146,.262),(.138,.245),(.10,.01),(0,.01)],plain(c,.32)),lathe([(.143,.20),(.149,.202),(.149,.210),(.144,.212)],plain(c,.32))]
+    if fill: f=lambda x,y:.226+.055*(1-np.minimum(1,np.hypot(x,y)/.135)**2)+.004*rough(x,y,.12,seed);P.append(heap(f,disc(.124),ext=(-.088,.088,-.088,.088),layers=6,seed=seed))
+    k=plain((.55,.56,.58),.3,1);H=empty((0,0,.232));w=tube([(.150*math.cos(a),0,.150*1.15*math.sin(a)) for a in [i*math.pi/18 for i in range(19)]],.0035,k);g=cyl(.012,.012,.10,plain((.02,.02,.022),.5),(0,0,.1725),(0,90,0));par([w,g],H);P.append(H);e=par(P,empty());e['bail']=H.name;return e

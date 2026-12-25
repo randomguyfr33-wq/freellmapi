@@ -20,7 +20,7 @@ def A():  # wide awake at 3:07
     h.strands.hide_viewport=True;cs=solidcopy([h.body]+h.parts);m=box(1.40,2.0,.24,None,(0,0,.40));m.hide_render=True;cloth(1.95,1.62,fabric((.055,.095,.17),700),(0,-.27,1.00),cs+[m],34)
     for o in cs+[m]: bpy.data.objects.remove(o)
     h.strands.hide_viewport=False
-    area((1.75,-.9,1.75),(0,.6,.6),1.0,58,(.50,.68,1.0));area((-1.5,-.5,1.7),(0,.75,.65),.9,9,(.62,.74,1));area((1.2,1.1,1.5),(.1,.75,.65),.35,5,(1,.62,.32))
+    area((1.75,-.9,1.75),(0,.6,.6),1.0,78,(.50,.68,1.0));area((-1.5,-.5,1.7),(0,.75,.65),.9,17,(.62,.74,1));area((1.2,1.1,1.5),(.1,.75,.65),.35,7,(1,.62,.32))
     c=cam((-.98,.12,1.05),(0,.7,.7),30,1.1,2.4);D=1.55
     def up(t):
         pose(t);k=t/D;p=V((lr(-1.12,-.98,k),lr(-.02,.08,k),lr(1.20,1.12,k)));l=V((.16,.66,.70));hand_cam(c,p,l,t,.6,seed=1);c.data.angle=rad(37);c.data.dof.focus_distance=(p-V((-.02,.73,.75))).length-.03
@@ -100,14 +100,15 @@ def D1():  # too drunk to drive
     return up,D
 def E1():  # knocks the mug over
     kitchen();table((0,-.05,0),1.25,.75,.76,wood((.30,.17,.09),(.17,.085,.04),1,.32));h=make('guy');h.rig.location=(0,.62,-.42);m=mug();c=cam((0,-1.4,1.3),(0,.5,1.2),30,1.5,2.2);D=1.25
-    sp=[ball(.008+.007*((i*37)%10)/10,plain((.05,.018,.006),.06,0,1)) for i in range(26)];pud=cyl(1,1,.0016,plain((.045,.016,.006),.05,0,1),(0,0,.7612),n=60)
+    rn=np.random.default_rng(6);RQ=rn.random((60,3));sp=[ball(.0025+.0075*rn.random()**2.5,plain((.05,.018,.006),.12)) for i in range(60)];pud=cyl(1,1,.0016,plain((.045,.016,.006),.16),(0,0,.7612),n=60)
+    for v in pud.data.vertices: a=math.atan2(v.co.y,v.co.x);v.co.xy*=1+.13*math.sin(3*a+1)+.07*math.sin(7*a)
     area((.5,1.45,1.9),(0,.3,.9),1.1,55,(.85,.93,1));area((-1.6,-1.0,1.9),(0,.3,.9),1.0,34,(1,.90,.78))
     def up(t):
         h.reset();sit(h);h.spine(12,0,4);h.head(8,0,4);k=sm((t-.22)/.22);f=cl((t-.36)/.34);h.look(8,0)
         mp=V((-.05,-.02,.76));a=rad(92)*f**1.6;m.location=mp+V((.04*math.sin(a)+.05*f,-.01*f,.041*math.sin(a)));m.rotation_euler=(0,a,0)
         hold(h,'R',V((-.36,.10,.84)).lerp(V((.02,.03,.85)),k)+V((0,0,.02*math.sin(math.pi*k))),pole=(-1,.5,-.4),fingers=(.9,-.45,-.15),palm=(.15,-.2,-1));h.curl('R',18,10);hold(h,'L',(.30,.16,.80),pole=(1,.5,-.5),fingers=(-.6,-.8,0),palm=(0,0,-1));h.curl('L',20,10)
         g=max(0,t-.50)
-        for i,b in enumerate(sp): r=(i*.618)%1;q=(i*.377)%1;x=.10+g*(.35+.9*r);z=.80+g*(.5+.9*q)-4.9*g*g;b.location=(x,-.03+(r-.5)*.5*g*2,max(.763,z));b.hide_render=g<=0
+        for i,b in enumerate(sp): r,q,w=RQ[i];x=.10+g*(.25+1.0*w);z=.80+g*(.5+.9*q)-4.9*g*g;b.location=(x,-.03+(r-.5)*.5*g*2,max(.763,z));b.hide_render=g<=0
         s=.001+.15*sm((t-.55)/.6);pud.location=(.13+s*.75,-.04,.7612);pud.scale=(s*1.25,s*.72,1);h.expr({'shock':.8*sm((t-.45)/.15)});h.apply();shotcam(c,(.12,-1.02,1.20),(.05,.10,.975),t,45,(.03,.1,.85),.8,0,6)
     return up,D
 def livingroom(night=0):
@@ -123,7 +124,7 @@ def E2():  # everything is annoying: loud chewing next to him
         e=(math.sin(t*2*math.pi*2.6)+1)/2;ang=sm((t-.35)/.5);h.spine(6,0,0);h.head(4+2*ang,3*ang,lr(-4,20,ang));h.look(lr(6,-1,ang),lr(0,20,ang));rest(h,.22,-.33,.60);h.expr({'tired':.35,'angry':.95*ang},eye_closure=blink(t,.2),nose_elevation=.5*ang,mouth_depression=.35*ang)
         bp=V((.36,.02,.63));bw.location=bp;g=kf(t,(0,0),(.40,1),(.55,1),(1.0,0),(1.35,0),(1.75,1),(1.9,1),(2.4,0));k.spine(5,0,0);k.head(2-3*g,0,-3);k.look(3,-3);hold(k,'L',bp+V((.13,.06,.045)),pole=(1,.5,-.5),fingers=(-.8,-.5,.0),palm=(-.5,0,.8));k.curl('L',30,14)
         mo=face_at(k)+V((-.02,-.05,-.085));hp=(bp+V((-.03,.05,.16))).lerp(mo+V((-.06,-.05,-.055)),g);hold(k,'R',hp,pole=(-1,.3,-.7),fingers=V((.5,-.35,-.8)).lerp(V((.45,.35,.75)),g),palm=V((.3,.9,-.2)).lerp(V((.3,.8,-.3)),g));k.curl('R',44,24);ch.location=mo+V((-.01,-.012,.0));ch.hide_render=not(.30<t<.55 or 1.66<t<1.9);ch.rotation_euler=(1.2,.2,.3)
-        k.expr({'calm':1},mouth_open=.08+.22*e*(1-g)+.42*g,mouth_corner_puller=.25,cheek=0,eyebrows_up=.2);h.apply();k.apply();s=sm((t-1.0)/1.2);shotcam(c,(lr(-.02,-.12,s),lr(-1.70,-1.40,s),1.24),(lr(.04,-.06,s),.35,lr(1.02,1.05,s)),t,lr(46,43,s),face_at(h),.7,0,7)
+        k.expr({'calm':1},mouth_open=.08+.22*e*(1-g)+.42*g,mouth_corner_puller=.25,cheek=0,eyebrows_up=.2);h.apply();k.apply();s=sm((t-1.0)/1.2);shotcam(c,(lr(-.02,-.06,s),lr(-1.78,-1.62,s),1.24),(lr(.07,.05,s),.35,lr(1.02,1.05,s)),t,lr(49,48,s),face_at(h),.7,0,7)
     return up,D
 def F1():  # day three, feeling sick, hugging a bucket on the sofa
     livingroom();h=make('guy',tone=(.82,.95,.80));h.rig.location=(0,.40,-.40);bk=lathe([(0,0),(.105,0),(.145,.25),(.15,.255),(.142,.25),(.10,.01),(0,.01)],plain((.55,.10,.05),.35));area((-1.5,-1.9,2.0),(0,.3,1.0),1.0,34,(.90,.95,.86));area((1.7,-.9,1.7),(0,.3,1.0),.6,18,(.65,.80,1));c=cam((0,-1.4,1.3),(0,.5,1.2),30,1.5,2.0);D=2.0
@@ -235,7 +236,7 @@ def L1():  # Randy beats the scientist
     def up(t):
         pinupd(g,t);h.reset();k.reset();h.stand();k.stand();w=sm((t-.95)/.25);h.spine(lr(13,-3,w),0,0);h.head(lr(6,-6,w),0,lr(0,-6,w));h.look(lr(9,0,w),lr(0,-5,w))
         for sd,s in(('L',-1),('R',1)): a=V((s*.33-.0,-.68,.93+.006*math.sin(t*30+s)));b=face_at(h)+V((s*.20,.03,.27));hold(h,sd,a.lerp(b,w),pole=(-s*-1*0+(1 if sd=='L' else -1),.5,-.5),fingers=V((0,-1,-.1)).lerp(V((0,.1,1)),w),palm=V((-1 if sd=='L' else 1,0,-.2)).lerp(V((0,-1,0)),w));h.curl(sd,lr(30,82,w),lr(14,40,w))
-        h.expr({'grin':1.0*w,'tired':.4*(1-w)},mouth_open=.38*w,mouth_compression=.4*(1-w));k.spine(5,0,0);k.head(4,0,lr(20,12,w));k.look(5,lr(14,4,w));hd=face_at(k);k.expr({'shock':.8*w,'worry':.5*(1-w)});h.apply();k.apply();shotcam(c,(.22,.42-.05*t,1.60),(.215,-1.05,1.40),t,56,face_at(h),1.0,0,21)
+        h.expr({'grin':1.0*w,'tired':.4*(1-w)},mouth_open=.38*w,mouth_compression=.4*(1-w));k.spine(5,0,0);k.head(4,0,lr(20,12,w));k.look(5,lr(14,4,w));hd=face_at(k);k.expr({'shock':.8*w,'worry':.5*(1-w)});h.apply();k.apply();shotcam(c,(.22,.42-.05*t,1.60),(.150,-1.05,1.40),t,59,face_at(h),1.0,0,21)
     return up,D
 def L2():
     arcade();_,g=pinball((0,0,0),0,1);area((-.8,-.9,2.2),(0,.5,1.4),.5,12,(1,.80,.60));c=cam((0,-1,1.6),(0,.6,1.4),30,1,2.6);D=1.85;fx=[box(.018,.018,.002,plain([(.8,.1,.1),(.9,.7,.1),(.1,.4,.9),(.1,.7,.3)][i%4],.4),bev=0) for i in range(60)];rn=np.random.default_rng(7);F=[(rn.uniform(-.45,.45),rn.uniform(-.25,.42),rn.uniform(1.7,3.1),rn.uniform(.5,.9),rn.uniform(0,6)) for _ in fx]
@@ -303,10 +304,14 @@ def P1():  # phone glow in bed -> phone down -> asleep, lamp off
         on=t<3.35;[setattr(o.data,'energy',13.5 if on else 0) for o in pt];[m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].__setattr__('default_value',1.5 if on else 0) for m in SHD];wm.data.energy=14 if on else 0;gl.data.energy=1.6*(1-n)
         y=kf(t,(0,0),(1.5,0),(2.4,.65),(2.9,1),(6,1));h.expr({'tired':.5*(1-y),'smile':.35*n},eye_closure=y+blink(t,.8)*(1-y),mouth_open=.04*n);h.apply();br.value=.5+.5*s;k=t/D;shotcam(c,(lr(-1.06,-.95,k),lr(.0,.10,k),lr(1.22,1.14,k)),(.11,.62,.76),t,39,(-.02,.70,.78),.5,0,29)
     return up,D
+def phonescreen():  # the phone shows this very film
+    import glob;from PIL import Image;f=TXT+'phone2.png';g=sorted(glob.glob(os.path.expanduser('~/shorts/films/sleep/draft/A_0028.png')))
+    if not g: return f if os.path.exists(f) else TXT+'phone.png'
+    a=Image.open(TXT+'phone.png').convert('RGB');b=Image.open(g[0]).convert('RGB');w,h=a.size;k=max(w/b.width,h/b.height);b=b.resize((int(b.width*k)+1,int(b.height*k)+1));b=b.crop(((b.width-w)//2,(b.height-h)//2,(b.width-w)//2+w,(b.height-h)//2+h));m=a.crop((0,int(h*.90),w,h));b=b.point(lambda v:min(255,int(v*1.35)));q=Image.new('RGB',(w,h));q.paste(b,(0,0));q.paste(m,(0,int(h*.90)));q.save(f);return f
 def P2():  # phone insert: finish this video
-    nightlight();soft(1.6,1.4,.30,fabric((.055,.095,.17),700),(0,.2,-.32),wr=.05,seed=5);h=make('guy',st=None);h.rig.location=(-.02,-.52,-1.36);ph=par([box(.076,.158,.009,plain((.02,.02,.022),.2,0,.6),(0,0,0),bev=.004),pic(.071,.152,TXT+'phone.png',(0,0,.0048),(0,0,0),em=1.35)],empty());area((-.6,.5,.7),(0,0,0),.4,5,(1,.66,.36));area((.7,.6,.7),(0,0,0),.4,6,(.45,.62,1));c=cam((0,-.4,.4),(0,0,0),30,.5,2.8);D=.95;h.rig.rotation_euler=(0,0,rad(180))
+    nightlight();soft(1.6,1.4,.30,fabric((.055,.095,.17),700),(0,.2,-.32),wr=.05,seed=5);h=make('guy',st=None);h.rig.location=(-.02,-.52,-1.36);ph=par([box(.076,.158,.009,plain((.02,.02,.022),.2,0,.6),(0,0,0),bev=.004),pic(.071,.152,phonescreen(),(0,0,.0048),(0,0,0),em=1.35)],empty());area((-.6,.5,.7),(0,0,0),.4,5,(1,.66,.36));area((.7,.6,.7),(0,0,0),.4,6,(.45,.62,1));c=cam((0,-.4,.4),(0,0,0),30,.5,2.8);D=.95;h.rig.rotation_euler=(0,0,rad(180))
     def up(t):
-        h.reset();ph.location=(0,.02,.03);ph.rotation_euler=(rad(34),0,rad(4));hold(h,'R',(.040,-.018,-.096),pole=(-1,.4,-.7),fingers=(.06,-1,.66),palm=(.05,.55,.83));h.curl('R',9,30);h.apply();shotcam(c,(.0,-.26+.02*t,.29),(.004,.02,.022),t,40,(0,.02,.03),.6,1,30)
+        h.reset();ph.location=(0,.02,.03);ph.rotation_euler=(rad(34),0,rad(4));hold(h,'R',(.040,-.018,-.096),pole=(-1,.4,-.7),fingers=(.06,-1,.66),palm=(.05,.55,.83));h.curl('R',0,34,0,(34,38,42,46));h.apply();shotcam(c,(.0,-.26+.02*t,.29),(.004,.02,.022),t,40,(0,.02,.03),.6,1,30)
     return up,D
 
 FN=dict(A=A,B=B_,C1=C1,C2=C2,D1=D1,E1=E1,E2=E2,F1=F1,F2=F2,F3=F3,G1=G1,G2=lambda:faceclose(0,2.3),G3=lambda:faceclose(1,1.8),H1=H1,H2=H2,I1=I1,I2=I2,J=J,K1=K1,K2=K2,L1=L1,L2=L2,M=M,N1=N1,N2=N2,N3=N3,O1=O1,O2=O2,P1=P1,P2=P2)
