@@ -31,8 +31,8 @@ def A():  # digging in the garden
     def up(t):
         h.reset();k=.5-.5*math.cos(t*2*math.pi/1.6);dn=1-k;M=h.rig.rotation_euler.to_matrix();o=V(h.rig.location);h.loc=V((0,-.02,-.13*dn-.04));h.rot('root',10,0,0);h.spine(12+26*dn,0,6*dn);h.head(4+10*dn,0,0);h.look(6,0)
         for sd,s,y in(('L',1,-.20),('R',-1,.16)): a=h.H['foot.'+sd];h.leg(sd,(s*.16,a.y+y,a.z),pole=(s*.3,-1,0),foot=(0,0,s*14))
-        tip=V((.02,-.62-.10*k,-.18+.48*k));top=V((-.05,-.12-.16*k,1.05+.03*k));d=(top-tip).normalized();sv.location=o+M@tip;q=basis(M@d,M@V((0,-1,0)));sv.rotation_mode='QUATERNION';sv.rotation_quaternion=Matrix((q.col[2],q.col[1]*-1,q.col[0])).transposed().to_quaternion()
-        hold(h,'R',o+M@(tip+d*1.0)+M@V((-.02,.05,.05)),pole=(-1,.5,.1),fingers=M.inverted()@(M@V((.35,-.75,-.5))),palm=(.2,-.3,-1));hold(h,'L',o+M@(tip+d*(.74+.15*dn))+M@V((.035,.06,.0)),pole=(1,.3,-.3),fingers=(-.25,-.90,.30),palm=(-1,.1,-.1));h.curl('L',62,40);h.curl('R',62,40)
+        tip=V((.04,-.84-.06*k,-.16+.46*k));top=V((-.13,-.34-.10*k,1.00+.05*k));d=(top-tip).normalized();sv.location=o+M@tip;q=basis(M@d,M@V((0,-1,0)));sv.rotation_mode='QUATERNION';sv.rotation_quaternion=Matrix((q.col[2],q.col[1]*-1,q.col[0])).transposed().to_quaternion()
+        hold(h,'R',o+M@(tip+d*1.0)+M@V((-.02,.05,.05)),pole=(-1,.05,.25),fingers=M.inverted()@(M@V((.35,-.75,-.5))),palm=(.2,-.3,-1));hold(h,'L',o+M@(tip+d*(.74+.15*dn))+M@V((.035,.06,.0)),pole=(1,.3,-.3),fingers=(-.25,-.90,.30),palm=(-1,.1,-.1));h.curl('L',62,40);h.curl('R',62,40)
         h.expr({'tired':.25,'smile':.35},mouth_open=.1);h.apply()
         for b,(x,y,s,r) in zip(cl,C): b.location=o+M@(tip+V((x,y*1.0-.02,.02))-d*.12);b.scale=(s,s,s*.8);b.rotation_euler=r*6
         z=t/D;shotcam(c,(1.55-.25*z,-2.75+.2*z,.95),(-.35,.25,.74),t,46,(-.9,.4,1.1),.8,0,1)
@@ -248,10 +248,10 @@ def flakes(n,seed=1,y=(-3,6)):
     return f
 CAST['worker']=dict(male=1,age=42,muscle=.6,weight=.58,height=.55,skin='middleage_caucasian_male',eyes='blue',brow='eyebrow001',outfit='male_worksuit01',shoes='shoes02',st=dict(style='crop',color=(.05,.03,.02),seed=5,scale=.8),d={'head/head-square':.4,'eyes/*-eye-scale-incr':.35,'chin/chin-width-incr':.25})
 def L1():  # people really tried it
-    tundra();rig_((1.2,9.5,0),15);fl=flakes(150,y=(.7,8));h=make('worker');hardhat(h);h.rig.location=(-.12,.06,.02);h.rig.rotation_euler=(0,0,rad(14));p=plain((.33,.10,.05),.45,.4);cyl(.11,.11,1.0,p,(.30,-.42,.5),n=32);cyl(.17,.17,.05,p,(.30,-.42,1.0),n=32);wh=empty((.30,-.42,1.13));par([tube([(.19*math.cos(a),.19*math.sin(a),0) for a in np.linspace(0,6.2832,33)],.016,plain((.60,.05,.03),.4))]+[box(.36,.022,.016,plain((.60,.05,.03),.4),(0,0,0),(0,0,a)) for a in(0,60,120)]+[cyl(.02,.02,.16,p,(0,0,-.06))],wh);area((-1.5,-1.8,2.2),(0,0,1.3),.9,80,(1,.80,.55));area((1.6,.8,1.9),(0,0,1.3),.7,30,(.5,.68,1));c=cam((0,-2.8,1.5),(0,0,1.2),45,2.8,2.2);D=2.8
+    tundra();rig_((1.2,9.5,0),15);fl=flakes(150,y=(.7,8));h=make('worker');hardhat(h);h.rig.location=(.02,.13,.02);h.rig.rotation_euler=(0,0,rad(20));p=plain((.33,.10,.05),.45,.4);cyl(.11,.11,1.0,p,(.30,-.42,.5),n=32);cyl(.17,.17,.05,p,(.30,-.42,1.0),n=32);wh=empty((.30,-.42,1.13));par([tube([(.19*math.cos(a),.19*math.sin(a),0) for a in np.linspace(0,6.2832,33)],.016,plain((.60,.05,.03),.4))]+[box(.36,.022,.016,plain((.60,.05,.03),.4),(0,0,0),(0,0,a)) for a in(0,60,120)]+[cyl(.02,.02,.16,p,(0,0,-.06))],wh);area((-1.5,-1.8,2.2),(0,0,1.3),.9,80,(1,.80,.55));area((1.6,.8,1.9),(0,0,1.3),.7,30,(.5,.68,1));c=cam((0,-2.8,1.5),(0,0,1.2),45,2.8,2.2);D=2.8
     def up(t):
         fl(t);a=.55*math.sin(t*2.2);wh.rotation_euler=(0,0,a);h.reset();h.stand();h.spine(13,0,5*math.sin(t*2.2));h.head(8-10*sm((t-1.6)/.4),0,2);h.look(6*(1-sm((t-1.6)/.4)),0)
-        for sd,b in(('L',.15),('R',math.pi-.15)): q=V((.30+.19*math.cos(a+b),-.42+.19*math.sin(a+b),1.13));x=1 if sd=='L' else -1;hold(h,sd,q+V((x*.02,.095,.012)),pole=(x,.5,-.5),fingers=(-x*.15,-.95,-.22),palm=(0,-.2,-1));h.curl(sd,54,30)
+        for sd,b in(('L',.15),('R',math.pi-.15)): q=V((.30+.19*math.cos(a+b),-.42+.19*math.sin(a+b),1.13));x=1 if sd=='L' else -1;hold(h,sd,q+V((x*.02,.095,.012)),pole=(x,.15,-.25),fingers=(-x*.15,-.95,-.22),palm=(0,-.2,-1));h.curl(sd,54,30)
         h.expr({'calm':1,'angry':.25},eye_closure=blink(t,.8,2.0));h.apply();k=t/D;shotcam(c,(lr(.55,.30,k),lr(-2.75,-2.45,k),1.35),(.04,0,1.18),t,45,face_at(h),.9,0,23)
     return up,D
 def L2():
