@@ -164,18 +164,18 @@ def K1():
     def up(t): k=sm(t/1.9)**1.1;H=lr(.8,7.6,k);G.scale=(1,1,H);z=.985+H;u=t/D;shotcam(c,(lr(1.6,.75,u),lr(-3.8,-3.3,u),z-lr(.3,1.0,u)),(-.05,0,z-lr(.35,-.25,u)),t,44,None,1.5,lr(7,-5,u),86)
     return up,D
 def K2():  # right past the Moon
-    s=V((-.80,-.62,.18)).normalized();SP_.stars(1.5,SP_.galaxy(35,30,60));m=SP_.moon(1.0,(-.55,.5,0));m.rotation_euler=SP_.face(12,6);SP_.sunlight(s,5.0);SP_.starballs(500,5,60,.03);lines(.075);G=ream(.24,.20,1,(.72,-.55,-6),20);c=cam((0,-1,1.4),(0,.3,1.1),40,3,22);e=SP_.earth(.30,(1.9,9,-5.6),s);D=2.45
+    s=V((-.80,-.62,.18)).normalized();SP_.stars(1.5,SP_.galaxy(35,30,60));m=SP_.moon(1.0,(-.55,.5,0));m.rotation_euler=SP_.face(12,6);SP_.sunlight(s,5.0);SP_.starballs(500,5,60,.03);lines(.075);G=ream(.22,.18,1,(.50,-.55,-6),20);c=cam((0,-1,1.4),(0,.3,1.1),40,3,22);e=SP_.earth(.30,(1.9,9,-5.6),s);D=2.45
     def up(t): k=cl((t-.15)/1.15);H=lr(3.6,13.5,k*k*(3-2*k));G.scale=(1,1,H);u=t/D;shotcam(c,(lr(.35,-.05,u),lr(-5.2,-4.5,u),lr(-.55,.25,u)),(.02,0,lr(-.10,.12,u)),t,41,None,.6+2.5*math.exp(-abs(t-.75)*4),lr(-6,4,u),87)
     return up,D
 def Lsun():
-    SP_.stars(1.6,SP_.galaxy(-30,20,70));SP_.starballs(500,6,60,.03);c=cam((0,-1,1.4),(0,.3,1.1),40,3,22);S=SP_.sun_ball(1.25,(-.55,1.4,0),1.7);SP_.glare(3.6,(-.55,1.35,0),(1,.55,.22),1.0,.30,2.4);l=bpy.data.lights.new('p','POINT');l.energy=5200;l.color=(1,.66,.36);l.shadow_soft_size=1.0;o=link(bpy.data.objects.new('p',l));o.location=(-.55,-.2,.0);area((3,-6,2),(0,0,0),2,140,(.6,.75,1));lines(.075);G=ream(.22,.18,1,(.95,-.75,-6),20);D=3.05
+    SP_.stars(1.6,SP_.galaxy(-30,20,70));SP_.starballs(500,6,60,.03);c=cam((0,-1,1.4),(0,.3,1.1),40,3,22);S=SP_.sun_ball(1.25,(-.55,1.4,0),1.7);SP_.glare(3.6,(-.55,1.35,0),(1,.55,.22),1.0,.30,2.4);l=bpy.data.lights.new('p','POINT');l.energy=5200;l.color=(1,.66,.36);l.shadow_soft_size=1.0;o=link(bpy.data.objects.new('p',l));o.location=(-.55,-.2,.0);area((3,-6,2),(0,0,0),2,140,(.6,.75,1));lines(.075);G=ream(.22,.18,1,(.60,-.75,-6),20);D=3.05
     def up(t): SP_.sun_time(S,t*.10);k=cl((t-.45)/1.5);H=lr(4.0,13.5,k*k*(3-2*k));G.scale=(1,1,H);u=t/D;shotcam(c,(lr(-.15,.30,u),lr(-5.6,-5.0,u),lr(-.6,.35,u)),(.05,0,lr(-.10,.10,u)),t,44,None,.6+2.0*math.exp(-abs(t-1.35)*4),lr(6,-4,u),88)
     return up,D
 # ---- why you can't
 def M1():
     room();h=make('guy');h.rig.location=(0,.64,-.42);chair((0,.80,0));lines(.0015);A=ream(.052,.037,.020,(0,0,0),18);c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.4);D=1.95
     def up(t):
-        h.reset();sit(h);k=sm((t-.85)/.35);h.spine(10-3*k,0,0);h.head(lr(9,2,k),lr(-5,9,k),lr(4,0,k));h.look(lr(8,0,k),0);p=V((-.05,-.01,1.07+.012*math.sin(t*3)));A.location=p;A.rotation_euler=(rad(20),rad(12*math.sin(t*2.5)),rad(18+30*t));hold(h,'R',p+V((-.055,.115,-.035)),pole=(-1,.4,-.7),fingers=(.42,-.88,.20),palm=(.35,.12,.9));h.curl('R',26,22,2);q=V((.20,.16,DZ+.06)).lerp(V((.185,.40,1.40)),k);hold(h,'L',q,pole=(1,.1,-.6),fingers=V((-.7,-.7,0)).lerp(V((-.55,.15,.8)),k),palm=V((0,0,-1)).lerp(V((-.8,.1,-.5)),k));h.curl('L',lr(16,46,k),16);h.expr({'confused':1.0},mouth_open=.03,eye_closure=blink(t,.6));h.apply();u=t/D;f=face_at(h);shotcam(c,(lr(-.08,.05,u),lr(-.86,-.78,u),1.27),(.02,.25,1.17),t,43,V(p).lerp(f,k),.6,lr(1,-1,u),89)
+        h.reset();sit(h);k=sm((t-.85)/.35);h.spine(10-3*k,0,0);h.head(lr(9,2,k),lr(-5,9,k),lr(4,0,k));h.look(lr(8,0,k),0);p=V((-.05,-.01,1.07+.012*math.sin(t*3)));A.location=p;A.rotation_euler=(rad(20),rad(12*math.sin(t*2.5)),rad(18+30*t));hold(h,'R',p+V((-.055,.115,-.035)),pole=(-1,.4,-.7),fingers=(.42,-.88,.20),palm=(.35,.12,.9));h.curl('R',26,22,2);q=V((.20,.16,DZ+.06)).lerp(V((.105,.36,1.375)),k);hold(h,'L',q,pole=(1,.1,-.6),fingers=V((-.7,-.7,0)).lerp(V((-.55,.15,.8)),k),palm=V((0,0,-1)).lerp(V((-.8,.1,-.5)),k));h.curl('L',lr(16,46,k),16);h.expr({'confused':1.0},mouth_open=.03,eye_closure=blink(t,.6));h.apply();u=t/D;f=face_at(h);shotcam(c,(lr(-.08,.05,u),lr(-.86,-.78,u),1.27),(.02,.25,1.17),t,43,V(p).lerp(f,k),.6,lr(1,-1,u),89)
     return up,D
 def M2():  # the sheet runs out
     world((.45,.52,.62),.2);box(3,2,.05,wood((.24,.12,.055),(.12,.055,.025),1,.30),(0,0,-.025));lines(.0024);F=Fold(.42,.594,.0008,(0,0,0),0,'h');dash=[];area((-.6,-.5,.9),(0,0,0),.3,9,(1,.90,.74));area((.6,.4,.6),(0,0,0),.3,6,(.62,.80,1));ln=plain((.62,.05,.035),.5)
@@ -183,15 +183,15 @@ def M2():  # the sheet runs out
     def up(t): F.run(t,S,.21);u=t/D;k=sm(u);shotcam(c,(lr(-.03,.02,u),lr(-.52,-.46,k),lr(.94,.80,k)),(0,.0,0),t,46,None,.3,lr(-3,3,u),90)
     return up,D
 def M3():  # half, half, half
-    world((.45,.52,.62),.2);box(3,2,.05,wood((.24,.12,.055),(.12,.055,.025),1,.30),(0,0,-.025));lines(.0011);area((-.5,-.6,.8),(0,0,0),.25,7,(1,.90,.74));area((.6,.3,.5),(0,0,0),.25,5,(.62,.80,1));X=[(-.135,.10),(.075,.105),(-.125,-.045),(.0,-.040),(.085,-.035),(.142,-.03)];R=[]
+    world((.45,.52,.62),.2);box(3,2,.05,wood((.24,.12,.055),(.12,.055,.025),1,.30),(0,0,-.025));lines(.0011);area((-.5,-.6,.8),(0,0,0),.25,7,(1,.90,.74));area((.6,.3,.5),(0,0,0),.25,5,(.62,.80,1));X=[(-.060,.140),(.098,.135),(-.098,.005),(-.004,.0),(.062,-.004),(.112,-.006)];R=[]
     for i,(x,y) in enumerate(X): n=i;w=.19/2**((n+1)//2);h_=.135/2**(n//2);R.append((ream(w,h_,.0005*2**n,(x,y,0),(4,-5,3,-4,6,-3)[i]),x,y))
     c=cam((0,-1,1.4),(0,.3,1.1),40,.5,5.6);D=3.1
     def up(t):
         for i,(o,x,y) in enumerate(R): k=1-(1-cl((t-.10-.30*i)/.24))**2;o.location=(x,y,.14*(1-k));o.rotation_euler=(rad(24*(1-k)),0,o.rotation_euler.z);o.hide_render=bool(t<.10+.30*i)
-        u=t/D;r=sm((t-1.6)/1.2);shotcam(c,V((lr(-.03,.02,u),-.40,.43)).lerp(V((.115,-.20,.115)),r),V((-.005,.012,0)).lerp(V((.105,-.030,.006)),r),t,lr(45,36,r),None,.25,lr(-3,2,u),91)
+        u=t/D;r=sm((t-1.6)/1.2);shotcam(c,V((lr(-.03,.02,u),-.50,.62)).lerp(V((.105,-.20,.110)),r),V((0,.030,0)).lerp(V((.080,.0,.004)),r),t,lr(45,42,r),None,.25,lr(-3,2,u),91)
     return up,D
 # ---- the record
-def student(): return make('woman',age=19,tex={'female_casualsuit01':'wtee_teal.jpg'},hair=('ponytail01',(.16,.085,.045)))
+def student(): return make('woman',age=19,tex={'female_casualsuit01':'wtee_student.jpg'},hair=('ponytail01',(.16,.085,.045)))
 def longsheet(W,y0,y1,z,x=0,n=400,amp=.006,mat=None):
     ys=np.linspace(y0,y1,n);v=[];rn=np.random.default_rng(3);ph=rn.uniform(0,6,4)
     for y in ys: a=sum(math.sin(y*k+p) for k,p in zip((2.1,5.3,9.7,17.0),ph))*amp/2;v+=[(x-W/2+.01*math.sin(y*1.3),y,z+.004+max(0,a)),(x+W/2+.01*math.sin(y*1.3),y,z+.004+max(0,a*.7+.001))]
