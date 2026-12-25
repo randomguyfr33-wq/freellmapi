@@ -125,7 +125,7 @@ def sporty(e,col):  # lower roof and body, wing at the back
     m=plain((.012,.012,.014),.3,0,1);par([box(1.62,.30,.028,m,(0,2.02,1.16),(-6,0,0),bev=.010,seg=3)]+[box(.025,.26,.12,m,(s*.80,2.02,1.12),bev=.006) for s in(-1,1)]+[box(.03,.09,.30,m,(s*.45,1.96,1.02),(12,0,0),bev=.006) for s in(-1,1)]+[box(1.70,.22,.03,m,(0,-2.10,.17),bev=.01)],e)
 def D1():
     showroom();e,D_=N_.autocar((.55,.018,.010),'RICH 1',1.0);sporty(e,None);e.location=(0,.4,.10);c=cam((0,-1,1.4),(0,.3,1.1),40,1.5,5);D=1.35
-    def up(t): u=t/D;a=rad(lr(-46,-16,sm(u*.9+.05)));e.rotation_euler=(0,0,rad(lr(12,22,u)));shotcam(c,(7.0*math.sin(a),.4-7.0*math.cos(a),lr(.75,1.05,u)),(.05,.4,lr(.70,.62,u)),t,47,(0,-1.2,.6),.6,lr(-3,0,u),39)
+    def up(t): u=t/D;a=rad(lr(-46,-16,sm(u*.9+.05)));e.rotation_euler=(0,0,rad(lr(12,22,u)));shotcam(c,(7.0*math.sin(a),.4-7.0*math.cos(a),lr(.75,1.05,u)),(.40,.4,lr(.70,.62,u)),t,49,(0,-1.2,.6),.6,lr(-3,0,u),39)
     return up,D
 def D2():
     showroom();s=soldsign();st=[tube([(x*.35,.38,3.8),(x*.35,.38,1.62)],.012,plain((.4,.4,.42),.3,1)) for x in(-1,1)];S=empty((0,.4,3.8));par([s],S);[setattr(q,'parent',None) for q in st];h=make('guy');h.rig.rotation_euler=(0,0,rad(180));e=briefcase((0,0,0),0,0,0);c=cam((0,-1,1.4),(0,.3,1.1),40,1.5,4);D=1.8
@@ -133,7 +133,7 @@ def D2():
     for q in st: q.location=(0,-.38,-3.8)
     def up(t):
         k=max(0,t-.02);sw=9*math.exp(-k*2.2)*math.cos(k*7);dr=1.9*(1-sm(k/.20));S.location=(0,.4,3.8+dr);S.rotation_euler=(rad(sw),0,0);s.location=(0,0,-2.55)
-        h.rig.location=(.27,-1.75,0);h.reset();h.stand();d=sm((t-.55)/.45);h.spine(2+9*d,0,0);h.head(-10+20*d,0,8);h.loc=V((0,0,-.012*d));h.apply();w=V(h.rig.location)+h.rig.rotation_euler.to_matrix()@h.fk('wrist.R')[1];e.location=w+V((0,.02,-.52));e.rotation_euler=(rad(90),0,rad(90));u=t/D;shotcam(c,(lr(-.55,-.35,u),lr(-4.6,-4.2,u),1.35),(.05,.3,1.22),t,48,(0,.4,1.3),.8+3*math.exp(-max(0,t-.18)*7)*(t>.18),lr(2,-1,u),40)
+        h.rig.location=(.40,-1.75,0);h.reset();h.stand();d=sm((t-.55)/.45);h.spine(2+9*d,0,0);h.head(-10+20*d,0,8);h.loc=V((0,0,-.012*d));h.apply();w=V(h.rig.location)+h.rig.rotation_euler.to_matrix()@h.fk('wrist.R')[1];e.location=w+V((0,.02,-.52));e.rotation_euler=(rad(90),0,rad(90));u=t/D;shotcam(c,(lr(-.55,-.35,u),lr(-4.6,-4.2,u),1.35),(.05,.3,1.22),t,48,(0,.4,1.3),.8+3*math.exp(-max(0,t-.18)*7)*(t>.18),lr(2,-1,u),40)
     return up,D
 # ---- nobody is working
 def E1():
