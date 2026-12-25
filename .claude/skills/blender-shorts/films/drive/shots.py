@@ -94,7 +94,7 @@ def H():  # a passenger on the plane cannot believe it
     def up(t):
         n=sm((t-.15)/.4);h.reset();sit(h,.13,-.30,.42,0);h.spine(lr(0,8,n),0,0);h.head(lr(6,-2,n),0,lr(-22,-6,n));h.look(0,lr(-8,-4,n))
         for sd,s in(('L',1),('R',-1)): h.arm(sd,V((s*.16,-.20,1.0)),pole=(s,.6,-.5),fingers=(-s*.25,-1,-.12),palm=(0,0,-1));h.curl(sd,16,8)
-        h.expr({'shock':1.0*n,'calm':1-n},eye_closure=blink(t,1.25));h.apply();shotcam(c,(1.12-.10*t,-.30,1.24),(-.05,.01,1.225),t,38,(-.10,0,1.25),.6,0,5)
+        h.expr({'shock':1.0*n,'calm':1-n},eyebrows_inner_up=.75*n,eyebrows_up=.35*n,eye_closure=blink(t,1.25));h.apply();shotcam(c,(1.12-.10*t,-.30,1.24),(-.05,.01,1.225),t,38,(-.10,0,1.25),.6,0,5)
     return up,D
 # ---- inside views ----
 def inside(env):
