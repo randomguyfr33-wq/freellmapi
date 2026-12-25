@@ -25,7 +25,7 @@ def dustat(P,H,pos,g,t):
 def vis(h,on): [setattr(o,'hide_render',not on) for o in h.rig.children_recursive]
 def daylight(el=48,az=150,k=1): return land.daysky(el,az,.15,3.8*k,.5)
 def A():  # a busy street, then nobody
-    daylight();D=avenue(0,0,2,5);H=people([('guy',-7.6,3.0,0,0),('wo2',-8.6,4.4,0,.3),('friend',-7.4,6.6,180,.6),('mum',-8.7,8.4,0,.15),('woman',7.4,5.0,0,.4),('doc',8.4,8.0,180,.7),('randy',-7.9,10.8,0,.9)]);P=dust(H);area((-10,-1,4),(-8,4,1.3),3,300,(1,.93,.82));c=cam((0,-4,1.6),(0,5,1.6),50,5,4);T_=3.6;cr=[D['cars'][i][0] for i in(0,1)]
+    daylight();D=avenue(0,0,2,5);H=people([('guy',-7.75,5.0,0,0),('wo2',-8.7,6.0,0,.3),('friend',-7.6,5.6,180,.6),('mum',-8.9,9.2,0,.15),('woman',7.4,7.0,0,.4),('doc',8.4,8.0,180,.7),('randy',-8.0,12.0,0,.9)]);P=dust(H);area((-10,-1,4),(-8,4,1.3),3,300,(1,.93,.82));c=cam((0,-4,1.6),(0,5,1.6),50,5,4);T_=3.6;cr=[D['cars'][i][0] for i in(0,1)]
     e,dd=autocar((.55,.42,.10),lights=1,seats=1);e.location=(-2.9,20,0)
     def up(t):
         pos=[];g=[2.02+.05*i for i in range(7)]
@@ -226,7 +226,7 @@ def M2():  # an empty classroom
 def N1():  # scientists counted
     pripyat();[land.tree((x,y,0),h,i,leaves=5500,mat=land.leafmat((.09,.09,.02),(.22,.17,.05))) for i,(x,y,h) in enumerate(((-3,6,6),(3,8,7),(0,13,8),(-6,12,8)))];h=make('ranger');h.rig.location=(0,.2,0);bi=plain((.02,.022,.02),.5);B_=par([cyl(.026,.032,.13,bi,(s*.034,0,0),(90,0,0)) for s in(-1,1)]+[box(.05,.05,.03,bi,(0,.01,0))]+[cyl(.028,.028,.004,plain((.12,.05,.16),.05,0,1),(s*.034,-.066,0),(90,0,0)) for s in(-1,1)],empty());area((-1.4,-1.8,2.3),(0,.2,1.5),.9,50,(1,.92,.8));c=cam((0,-1.6,1.6),(0,.2,1.5),40,1.6,2.2);D=1.35
     def up(t):
-        n=sm((t-.55)/.3);h.reset();h.stand();h.spine(3,0,0);h.head(0,0,lr(-6,6,sm(t/1)));h.look(0,0);h.apply();f=V(face_at(h));a=rad(lr(-6,6,sm(t/1))+0);d=V((math.sin(a),-math.cos(a),0));p=f+d*.105+V((0,0,-.004)) if 1 else f;p=p+V((0,-.03*n,-.13*n));B_.location=p;B_.rotation_euler=(rad(18*n),0,a)
+        n=sm((t-.55)/.3);h.reset();h.stand();h.spine(3,0,0);h.head(0,0,lr(-6,6,sm(t/1)));h.look(0,0);h.apply();f=V(face_at(h));a=rad(lr(-6,6,sm(t/1))+0);d=V((math.sin(a),-math.cos(a),0));p=f+d*.105+V((0,0,-.004)) if 1 else f;p=p+V((0,-.075*n,-.285*n));B_.location=p;B_.rotation_euler=(rad(18*n),0,a)
         for sd,s in(('L',1),('R',-1)): hold(h,sd,p+V((s*.085,.055,-.055)),pole=(s,.1,-.8),fingers=(-s*.45,-.35,.85),palm=(-s*.8,.0,-.3));h.curl(sd,38,20)
         h.expr({'shock':.35*n,'smile':.3*n},eyebrows_up=.5*n);h.apply();shotcam(c,(.12-.05*t,-1.25+.05*t,1.60),(0,.2,1.50),t,40,f,.7,0,27)
     return up,D
