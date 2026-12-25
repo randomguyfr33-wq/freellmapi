@@ -17,7 +17,7 @@ def shaft(R,depth,top=0,glo=1.5,glowc=(1,.30,.06),n=96,bore=0):
     return mesh(v,f,k)
 GR=((.085,.135,.032),(.035,.062,.015))
 def garden(blades=52000,near=(-3.4,3.4,-4.2,3.4),hour=0):
-    sky(34,-62,.17,.45,.50,5.0);holeground(GR)
+    sky(34,-62,.16,.45,.50,3.9);holeground(GR)
     def wh(g,n): x=g.uniform(near[0],near[1],n);y=g.uniform(near[2],near[3],n);r=np.hypot(x,y);k=r+.5*fb(x*1.2,y*1.2,3)>1.95;return x[k],y[k]
     grass(blades,wh,(.05,.13),.0022,z=lambda x,y:_rim(x,y));house((.8,8.5,0),0,(.50,.52,.50),11,7,2.9,1);fence((-14,7.4,0),(-4.9,7.4,0));fence((6.5,7.4,0),(14,7.4,0),seed=2);tree((-6.0,9.8,0),7,3,n=9000);tree((9,12,0),9,5,n=9000);tree((-11,16,0),10,8,n=8000)
 def shovel():
@@ -61,7 +61,7 @@ def C1():  # he looks down into it
         h.expr({'shock':.45,'worry':.3},eye_closure=blink(t,.3));h.apply();f=face_at(h);k=t/D;shotcam(c,(lr(.35,.28,k),lr(-.55,-.45,k),lr(.34,.40,k)),(0,.62,1.02),t,62,f,.7,0,4)
     return up,D
 def C2():  # seen from inside the hole: he jumps
-    sky(34,-62,.17,.45,.50,5.0);holeground(GR);h=make('guy');area((0,0,-2.4),(0,0,1),.5,16,(1,.62,.35));c=cam((0,0,-4),(0,0,1),40,3,3.5);D=1.35
+    sky(34,-62,.16,.45,.50,3.9);holeground(GR);h=make('guy');area((0,0,-2.4),(0,0,1),.5,16,(1,.62,.35));c=cam((0,0,-4),(0,0,1),40,3,3.5);D=1.35
     def up(t):
         k=max(0,t-.38);cr=sm(t/.3)*(1-sm((t-.34)/.14));z=.24+.9*k*2.0-4.9*k*k;y=lr(1.12,-.02,sm((t-.3)/.42));h.rig.location=(0,y,z);h.reset();h.loc=V((0,0,-.22*cr));h.spine(24*cr-6*(k>0),0,0);h.head(26*cr+8,0,0);h.rot('root',14*cr,0,0);w=sm(k/.25)
         for sd,s in(('L',1),('R',-1)): f=h.H['foot.'+sd];b=.10*math.sin(t*13+s);h.leg(sd,(s*(.13+.09*w),f.y-(.10+b)*w,f.z+(.30+.12*s*math.sin(t*9))*w),pole=(s*.3,-1,0),foot=(18*w,0,s*10));q,p=h.fk('upperarm01.'+sd);h.arm(sd,(p+V((s*.18,-.12+.3*cr,-.48))).lerp(p+V((s*.42,-.08,.30+b)),w),pole=(s,.5,-.3),fingers=V((0,-.2,-1)).lerp(V((s*.6,-.1,.8)),w),palm=(0,-1,-.1));h.curl(sd,14,8,5)
@@ -73,14 +73,14 @@ def longshaft(R,L,stretch=1,heat=0,seed=0):
     if heat: t.links.new(ramp(t,q,((.50,(0,0,0)),(.60,(.9,.13,.012)),(.74,(1,.50,.12)))),b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=heat
     return mesh(v,f,k)
 def D1():  # falling away from us
-    world((.02,.02,.03),1);w=longshaft(1.75,120,4);S=streaks(70,(1.45,1.62),60,(1,.62,.36),3,1,(.004,.010),(1.2,4));h=make('guy');area((.5,-.6,4.0),(0,0,0),1.0,130,(.62,.76,1));area((0,.4,-7),(0,0,0),2.2,420,(1,.45,.15));c=cam((0,0,3.4),(0,0,0),40,3,3);D=2.55;bt=cyl(2.6,2.6,.1,glow((1,.36,.07),5),(0,0,-34));area((0,0,-33),(0,0,0),2.5,5000,(1,.40,.12))
+    world((.02,.02,.03),1);w=longshaft(1.75,280,4);S=streaks(70,(1.45,1.62),60,(1,.62,.36),3,1,(.004,.010),(1.2,4));h=make('guy');area((.5,-.6,4.0),(0,0,0),1.0,130,(.62,.76,1));area((0,.4,-7),(0,0,0),2.2,420,(1,.45,.15));c=cam((0,0,3.4),(0,0,0),40,3,3);D=2.55;bt=cyl(2.6,2.6,.1,glow((1,.36,.07),5),(0,0,-34));area((0,0,-33),(0,0,0),2.5,5000,(1,.40,.12))
     def up(t):
         v=26*t+9*t*t;w.location.z=-40+v
         for o,z in S: o.location.z=(z+v*1.3)%60-46
         fall(h,t);h.expr({'shock':1.05},mouth_open=.12*math.sin(t*9));h.look(-4,0);h.rig.rotation_mode='XYZ';h.rig.rotation_euler=(rad(-74+7*math.sin(t*2.1)),rad(6*math.sin(t*1.7)),rad(14*t-12));h.rig.location=V((0,0,0))-h.rig.rotation_euler.to_matrix()@V((0,0,1.05))+V((.06*math.sin(t*3),-.05,-.55*t));h.apply();shotcam(c,(.05*math.sin(t*2),-.55,2.9),(0,.08,0),t,48,face_at(h),2.6,8*math.sin(t*1.3),6)
     return up,D
 def D2():  # close on his face
-    world((.02,.02,.03),1);w=longshaft(1.6,110,9);S=streaks(80,(1.1,1.5),50,(1,.66,.40),4,2,(.004,.012),(2,6));h=make('guy',hi=1);area((-.7,-1.2,1.0),(0,0,0),.6,30,(.80,.88,1));area((.9,.6,-1.1),(0,0,0),.8,60,(1,.42,.14));area((-.9,.9,.2),(0,0,0),.6,22,(.5,.7,1));c=cam((0,-1,0),(0,0,0),30,1,2.4);D=2.1
+    world((.02,.02,.03),1);w=longshaft(1.6,190,9);S=streaks(80,(1.1,1.5),50,(1,.66,.40),4,2,(.004,.012),(2,6));h=make('guy',hi=1);area((-.7,-1.2,1.0),(0,0,0),.6,30,(.80,.88,1));area((.9,.6,-1.1),(0,0,0),.8,60,(1,.42,.14));area((-.9,.9,.2),(0,0,0),.6,22,(.5,.7,1));c=cam((0,-1,0),(0,0,0),30,1,2.4);D=2.1
     def up(t):
         v=60*t;w.location.z=-30+v*.8
         for o,z in S: o.location.z=(z+v*1.4)%50-25
@@ -107,7 +107,7 @@ def E2():  # slowing down, past the glow, on the way up
 def sheep(loc,rz=0,seed=0):
     w=puffmat((.62,.59,.52),(.36,.33,.28),sc=9);k=plain((.03,.026,.024),.7);b=puff(w,seed,5,.20);b.scale=(.31,.50,.30);b.location=(0,0,.62);t_=puff(w,seed+1,4,.2);t_.scale=(.14,.14,.12);t_.location=(0,-.44,.93);hd=ball(.11,k,(0,-.56,.84),(.8,1.5,.95));hd.rotation_euler=(rad(28),0,0);P=[b,t_,hd]+[cyl(.034,.026,.60,k,(x,y,.30),n=12) for x in(-.13,.13) for y in(-.27,.27)]+[ball(.05,k,(s*.12,-.47,.90),(1.5,.5,.6)) for s in(-1,1)]+[ball(.013,plain((.9,.75,.2),.1,0,1),(s*.062,-.655,.875)) for s in(-1,1)];return par(P,empty(loc,(0,0,rz)))
 def hillside(blades=60000,sunaz=-50,el=22):
-    sky(el,sunaz,.17,.45,.52,5.0,seed=4);g2=((.11,.15,.035),(.045,.075,.018));holeground(g2);hm=lawn((.085,.13,.035),(.045,.075,.02),.12);grid(np.linspace(-260,260,300),np.linspace(26,420,240),lambda X,Y:-3+np.clip((Y-26)/200,0,1)**1.1*(24+22*fb(X*.011+2,Y*.010,5)*2.2)+3*fb(X*.03,Y*.03,3),hm)
+    sky(el,sunaz,.16,.45,.52,4.0,seed=4);g2=((.11,.15,.035),(.045,.075,.018));holeground(g2);hm=lawn((.085,.13,.035),(.045,.075,.02),.12);grid(np.linspace(-260,260,300),np.linspace(26,420,240),lambda X,Y:-3+np.clip((Y-26)/200,0,1)**1.1*(24+22*fb(X*.011+2,Y*.010,5)*2.2)+3*fb(X*.03,Y*.03,3),hm)
     def wh(g,n): x=g.uniform(-3.6,3.6,n);y=g.uniform(-4.2,4,n);r=np.hypot(x,y);k=r+.5*fb(x*1.2,y*1.2,3)>1.95;return x[k],y[k]
     grass(blades,wh,(.06,.16),.0022,(.15,.20,.04),(.05,.085,.018),z=lambda x,y:_rim(x,y));[tree((x,y,0),h_,s,n=6000,leaf=(.05,.10,.03)) for x,y,h_,s in((-11,30,6,11),(13,38,7,12),(4,52,7,13),(-22,46,8,14))]
 def F1():
@@ -121,7 +121,7 @@ def F1():
         k=t/D;shotcam(c,(lr(-.55,-.35,k),lr(-4.5,-4.2,k),lr(.72,.8,k)),(0,0,lr(1.0,1.18,k)),t,46,(0,0,1.2),1.0,0,10)
     return up,D
 def F2():  # the stopwatch
-    sky(26,-50,.17,.45,.52,5.0,seed=4);g2=((.11,.15,.035),(.045,.075,.018));floor(14,14,lawn(*g2));grass(26000,lambda g,n:(g.uniform(-.9,.9,n),g.uniform(-.5,1.3,n)),(.03,.09),.0016,(.15,.20,.04),(.05,.085,.018));bk=plain((.02,.021,.024),.45,0,.3);yl=plain((.75,.45,.02),.4);P=[cyl(.085,.085,.03,bk,(0,0,0),(90,0,0),64),cyl(.090,.090,.018,yl,(0,.004,0),(90,0,0),64),cyl(.012,.012,.03,yl,(0,0,.10),n=24),cyl(.010,.010,.025,bk,(.062,0,.078),(0,40,0),24),box(.128,.004,.062,plain((.004,.006,.005),.1,0,1),(0,-.0155,0),bev=.004)]
+    sky(26,-50,.16,.45,.52,4.0,seed=4);g2=((.11,.15,.035),(.045,.075,.018));floor(14,14,lawn(*g2));grass(26000,lambda g,n:(g.uniform(-.9,.9,n),g.uniform(-.5,1.3,n)),(.03,.09),.0016,(.15,.20,.04),(.05,.085,.018));bk=plain((.02,.021,.024),.45,0,.3);yl=plain((.75,.45,.02),.4);P=[cyl(.085,.085,.03,bk,(0,0,0),(90,0,0),64),cyl(.090,.090,.018,yl,(0,.004,0),(90,0,0),64),cyl(.012,.012,.03,yl,(0,0,.10),n=24),cyl(.010,.010,.025,bk,(.062,0,.078),(0,40,0),24),box(.128,.004,.062,plain((.004,.006,.005),.1,0,1),(0,-.0155,0),bev=.004)]
     scr=[pic(.118,.052,TEX+f'sw{i}.png',(0,-.0182,0),(90,0,0),em=1.5) for i in range(24)];w=par(P+scr,empty((0,0,.105),(-16,0,8)));c=cam((0,-.5,.2),(0,0,.1),30,.5,2.6);D=2.1
     def up(t):
         n=min(23,int(t/1.0*23)) if t<1.0 else 23
@@ -170,7 +170,7 @@ def I1():  # grabs the edge
         h.expr({'shock':.75*(1-sm((t-.5)/.4)),'worry':1.0*sm((t-.5)/.4)},mouth_parling=.6*sm((t-.5)/.4),nose_compression=.4*g,mouth_retraction=.4*g);h.apply();k=t/D;shotcam(c,(lr(.35,.25,k),lr(-2.35,-2.1,k),lr(.66,.62,k)),(0,-.1,.40),t,38,face_at(h),1.2,0,16)
     return up,D
 def I2():  # and slips
-    h=None;sky(24,-50,.17,.45,.52,5.0,seed=4);holeground(((.11,.15,.035),(.045,.075,.018)),glo=2.4);h=make('guy');area((0,-.3,2.6),(0,0,0),1,60,(.75,.86,1));area((0,.0,-4),(0,0,0),.8,60,(1,.45,.14));c=cam((0,-.4,2.3),(0,0,0),45,2,2.6);D=2.3
+    h=None;sky(24,-50,.16,.45,.52,4.0,seed=4);holeground(((.11,.15,.035),(.045,.075,.018)),glo=2.4);h=make('guy');area((0,-.3,2.6),(0,0,0),1,60,(.75,.86,1));area((0,.0,-4),(0,0,0),.8,60,(1,.45,.14));c=cam((0,-.4,2.3),(0,0,0),45,2,2.6);D=2.3
     def up(t):
         g=1-sm((t-.40)/.16);k=max(0,t-.45);z=-1.22-4.2*k*k-.4*k;h.rig.rotation_euler=(rad(-14*(1-g)),0,0);h.rig.location=(0,lr(-.24,.04,sm((t-.42)/.3)),z);h.reset();h.spine(6-10*(1-g),0,0);h.head(-34*g-26*(1-g),3*math.sin(t*6),0);h.look(-8,0)
         for sd,s in(('L',1),('R',-1)):

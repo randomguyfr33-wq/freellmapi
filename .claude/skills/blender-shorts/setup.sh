@@ -12,4 +12,5 @@ for j in $(jobs -p); do wait "$j"; done
 venv/bin/python "$HERE/engine/art.py"
 venv/bin/python "$HERE/engine/spacetex.py"
 bash "$HERE/engine/earthtex.sh"
+venv/bin/python "$HERE/engine/smoketex.py"
 venv/bin/python -c "import bpy,parselmouth,sherpa_onnx,scipy;print('ready: Blender',bpy.app.version_string)"

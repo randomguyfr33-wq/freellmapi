@@ -157,12 +157,12 @@ def F2():  # current in the lines
     return up,D
 def night_room(): SL.livingroom(1)
 def H1():  # no lights
-    SL.livingroom(1);h=make('woman');h.rig.location=(-.05,.40,-.335);S=bpy.context.scene;S.world.node_tree.nodes['Background'].inputs[1].default_value=.10;ls=lamp((-1.32,.55,.6),1.7);stand((-1.32,.55,0));bpy.context.view_layer.update();pt=[o for o in bpy.data.objects if o.type=='LIGHT' and o.data.type=='POINT'];sh=[m for m in bpy.data.materials if m.name.startswith('shade')];k1=area((-1.5,-1.9,2.0),(0,.3,1.0),1.0,46,(1,.80,.55));k2=area((1.7,-1.5,1.7),(0,.3,1.0),1.0,44,(.42,.62,1));bk=par([box(.26,.19,.03,plain((.30,.06,.05),.5),(0,0,0),bev=.003),box(.25,.18,.024,plain((.72,.68,.58),.8),(0,0,.004),bev=.002)],empty());c=cam((0,-1.4,1.3),(0,.5,1.2),30,1.5,2.0);D=1.05
+    SL.livingroom(1);h=make('woman');h.rig.location=(-.05,.36,-.255);S=bpy.context.scene;S.world.node_tree.nodes['Background'].inputs[1].default_value=.10;ls=lamp((-1.32,.55,.6),1.7);stand((-1.32,.55,0));bpy.context.view_layer.update();pt=[o for o in bpy.data.objects if o.type=='LIGHT' and o.data.type=='POINT'];sh=[m for m in bpy.data.materials if m.name.startswith('shade')];k1=area((-1.5,-1.9,2.0),(0,.3,1.0),1.0,46,(1,.80,.55));k2=area((1.7,-1.5,1.7),(0,.3,1.0),1.0,44,(.42,.62,1));bk=par([box(.26,.19,.03,plain((.30,.06,.05),.5),(0,0,0),bev=.003),box(.25,.18,.024,plain((.72,.68,.58),.8),(0,0,.004),bev=.002)],empty());c=cam((0,-1.4,1.3),(0,.5,1.2),30,1.5,2.0);D=1.05
     def up(t):
         on=1 if t<.22 or .28<t<.33 else 0
         for o in pt: o.data.energy=16*on
         for m in sh: m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=1.7*on
-        k1.data.energy=lr(1.2,52,on);h.reset();sit(h,.13,-.60,.335,-3);n=sm((t-.36)/.25);h.spine(8,0,0);h.head(lr(14,-9,n),0,lr(0,12,n));h.look(lr(8,-5,n),0);p=V((0,.06,.80));bk.location=p;bk.rotation_euler=(rad(38),0,0)
+        k1.data.energy=lr(1.2,52,on);h.reset();sit(h,.13,-.62,.255,-3);n=sm((t-.36)/.25);h.spine(8,0,0);h.head(lr(14,-9,n),0,lr(0,12,n));h.look(lr(8,-5,n),0);p=V((0,.06,.80));bk.location=p;bk.rotation_euler=(rad(38),0,0)
         for sd,s in(('L',1),('R',-1)): hold(h,sd,p+V((s*.155,.075,-.045)),pole=(s,.5,-.6),fingers=(-s*.35,-.8,.40),palm=(-s*.7,.1,.6));h.curl(sd,30,16)
         h.expr({'calm':1-n,'shock':.55*n});h.apply();shotcam(c,(.10,-1.55,1.20),(-.08,.35,1.05),t,46,face_at(h),.6,0,12)
     return up,D
@@ -262,10 +262,10 @@ def K3():  # under two minutes
         h.apply();k=t/D;shotcam(c,(lr(.45,.25,k),lr(-2.5,-2.2,k),1.62),(.02,.4,1.55),t,50,(0,.5,1.5),1.0,0,22)
     return up,D
 def L1():  # nine cold hours
-    SL.livingroom(1);S=bpy.context.scene;S.world.node_tree.nodes['Background'].inputs[1].default_value=.09;a=make('dad');b=make('woman');a.rig.location=(-.31,.42,-.40);b.rig.location=(.33,.40,-.335);a.rig.rotation_euler=(0,0,rad(8));b.rig.rotation_euler=(0,0,rad(-10));table((.02,-.55,0),1.0,.5,.44,wood());cs=[candle((-.16,-.55,.44),.17),candle((.10,-.50,.44),.11),candle((.24,-.62,.44),.14)];area((1.8,-1.0,1.9),(0,.3,1.0),1,13,(.42,.60,1));area((0,-.75,.75),(0,.35,1.0),.4,9,(1,.56,.24))
+    SL.livingroom(1);S=bpy.context.scene;S.world.node_tree.nodes['Background'].inputs[1].default_value=.09;a=make('dad');b=make('woman');a.rig.location=(-.31,.42,-.40);b.rig.location=(.33,.36,-.255);a.rig.rotation_euler=(0,0,rad(8));b.rig.rotation_euler=(0,0,rad(-10));table((.02,-.55,0),1.0,.5,.44,wood());cs=[candle((-.16,-.55,.44),.17),candle((.10,-.50,.44),.11),candle((.24,-.62,.44),.14)];area((1.8,-1.0,1.9),(0,.3,1.0),1,13,(.42,.60,1));area((0,-.75,.75),(0,.35,1.0),.4,9,(1,.56,.24))
     def posed(t):
         for h,s0 in((a,1),(b,-1)):
-            h.reset();sit(h,.13,-.46 if s0>0 else -.60,.40 if s0>0 else .335,-3);sh=.4*math.sin(t*43+s0);h.spine(10,s0*2+sh*.4,0);h.head(6,s0*5,s0*(8 if s0>0 else 10));h.look(6,0)
+            h.reset();sit(h,.13,-.46 if s0>0 else -.62,.40 if s0>0 else .255,-3);sh=.4*math.sin(t*43+s0);h.spine(10,s0*2+sh*.4,0);h.head(6,s0*5,s0*(8 if s0>0 else 10));h.look(6,0)
             for sd,s in(('L',1),('R',-1)): h.arm(sd,(s*.075,-.235,1.05+.012*math.sin(t*9+s0)*s),pole=(s,.4,-.5),fingers=(-s*.62,-.55,.42),palm=(-s*.8,.1,-.3));h.curl(sd,36,14)
     posed(0);[h.apply() for h in(a,b)]
     c=cam((0,-2.3,1.2),(0,.4,.9),44,2.4,2.0);D=4.2
@@ -315,9 +315,9 @@ def O2():  # the warning
         w=int(t*5)%2 if t>.15 else 0;S[1].hide_render=t<.15;S[0].hide_render=t>=.15;al.data.energy=(70 if w else 26) if t>.15 else 4;h.reset();h.stand();n=sm((t-.2)/.3);h.spine(0,0,0);h.head(2,0,lr(4,-30,n));h.look(0,lr(0,-10,n));h.expr({'calm':1-n,'shock':.55*n,'worry':.3*n});h.apply();shotcam(c,(.50,-2.35+.06*t,1.52),(.10,-.9,1.57),t,40,face_at(h),.7,0,28)
     return up,D
 def P1():  # plug it in
-    SL.livingroom(0);table((.2,-.55,0),1.0,.5,.5,wood());h=make('woman');h.rig.location=(.02,.36,-.335);area((-1.5,-1.9,2.0),(0,.3,1.0),1.0,60,(1,.88,.74));area((1.7,-.9,1.7),(0,.3,1.0),.6,18,(.65,.78,1));sc=pic(.071,.150,TEX+'charge.png',(0,-.0055,0),(90,0,0),em=1.3);ph=par([box(.076,.009,.158,plain((.02,.02,.022),.2,0,.6),(0,0,0),bev=.004),sc],empty());cb=[None];wc=plain((.75,.75,.74),.4);pl_=par([box(.012,.008,.026,wc,(0,0,-.013),bev=.002)],empty());ca=bpy.data.curves.new('c','CURVE');ca.dimensions='3D';ca.bevel_depth=.0022;ca.materials.append(wc);s=ca.splines.new('NURBS');s.points.add(5);s.use_endpoint_u=True;s.order_u=4;link(bpy.data.objects.new('cable',ca));c=cam((0,-1.4,1.3),(0,.5,1.2),32,1.5,2.0);D=3.6
+    SL.livingroom(0);table((.2,-.55,0),1.0,.5,.5,wood());h=make('woman');h.rig.location=(.02,.32,-.255);area((-1.5,-1.9,2.0),(0,.3,1.0),1.0,60,(1,.88,.74));area((1.7,-.9,1.7),(0,.3,1.0),.6,18,(.65,.78,1));sc=pic(.071,.150,TEX+'charge.png',(0,-.0055,0),(90,0,0),em=1.3);ph=par([box(.076,.009,.158,plain((.02,.02,.022),.2,0,.6),(0,0,0),bev=.004),sc],empty());cb=[None];wc=plain((.75,.75,.74),.4);pl_=par([box(.012,.008,.026,wc,(0,0,-.013),bev=.002)],empty());ca=bpy.data.curves.new('c','CURVE');ca.dimensions='3D';ca.bevel_depth=.0022;ca.materials.append(wc);s=ca.splines.new('NURBS');s.points.add(5);s.use_endpoint_u=True;s.order_u=4;link(bpy.data.objects.new('cable',ca));c=cam((0,-1.4,1.3),(0,.5,1.2),32,1.5,2.0);D=3.6
     def up(t):
-        h.reset();sit(h,.13,-.60,.335,-2);n=sm((t-1.15)/.35);h.spine(9,0,0);h.head(lr(17,0,n),lr(0,5,n),lr(-3,2,n));h.look(lr(10,0,n),0);p=V((-.02,-.10,.98));ph.location=p;ph.rotation_euler=(rad(-14),0,rad(7));g=sm((t-.25)/.45);R=ph.rotation_euler.to_matrix();e=p+R@V((0,0,lr(-.17,-.079,g)));pl_.location=e;pl_.rotation_euler=ph.rotation_euler;sc.hide_render=t<.74;pp=[e+R@V((0,0,-.025)),e+R@V((0,0,-.07)),e+V((.05,.02,-.20)),e+V((.22,-.10,-.33)),V((.42,-.55,.52)),V((.75,-.6,.505))]
+        h.reset();sit(h,.13,-.62,.255,-2);n=sm((t-1.15)/.35);h.spine(9,0,0);h.head(lr(17,0,n),lr(0,5,n),lr(-3,2,n));h.look(lr(10,0,n),0);p=V((-.02,-.10,.98));ph.location=p;ph.rotation_euler=(rad(-14),0,rad(7));g=sm((t-.25)/.45);R=ph.rotation_euler.to_matrix();e=p+R@V((0,0,lr(-.17,-.079,g)));pl_.location=e;pl_.rotation_euler=ph.rotation_euler;sc.hide_render=t<.74;pp=[e+R@V((0,0,-.025)),e+R@V((0,0,-.07)),e+V((.05,.02,-.20)),e+V((.22,-.10,-.33)),V((.42,-.55,.52)),V((.75,-.6,.505))]
         for a,b in zip(s.points,pp): a.co=(*b,1)
         hold(h,'R',p+V((-.072,.078,-.045)),pole=(-1,.5,-.6),fingers=(.48,-.55,.62),palm=(.75,.10,-.45));h.curl('R',34,20);q=sm((t-.85)/.4);hold(h,'L',(e+V((.050,.095,-.075))).lerp(V((.20,.0,.66)),q),pole=(1,.5,-.6),fingers=V((-.42,-.80,.42)).lerp(V((-.25,-1,-.1)),q),palm=V((-.75,.2,.3)).lerp(V((0,0,-1)),q));h.curl('L',lr(44,16,q),lr(26,8,q))
         h.expr({'calm':1-n,'smile':1.1*n},eyebrows_up=.3*n,eye_closure=blink(t,.6,1.9,3.0));h.apply();k=t/D;shotcam(c,(lr(.16,.06,k),lr(-1.34,-1.12,k),1.24),(-.0,.25,lr(1.0,1.07,n)),t,42,p if t<1.1 else face_at(h),.6,0,29)

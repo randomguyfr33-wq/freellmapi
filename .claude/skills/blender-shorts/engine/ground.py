@@ -155,7 +155,7 @@ def carbody(loc=(0,0,0),rz=0,c=(.25,.03,.03),lights=0):
 # ---- the sea
 def sea(size=60,res=16,wave=.7,choppy=1.1,wind=9,c=(.006,.028,.035),foam=.35,seed=1,rep=1,loc=(0,0,0),rough=.06,mud=0):
     me=bpy.data.meshes.new('sea');me.from_pydata([(0,0,0),(1,0,0),(0,1,0)],[],[(0,1,2)]);o=link(bpy.data.objects.new('sea',me));o.location=loc;m=o.modifiers.new('o','OCEAN');m.geometry_mode='GENERATE';m.spatial_size=int(size);m.resolution=m.viewport_resolution=res;m.wave_scale=wave;m.choppiness=choppy;m.wind_velocity=wind;m.random_seed=seed;m.repeat_x=m.repeat_y=rep;m.use_foam=True;m.foam_layer_name='foam';m.foam_coverage=foam;m.use_normals=False
-    k,t,b=newmat('water');a=nd(t,'Attribute');a.attribute_name='foam';v=nd(t,'NewGeometry').outputs['Position'];f=ramp(t,mth(t,'MULTIPLY',a.outputs['Fac'],ramp(t,fbm(t,v,3.5,8,.7),((.3,(.25,.25,.25)),(.62,(1.5,1.5,1.5))))),((.12,(0,0,0)),(.75,(1,1,1))));t.links.new(mixc(t,f,c,(.70,.74,.76)),b.inputs['Base Color']);t.links.new(mth(t,'ADD',mth(t,'MULTIPLY',f,.6),rough),b.inputs['Roughness']);b.inputs['IOR'].default_value=1.33;b.inputs['Specular IOR Level'].default_value=.5;bump(t,b,fbm(t,v,5,6,.6),.12,.05);me.materials.append(k);o.data.polygons[0].use_smooth=True;return o,m
+    k,t,b=newmat('water');a=nd(t,'Attribute');a.attribute_name='foam';v=nd(t,'NewGeometry').outputs['Position'];f=ramp(t,mth(t,'MULTIPLY',a.outputs['Fac'],ramp(t,fbm(t,v,3.5,8,.7),((.3,(.25,.25,.25)),(.62,(1.5,1.5,1.5))))),((.42,(0,0,0)),(1.0,(1,1,1))));t.links.new(mixc(t,f,c,(.70,.74,.76)),b.inputs['Base Color']);t.links.new(mth(t,'ADD',mth(t,'MULTIPLY',f,.6),rough),b.inputs['Roughness']);b.inputs['IOR'].default_value=1.33;b.inputs['Specular IOR Level'].default_value=.5;bump(t,b,fbm(t,v,5,6,.6),.12,.05);me.materials.append(k);o.data.polygons[0].use_smooth=True;return o,m
 # ---- billowing ash or dust: displaced balls, solid but fluffy; col gives the shade
 def puffmat(c=(.16,.145,.135),d=(.05,.045,.042),em=None,sc=1.0,edge=0):
     m,t,b=newmat('puff');v=nd(t,'TexCoord').outputs['Object'];f=fbm(t,v,2.4*sc,10,.62);t.links.new(ramp(t,f,((.3,d),(.7,c))),b.inputs['Base Color']);b.inputs['Roughness'].default_value=1;b.inputs['Specular IOR Level'].default_value=0;b.inputs['Subsurface Weight'].default_value=0;bump(t,b,f,1,.5/sc)
@@ -323,3 +323,76 @@ def flame(loc=(0,0,0),h=.05,r=.012,s=6):  # candle or lamp flame; returns the ob
 def candle(loc=(0,0,0),h=.12,r=.022):
     m,t,b=newmat('wax');b.inputs['Base Color'].default_value=(.72,.62,.44,1);b.inputs['Roughness'].default_value=.45;b.inputs['Subsurface Weight'].default_value=.4;b.inputs['Subsurface Scale'].default_value=.02;b.inputs['Emission Color'].default_value=(1,.45,.12,1);b.inputs['Emission Strength'].default_value=.10
     P=[lathe([(0,0),(r,0),(r,h*.97),(r*.9,h),(r*.6,h*.985),(0,h*.98)],m,n=32),cyl(.0012,.0012,.012,plain((.02,.015,.01),.9),(0,0,h+.004),n=8),cyl(.05,.045,.008,plain((.45,.32,.12),.3,1),(0,0,.004))];f=flame((0,0,h+.006));P.append(f);l=bpy.data.lights.new('l','POINT');l.energy=2.2;l.color=(1,.58,.24);l.shadow_soft_size=.02;o=link(bpy.data.objects.new('cl',l));o.location=(0,0,h+.045);P.append(o);e=par(P,empty(loc));return e,f,o
+# ---- a suburban street along y, wind, dust, waves
+def lamppost(loc,h=5.5,lit=0,side=1):
+    m=plain((.10,.11,.11),.5,.4);P=[cyl(.07,.05,h,m,(0,0,h/2),n=14),cyl(.12,.10,.5,m,(0,0,.25),n=14),tube([(0,0,h-.1),(side*.3,0,h+.25),(side*1.2,0,h+.3)],.035,m),box(.6,.22,.10,m,(side*1.35,0,h+.27),bev=.03),box(.46,.15,.03,glow((1,.75,.45),lit) if lit else plain((.7,.7,.66),.3),(side*1.35,0,h+.205),bev=0)];return par(P,empty(loc))
+HC=[(.50,.52,.50),(.36,.42,.46),(.55,.47,.33),(.42,.24,.18),(.52,.50,.44),(.30,.36,.30)]
+def street_(n=4,lit=0,seed=0,trees=True,gr=((.085,.135,.032),(.035,.062,.015)),cars=True,y0=6,blades=26000,x=(-9.4,9.4),gm=None,near=(-5.6,5.6,-4,7)):
+    """road along +y through the origin, houses on both sides; returns dict(houses, trees, posts, cars)"""
+    R=dict(houses=[],trees=[],posts=[],cars=[]);g=np.random.default_rng(seed);box(300,300,.1,gm or lawn(*gr),(0,120,-.13),bev=0);box(6.4,200,.1,asphalt(),(0,80,-.05),bev=0);cn=rock((.36,.35,.33),(.25,.245,.23),2)
+    for s in(-1,1): box(.16,200,.16,cn,(s*3.28,80,.03),bev=.01);[box(1.4,1.44,.10,cn,(s*4.9,-18+i*1.5,-.0),bev=.012) for i in range(70)]
+    for i in range(24): box(.12,2.0,.006,plain((.62,.58,.45),.8),(0,-14+i*5,.002),bev=0)
+    for i in range(n):
+        for s in(-1,1): R['houses'].append(house((s*10.2,y0+i*13.5+(2 if s>0 else 0),0),90*(-s),HC[int(g.integers(6))],10,7.5,2.8,1+int(g.random()<.45),((.085,.08,.08),(.11,.06,.045),(.06,.07,.08))[int(g.integers(3))],lit,((.20,.045,.035),(.05,.10,.16),(.16,.10,.05))[int(g.integers(3))],seed=seed+i*2+(s>0)))
+    if trees: R['trees']=[tree((s*6.9,y0-3+i*13.5+(6 if s>0 else 0),0),6.5+g.random()*1.5,i*2+(s>0)+seed,n=5200) for i in range(n) for s in(-1,1)]
+    R['posts']=[lamppost((s*3.9,y0+4+i*18,0),5.6,lit*2,-s) for i in range(3) for s in(-1,1)]
+    if cars: R['cars']=[carbody((s*2.25,y,0),0 if s<0 else 180,c) for s,y,c in((-1,y0+3,(.30,.03,.025)),(1,y0+9,(.05,.10,.20)),(-1,y0+17,(.42,.42,.43)),(1,y0+27,(.04,.045,.05)))]
+    if blades: grass(blades,lambda g,n:(lambda x,y:(x[abs(x)>5.75],y[abs(x)>5.75]))(np.where(g.random(n)<.5,g.uniform(near[0]-3.2,-5.75,n),g.uniform(5.75,near[1]+3.2,n)),g.uniform(near[2],near[3],n)),(.05,.11),.0024,z=lambda x,y:0*x-.08)
+    return R
+def windbits(n,box_,seed=0,leaf=(.10,.16,.04),dirt_=(.20,.14,.09)):  # leaves, grit and scraps racing towards +x
+    g=np.random.default_rng(seed);M=[plain(leaf,.7),plain(tuple(q*.6 for q in leaf),.7),plain(dirt_,.9),plain((.45,.42,.36),.8)];S=[]
+    for i in range(n): k=g.random();o=box(float(g.uniform(.02,.09)),float(g.uniform(.01,.05)),float(g.uniform(.003,.02)),M[int(g.integers(4))],bev=0);S.append((o,g.uniform(0,2*box_[0]),g.uniform(-box_[1],box_[1]),g.uniform(.05,box_[2]),g.uniform(.6,1.5),g.uniform(0,6.28,3)))
+    def f(t,v,c=(0,0,0)):
+        for o,x,y,z,w,r in S: o.location=(c[0]+(x+v*w*t)%(2*box_[0])-box_[0],c[1]+y+.3*math.sin(t*7+r[0]),c[2]+z+.25*math.sin(t*9+r[1]));o.rotation_euler=(r[0]+t*21*w,r[1]+t*17,r[2]+t*13)
+    return f
+# soft smoke: pictures from smoketex.py on cards that always face the camera
+_sm={}
+def smokemat(i,c,d,op=1.0,em=1.0):
+    k=(i,c,d,op,em);m=_sm.get(k)
+    try:
+        if m and m.name in bpy.data.materials: return m
+    except ReferenceError: pass
+    m=bpy.data.materials.new('smk');m.use_nodes=True;t=m.node_tree;t.nodes.remove(t.nodes['Principled BSDF']);a=nd(t,'TexImage');a.image=bpy.data.images.load(TEX+f'smoke{i}.png',check_existing=True);a.image.alpha_mode='CHANNEL_PACKED';a.image.colorspace_settings.name='Non-Color';oi=nd(t,'ObjectInfo');sp=nd(t,'SeparateColor');t.links.new(oi.outputs['Color'],sp.inputs[0]);e=nd(t,'Emission');t.links.new(ramp(t,a.outputs[0],((0,d),(.85,c))),e.inputs[0]);t.links.new(mth(t,'MULTIPLY',sp.outputs[0],em),e.inputs[1]);tr=nd(t,'BsdfTransparent');mx=nd(t,'MixShader');t.links.new(mth(t,'MULTIPLY',mth(t,'MULTIPLY',a.outputs['Alpha'],op),oi.outputs['Alpha']),mx.inputs[0]);t.links.new(tr.outputs[0],mx.inputs[1]);t.links.new(e.outputs[0],mx.inputs[2]);t.links.new(mx.outputs[0],t.nodes['Material Output'].inputs[0]);_sm[k]=m;return m
+class Smoke:
+    """n soft cards. set(i, place, radius, alpha=1, light=1, spin=0, stretch=1) each frame; c = lit colour, d = shaded colour (already as bright as they should look)"""
+    def __init__(s,n,c=(.55,.45,.34),d=(.16,.125,.095),seed=0,kinds=range(8),op=1.0,cam_=None):
+        bpy.context.scene.cycles.transparent_max_bounces=48;g=np.random.default_rng(seed);kinds=list(kinds);s.o=[];s.r=g.uniform(-.5,.5,n)
+        s.T=cam_ or bpy.context.scene.camera
+        if s.T is None: s.T=link(bpy.data.objects.new('smokecam',bpy.data.cameras.new('x')));s.lazy=True   # camera made later: aim is fixed in set()
+        else: s.lazy=False
+        for i in range(n):
+            q=float(g.choice((-1,1)));me=bpy.data.meshes.new('sm');me.from_pydata([(-q,-1,0),(q,-1,0),(q,1,0),(-q,1,0)],[],[(0,1,2,3)]);l=me.uv_layers.new();[setattr(l.data[j],'uv',u) for j,u in enumerate([(0,0),(1,0),(1,1),(0,1)])];o=obj(me,smokemat(kinds[int(g.integers(len(kinds)))],c,d,op));o.visible_shadow=o.visible_diffuse=o.visible_glossy=False;e=empty();o.parent=e;k=e.constraints.new('COPY_ROTATION');k.target=s.T;s.o.append((o,e,k))
+    def set(s,i,p,r,a=1.0,l=1.0,spin=0,st=1.0):
+        o,e,k=s.o[i]
+        if s.lazy and bpy.context.scene.camera is not s.T:
+            for _,_,q in s.o: q.target=bpy.context.scene.camera
+            s.lazy=False;bpy.context.scene.cycles.transparent_max_bounces=48
+        bpy.context.scene.cycles.transparent_max_bounces=48;e.location=p;o.scale=(r*st*1.5,r*1.5,1);o.rotation_euler=(0,0,s.r[i]+spin);o.color=(l,1,1,max(0,min(1,a)));o.hide_render=a<=.004
+def dustwall(n,box_,seed=0,c=(.42,.33,.24),d=(.20,.15,.11),R=(1.2,2.6),edge=.9,sub=5):  # rolling clouds of dust racing towards +x
+    g=np.random.default_rng(seed);n=int(n*2.2);S=Smoke(n,tuple(q*1.15 for q in c),tuple(q*.8 for q in d),seed);K=[(g.uniform(0,2*box_[0]),g.uniform(-box_[1],box_[1]),g.uniform(0,box_[2])*.8,g.uniform(*R),g.uniform(.75,1.25),g.uniform(.45,.85)) for i in range(n)]
+    def f(t,v,c=(0,0,0),k=1.0):
+        for i,(x,y,z,r,w,a) in enumerate(K): X=(x+v*w*t)%(2*box_[0]);fade=min(1,X/3,(2*box_[0]-X)/3);S.set(i,(c[0]+X-box_[0],c[1]+y,c[2]+z+r*.95),r*1.25,a*fade*k,1,-t*1.2*w,1.7)
+    return f
+def watermat(c=(.006,.030,.036),foam=1,deep=(.002,.010,.014),rough=.08,sc=1.0,mud=0):  # foam where the attribute 'fo' says so, broken up by noise
+    k,t,b=newmat('wm');a=nd(t,'Attribute');a.attribute_name='fo';v=nd(t,'NewGeometry').outputs['Position'];n=fbm(t,v,1.7*sc,11,.68,.5);n2=fbm(t,v,9*sc,5,.6);f=ramp(t,mth(t,'ADD',mth(t,'MULTIPLY',a.outputs['Fac'],1.35),mth(t,'MULTIPLY',mth(t,'SUBTRACT',n,.62),1.5)),((.18,(0,0,0)),(.62,(1,1,1))));t.links.new(mixc(t,f,mixc(t,n,deep,c),(.72,.76,.77)),b.inputs['Base Color']);t.links.new(mth(t,'ADD',mth(t,'MULTIPLY',f,.6),rough),b.inputs['Roughness']);b.inputs['IOR'].default_value=1.33;bump(t,b,mth(t,'ADD',mth(t,'MULTIPLY',n,1.2),mth(t,'MULTIPLY',n2,.25)),.55,.10/sc);return k
+class Surge:
+    """a wall of water: front(t) sets where the crest line stands (y), its height and how far it leans over; the sea behind it stays high"""
+    def __init__(s,x=(-40,40),nx=170,back=70,mat=None,seed=0,spray=70,H=6,sc=1.0,fm=None):
+        s.x=np.linspace(*x,nx);s.u=np.concatenate([np.linspace(0,1,64)[:-1],np.linspace(1,2.0,60)]);s.X,s.U=np.meshgrid(s.x,s.u);s.back=back;s.seed=seed;s.H=H;s.sc=sc;i=np.arange(s.X.size).reshape(s.X.shape);f=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4);s.o=mesh(np.zeros((s.X.size,3)),f,mat or watermat());s.at=s.o.data.attributes.new('fo','FLOAT','POINT');spray=int(spray*1.6);s.sp=1.0;g=np.random.default_rng(seed);s.K=Smoke(spray,*(fm or ((.78,.82,.84),(.38,.45,.49))),seed);s.S=[(j,g.uniform(*x),g.uniform(0,1),g.uniform(.5,1.3),g.uniform(0,6.28)) for j in range(spray)]
+    def set(s,t,y,H,lean=.35,low=0.0,z0=0):
+        """travels towards -y; y = foot of the front"""
+        w=.9*fb(s.X*.06*s.sc+s.seed,0*s.X+t*.12,3);front=y+w*H*.9+.25*H*fb(s.X*.35*s.sc,0*s.X+t*.8+9,3);h=H*(1+.35*fb(s.X*.08*s.sc+5,0*s.X+t*.25,3));u=np.minimum(s.U,1);v=np.maximum(s.U-1,0);a=u*np.pi*.5
+        Y=front+H*.75*(1-np.cos(a))-lean*H*np.sin(u*np.pi)**2*u*1.3+v**1.6*s.back;Z=z0+h*np.sin(a)**1.15+v*0;tu=.10*H*np.clip(fb(s.X*.5*s.sc,Y*.5*s.sc+t*1.6,4),-1,1)*(.4+u*.6);sw=.16*H*fb(s.X*.05,Y*.09+t*.7,4)*np.clip(v*6,0,1);Z=Z-low*h*np.clip(v*1.2,0,1)+tu+sw;Y=Y+tu*.6
+        s.o.data.vertices.foreach_set('co',np.stack([s.X,Y,Z],-1).astype(np.float32).ravel());fo=np.clip(np.exp(-((u-.95)/.20)**2)*(v<=0)+.95*np.exp(-v*9)*(v>0)+.75*np.exp(-(u/.12)**2)+.30*(v<=0),0,1)*(.8+.5*fb(s.X*.2,Y*.2,3));s.at.data.foreach_set('value',fo.astype(np.float32).ravel());s.o.data.update();s.o.data.polygons.foreach_set('use_smooth',[True]*len(s.o.data.polygons))
+        ix=np.searchsorted(s.x,[q[1] for q in s.S]).clip(0,len(s.x)-1);top=63
+        for (j,x,ph,r,ro),i in zip(s.S,ix): k=(t*.9*r+ph)%1;foot=j%5<2;Yc,Zc=(Y[2,i],Z[2,i]) if foot else (Y[top-6,i],Z[top-6,i]);R=H*(.13+.24*k)*r*s.sp;s.K.set(j,(x,Yc-H*(.04+.34*k),Zc+(H*(.02+.20*k)+R*.95 if foot else H*(.02+.34*k-.62*k*k))),R*1.35,.95*min(1,k*4)*(1-k)**.7,1,ro*.3+t*.8*(j%2-.5),1.25)
+def tornado(h=60,r0=1.6,r1=17,c=(.20,.195,.19),d=(.035,.034,.034),seed=0,loc=(0,0,0),n=330):
+    """a funnel of spinning smoke; returns pose(t, sway, loc)"""
+    g=np.random.default_rng(seed);S=Smoke(n,c,d,seed,range(5));K=[]
+    for i in range(n): k=float(g.random())**.75;K.append((k,r0+(r1-r0)*k**2.1,g.uniform(0,6.283),g.uniform(.8,1.2)))
+    B=Smoke(46,(.40,.32,.23),(.12,.09,.065),seed+1);Q=[(g.uniform(0,6.283),g.uniform(2,8.5),g.uniform(1.6,3.4)) for i in range(46)]
+    def f(t,sw=1,loc=loc):
+        for i,(k,R,a,q) in enumerate(K): b=a+t*(5.5/(.35+R*.10));sd=math.cos(b);S.set(i,(loc[0]+sw*(4*math.sin(k*2.6+t*.5)*k)+R*.78*sd,loc[1]+R*.78*math.sin(b),loc[2]+h*k),max(1.25,R*.62)*q,.92,.72+.40*max(-1,-sd)*.8,.35*math.sin(a*5),1.45)
+        for i,(a,R,s_) in enumerate(Q): b=a+t*2.6;B.set(i,(loc[0]+R*math.cos(b),loc[1]+R*math.sin(b),loc[2]+s_*.5+.5*math.sin(a*3)),s_*1.2,.75,1,a+t,1.3)
+    return f
+def quake(t,t0,k=1.0,d=2.2): u=t-t0;return 0 if u<0 else k*math.exp(-u*d)
