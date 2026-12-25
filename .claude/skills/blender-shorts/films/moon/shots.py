@@ -45,7 +45,7 @@ def E():  # look up
     def up(t): n=sm((t-.12)/.5);h.reset();h.stand();h.spine(-3*n,0,0);h.head(lr(6,-24,n),0,lr(0,8,n));h.look(lr(4,-8,n),0);h.expr({'worry':.7*(1-n),'smile':.75*n},eye_opened_up=.35*n,mouth_open=.10*n,eye_closure=blink(t,.1));h.apply();f=face_at(h);shotcam(c,(f.x+.30-.1*t,f.y-.98,f.z-.36),(f.x+.02,f.y,f.z-.075),t,37,f,.8,0,5)
     return up,D
 def F():  # the whole Milky Way over two friends
-    stars(5.0,galaxy(2,30,58),.05);fn=lambda X,Y:-.045*(X*X)*.25+.10*fbm(X*.3,Y*.3,3,2)-.05*np.maximum(Y,0);grid(-30,30,-8,30,150,150,fn,ground((.02,.035,.015),(.03,.03,.015),2,.03));r=np.random.default_rng(2);P=np.stack([r.uniform(-5,5,50000),r.uniform(-2,5,50000)],1);blades(np.c_[P,fn(P[:,0],P[:,1])],.13,grassmat(),.004,.6);h=make('guy');k=make('woman');h.rig.location=(-.34,.4,.0);k.rig.location=(.36,.5,.0);h.rig.rotation_euler=(0,0,rad(182));k.rig.rotation_euler=(0,0,rad(176));area((1.2,2.4,4.5),(0,.4,1),2,30,(.55,.70,1));area((-3,-1.5,2.5),(0,.4,1),1.5,6,(.6,.7,1));c=cam((0,-3.2,.7),(0,4,2.7),55,3.2,8);D=1.85
+    stars(5.0,galaxy(2,30,58),.05);next(n for n in bpy.context.scene.world.node_tree.nodes if n.type=='TEX_ENVIRONMENT').image=bpy.data.images.load(os.path.expanduser('~/shorts/tex/space/stars2.jpg'));fn=lambda X,Y:-.045*(X*X)*.25+.10*fbm(X*.3,Y*.3,3,2)-.05*np.maximum(Y,0);grid(-30,30,-8,30,150,150,fn,ground((.02,.035,.015),(.03,.03,.015),2,.03));r=np.random.default_rng(2);P=np.stack([r.uniform(-5,5,50000),r.uniform(-2,5,50000)],1);blades(np.c_[P,fn(P[:,0],P[:,1])],.13,grassmat(),.004,.6);h=make('guy');k=make('woman');h.rig.location=(-.34,.4,.0);k.rig.location=(.36,.5,.0);h.rig.rotation_euler=(0,0,rad(182));k.rig.rotation_euler=(0,0,rad(176));area((1.2,2.4,4.5),(0,.4,1),2,30,(.55,.70,1));area((-3,-1.5,2.5),(0,.4,1),1.5,6,(.6,.7,1));c=cam((0,-3.2,.7),(0,4,2.7),55,3.2,8);D=1.85
     def up(t):
         for q,s in((h,1),(k,-1)): q.reset();q.stand(.08);q.spine(-3,0,0);q.head(-20,s*2,s*5*math.sin(t*.9));q.expr({'calm':1});q.apply()
         q=face_at(k);p=sm((t-.4)/.5);w=V((.46,.62,.85)).lerp(V((.62,1.0,1.92)),p);hold(k,'R',w,pole=(-.8,.2,-.6),fingers=V((0,0,-1)).lerp(V((-.25,-.55,.8)),p),palm=(.3,-.2,-.6));k.curl('R',30,20,each=[lr(20,0,p),lr(20,55,p),lr(20,60,p),lr(20,62,p)]);k.apply();shotcam(c,(.05,-3.3+.12*t,.72),(0,4,2.95+.18*t),t,56,(0,.4,1.2),.5,0,6)
@@ -76,8 +76,8 @@ def I():  # camper in a tent hears something
         h.reset();h.loc=V((0,0,0));sit(h,.15,-.44,.42,8);n=kf(t,(0,0),(.35,1),(1.0,1),(1.35,-1),(2.2,-1));h.spine(12,0,6*n);h.head(-3,0,26*n);h.look(0,14*n);p=V((.30,-.16,1.10+.006*math.sin(t*25)));ln.location=p-V((0,0,.25));ln.rotation_euler=(0,rad(5*math.sin(t*5)),0);lo.location=p+V((-.10,-.12,-.10));hold(h,'L',p+V((.045,.085,.028)),pole=(1,.3,-.8),fingers=(-.42,-.85,-.05),palm=(-.10,.05,-.99));h.curl('L',62,34);hold(h,'R',(-.22,.02,.56),pole=(-1,.4,-.5),fingers=(.25,-1,-.1),palm=(0,0,-1));h.curl('R',22,10);h.expr({'worry':.8,'shock':.35},eye_closure=blink(t,1.12));h.apply();shotcam(c,(-.10+.06*t,-2.05+.10*t,1.02),(.02,.4,.83),t,40,face_at(h),1.2,0,9)
     return up,D
 def J():  # heavy moonlit sea calms down
-    night(1.2,.30);S=Sea(-70,70,0,260,230,330,near=2.1,big=15,seed=3);c=cam((0,-3,2.6),(0,20,2.2),46);d=V((.03,1,.17)).normalized();m=moon(11,d*250,glow_=2.2,relief=0);m.visible_shadow=False;glare(40,d*236,(.55,.70,1),.20,.25,2.2);sunlight(d,2.4,MOONL,4);sunlight((-.6,-.4,.7),.9,MOONL,20);D=2.5
-    def up(t): a=lr(1.05,.04,sm((t-.55)/1.5));S.set(t*1.15+2,a);shotcam(c,(.3*math.sin(t),-2+.2*t,2.7+.35*a*math.sin(t*2.2)),(0,40,8.0),t,44,(0,20,0),1,2.5*a*math.sin(t*1.9),10);c.data.dof.use_dof=False
+    night(1.2,.30);S=Sea(-70,70,0,260,420,520,near=2.1,big=15,seed=3);S.w=[w for w in S.w if w[5]<3.4];c=cam((0,-3,2.6),(0,20,2.2),46);d=V((.03,1,.17)).normalized();m=moon(11,d*250,glow_=2.2,relief=0);m.visible_shadow=False;glare(40,d*236,(.55,.70,1),.20,.25,2.2);sunlight(d,2.4,MOONL,4);sunlight((-.6,-.4,.7),.9,MOONL,20);D=2.5
+    def up(t): a=lr(.70,.04,sm((t-.55)/1.5));S.set(t*1.15+2,a);shotcam(c,(.3*math.sin(t),-2+.2*t,2.7+.35*a*math.sin(t*2.2)),(0,40,8.0),t,44,(0,20,0),1,2.5*a*math.sin(t*1.9),10);c.data.dof.use_dof=False
     return up,D
 def spacecam(c,p,l,fov): c.location=p;c.rotation_euler=(V(l)-V(p)).to_track_quat('-Z','Y').to_euler();c.data.angle=rad(fov)
 def K():  # the moon pulls the sea into a bulge
@@ -198,7 +198,7 @@ def Ab():  # days race past
     return up,D
 def axis(e): r=plain((.75,.10,.06),.35);o=par([cyl(.014,.014,3.0,r,(0,0,0),n=16),cyl(.045,0,.13,r,(0,0,1.55),n=24)],empty());return o
 def Ac():  # the moon steadies the tilt
-    S=(-.8,-1,.25);stars(1);sunlight(S,4.8);e=earth(sun=S);ax=axis(e);m=moon(.24);c=cam((0,-8,0),(0,0,0),40);D=2.6;Q=Matrix.Rotation(rad(23.4),3,'Y')
+    S=(-.8,-1,.25);stars(1);sunlight(S,4.8);e=earth(sun=S);ax=axis(e);m=moon(.24);m.visible_shadow=False;bpy.data.objects[e['ground']].visible_shadow=False;bpy.data.objects[e['cloud']].visible_shadow=False;c=cam((0,-8,0),(0,0,0),40);D=2.6;Q=Matrix.Rotation(rad(23.4),3,'Y')
     def up(t): e.rotation_euler=(Q@face(-40+42*t,0).to_matrix()).to_euler();ax.rotation_euler=Q.to_euler();a=rad(-150+72*t);m.location=(1.50*math.cos(a),1.50*math.sin(a)*1.5,.28*math.cos(a));m.rotation_euler=face(math.degrees(a),0);spacecam(c,(0,-8.6,1.3),(0,0,.05),lr(43,41,t/D))
     return up,D
 def Ad():  # without it: wobble
