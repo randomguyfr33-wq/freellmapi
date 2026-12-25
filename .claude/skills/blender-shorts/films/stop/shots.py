@@ -313,7 +313,7 @@ def P1():  # so relax
 def P2():  # and hold on to something
     sky(34,-62,.16,.45,.50,3.9);R=street_(3,seed=3,blades=24000);h=make(LEAD);X=.0;lp=lamppost((X,.0,0),5.6,0,1);W=windbits(10,(9,4,2),2);c=cam((0,-2.4,1.4),(0,0,1.3),44,2.3,2.4);D=3.95
     def up(t):
-        W(t,2.2,(0,2,.3));n=1;h.rig.location=(-.05*n,lr(.60,.235,n),0);h.reset();h.stand();h.spine(lr(0,6,n),0,0);l=sm((t-1.5)/.35)*(1-sm((t-2.3)/.3));q_=sm((t-2.55)/.3);h.head(-2,lr(0,-9,n),lr(0,14,n)-32*l-38*q_);h.look(0,-14*l-10*q_)
+        W(t,2.2,(0,2,.3));n=1;h.rig.location=(-.05*n,lr(.60,.235,n),0);h.reset();h.stand();h.spine(lr(0,6,n),0,0);l=sm((t-1.5)/.35)*(1-sm((t-2.3)/.3));q_=sm((t-2.55)/.3);h.head(-2,lr(0,-9,n),-20-10*l-5*q_);h.look(0,-14*l-10*q_)
         for sd,s in(('L',1),('R',-1)):
             _,p=h.fk('upperarm01.'+sd);a=V((s*.09,-.05,-.50))+p;b=V((-s*.085,-.360,(1.30 if s>0 else 1.10)));h.arm(sd,a.lerp(b,n),pole=(s,.25,-.45),fingers=V((0,-.1,-1)).lerp(V((-s*.95,.05,.05)),n),palm=V((-s,.1,0)).lerp(V((0,1,0)),n));h.curl(sd,lr(14,36,n),12);f=h.H['foot.'+sd];h.leg(sd,(s*lr(.095,.15,n),f.y-.07*n,f.z),pole=(s*.4,-1,0),foot=(0,0,s*18))
         h.expr({'worry':.55*(1-q_)*n,'smile':1.0*q_,'calm':1-n},eye_opened_up=.4*l,eye_closure=blink(t,.9,2.45,3.4));h.apply();k=t/D;shotcam(c,(lr(-1.45,-1.25,k),lr(-1.75,-1.40,k),1.50),(-.03,.12,lr(1.20,1.29,k)),t,48,face_at(h),.7,0,36)
