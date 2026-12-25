@@ -49,7 +49,7 @@ def C1():  # thirty days flip over like a wave
     O=board(30);c=cam((0,-1,1.4),(0,0,1.4),40,1.6,4);D=1.75
     def up(t):
         for i,e in enumerate(O): k=sm((t-.05-.028*(i%5*1.0+i//5*1.35)-.0)/.38);e.rotation_euler=(0,0,rad(180*(1-k)));e.location.y=-.062-.085*math.sin(math.pi*k)
-        k=t/D;shotcam(c,(lr(-.42,-.10,k),lr(-1.62,-1.50,k),lr(1.32,1.42,k)),(0,0,1.45),t,49,(0,-.06,1.45),.7,lr(-2.5,.5,k),5)
+        k=t/D;shotcam(c,(lr(-.36,-.10,k),lr(-1.74,-1.72,k),lr(1.34,1.42,k)),(0,0,1.45),t,49,(0,-.06,1.45),.7,lr(-2.5,.5,k),5)
     return up,D
 def C2():  # eyes jump between the case and the penny
     office(1);h=make('guy');h.rig.location=(.03,.72,-.42);chair((.03,.86,0));e=briefcase((-.27,.0,DZ),150,96);st=box(.075,.055,.035,fabric((.03,.03,.05),600),(.150,-.12,DZ+.0175),bev=.006,seg=3);o=coin((.150,-.12,DZ+.035+CR*.97),(80,0,8),shine=1.4);keys(1.15,1,0,.5);area((.35,-.55,1.2),(.2,-.1,.8),.2,1.8,(1,.85,.6));c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.4);D=1.85
@@ -81,7 +81,7 @@ def E1():  # day two: two cents
     h=ktable();f=flipcard(1,2,(.045,-.10,DZ),-9,.10);g=doubling(2,DZ,.027);[setattr(o.location,'x',o.location.x-.035) for o in g.coins];[setattr(o.location,'y',o.location.y-.19) for o in g.coins];c=cam((0,-1,1.4),(0,.3,1.1),40,.6,3.4);D=3.35;H=[(o.location.copy(),o.rotation_euler.copy()) for o in g.coins];area((-.3,-.55,1.05),(-.02,-.17,DZ),.2,1.3,(1,.88,.7))
     def up(t):
         lean(h,13);h.head(14,0,3);h.look(10,0);armsdown(h);h.expr({'calm':1,'confused':.5*sm((t-1.3)/.3)},eye_closure=blink(t,.6,2.3));h.apply();f(t,.55)
-        a,b=g.coins;k=cl((t-1.45)/.26);b.hide_render=t<1.45;b.location=H[0][0].lerp(H[1][0],1-(1-k)**2)+V((0,0,.10*k*(1-k)));b.rotation_euler=(6.283*k,0,1);q=t/D;shotcam(c,(lr(-.09,.0,q),lr(-.50,-.44,q),DZ+lr(.115,.10,q)),(lr(.012,.010,q),-.12,DZ+.043),t,47,(-.02,-.17,DZ+.01),.22,0,8)
+        a,b=g.coins;k=cl((t-1.45)/.26);b.hide_render=t<1.45;b.location=H[0][0].lerp(H[1][0],1-(1-k)**2)+V((0,0,.10*k*(1-k)));b.rotation_euler=(6.283*k,0,1);q=t/D;shotcam(c,(lr(-.09,-.02,q),lr(-.51,-.485,q),DZ+lr(.115,.108,q)),(lr(.012,.004,q),-.12,DZ+.043),t,47,(-.02,-.17,DZ+.01),.22,0,8)
     return up,D
 def E2():  # day three: four cents, he is not impressed
     h=ktable();f=flipcard(2,3,(.075,-.11,DZ),-14,.10);P=[(-.052,-.185),(-.024,-.190),(-.040,-.163),(-.012,-.166)];O=[coin((x,y,DZ+CH/2),(0,0,i*70),shine=1.2) for i,(x,y) in enumerate(P)];area((-.3,-.55,1.05),(-.02,-.17,DZ),.2,1.3,(1,.88,.7));c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.6);D=2.35
@@ -94,10 +94,10 @@ def F():  # this looks like a terrible deal
     h=ktable();daycard(3,(.165,.0,DZ),-20,.09);P=[(-.052,-.105),(-.024,-.110),(-.040,-.083),(-.012,-.086)];O=[coin((x,y,DZ+CH/2),(0,0,i*70),shine=1.2) for i,(x,y) in enumerate(P)];c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.2);D=3.15
     def up(t):
         lean(h,19);s=kf(t,(0,0),(1.2,0),(1.7,1),(2.3,.1),(3.2,.3));h.head(6-3*s,-13,-4);h.look(9-9*sm((t-2.15)/.2),-2);h.expr({'tired':.55,'sad':.35},cheek=0,mouth_open=.10*s,eyebrows_up=.5*sm((t-2.15)/.25),eye_closure=blink(t,.5,2.1)*.8);f=face_at(h);hold(h,'R',f+V((-.070,-.010,-.232)),pole=(-.5,-.5,-1),fingers=(.10,-.10,1),palm=(.65,.70,.1));h.curl('R',38,14)
-        u=kf(t,(0,0),(.55,0),(.95,1),(1.4,.15),(1.9,1),(3.2,1));tip=V((.062-.030*u,-.075,DZ+.010));hold(h,'L',tip+V((.105,.125,.050)),pole=(1,.5,-.5),fingers=(-.62,-.74,-.26),palm=(-.15,.1,-1));h.curl('L',0,16,0,(4,62,66,66));O[3].location=(-.012-.012*max(0,u-.55)/.45,-.086,DZ+CH/2);h.apply();k=t/D;shotcam(c,(lr(.10,.02,k),lr(-1.02,-.84,k),lr(1.17,1.19,k)),(.02,.25,lr(.99,1.02,k)),t,40,f,.6,0,10)
+        u=kf(t,(0,0),(.55,0),(.95,1),(1.4,.15),(1.9,1),(3.2,1));tip=V((.062-.030*u,-.075,DZ+.010));hold(h,'L',tip+V((.105,.125,.050)),pole=(1,.5,-.5),fingers=(-.62,-.74,-.26),palm=(-.15,.1,-1));h.curl('L',0,16,0,(4,62,66,66));O[3].location=(-.012-.012*max(0,u-.55)/.45,-.086,DZ+CH/2);h.apply();k=t/D;shotcam(c,(lr(.10,.03,k),lr(-1.02,-.90,k),lr(1.17,1.19,k)),(.02,.25,lr(.985,.975,k)),t,lr(40,42,k),f,.6,0,10)
     return up,D
 def G1():  # day ten: a jar with $5.12
-    h=ktable();daycard(10,(.115,-.02,DZ),-12,.13);j=jar(512);c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.4);D=3.55;area((-.35,-.55,1.15),(0,-.05,.9),.2,2.2,(1,.88,.7))
+    h=ktable();daycard(10,(.098,-.02,DZ),-12,.115);j=jar(512);c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.4);D=3.55;area((-.35,-.55,1.15),(0,-.05,.9),.2,2.2,(1,.88,.7))
     def up(t):
         lean(h,12);g=sm((t-1.05)/.7);w=math.sin(t*21)*.006*sm((t-1.85)/.2)*(1-sm((t-2.9)/.3));f=face_at(h);p=V((-.035,-.10,DZ)).lerp(V((-.10+w,f.y-.185,f.z-.165)),g);j.location=p;j.rotation_euler=(rad(-7*g),rad(9*g+240*w),0);hold(h,'R',p+V((-.062,.075,.045)),pole=(-1,.4,-.7),fingers=(.35,-.93,.06),palm=(.96,.26,.05));h.curl('R',34,26);hold(h,'L',(.24,.14,DZ+.045),pole=(1,.5,-.5),fingers=(-.8,-.6,-.05),palm=(0,0,-1));h.curl('L',18,10)
         h.head(lr(12,1,g),lr(0,5,g),lr(0,4,g));h.look(lr(9,3,g),lr(-3,5,g));h.expr({'confused':.9*g,'calm':1-g},eye_opened_up=.25*g,eye_closure=blink(t,.7,2.5));h.apply();r=sm((t-.95)/.75);q=t/D;shotcam(c,V((-.02,-.66,.92)).lerp(V((-.02,-.74,1.17)),r)+V((.03*q,0,0)),V((.02,-.10,DZ+.075)).lerp(V((-.01,.2,1.07)),r),t,lr(38,44,r),(p+V((0,-.04,.05))).lerp(f,.35*r),.4,0,11)
@@ -184,7 +184,7 @@ def tide(W,N,ob,seed=0,span=8,lump=.10,front=.55,pw=1.25):  # a sheet of coins p
         z=h(x,u);e=.02;nr=np.stack([-(h(x+e,u)-h(x-e,u))/(2*e),-(h(x,u+e)-h(x,u-e))/(2*e),np.ones(N)],-1);Qt=quats(nr,24,np.random.default_rng(seed+1));tm=np.exp(-u/.45)+.25*(j[:,1]>.7);Qt=_q2(spinq(np.stack([-np.ones(N),s0[:,0]*.4,s0[:,1]*.4],-1),tm*s*5*(j[:,2]+.4)),Qt);y=yf+edge(x)+u;xx=x if wide is None else x*wide(y);hop=np.exp(-u/.35)*.10*H*np.abs(np.sin(s*6+j[:,0]*6.28))
         zz=base+np.maximum(.002,z-j[:,0]*sz*.9)+hop;zz=np.where(y>ymax,-9,zz);setpts(o,np.stack([xx,y,zz],-1),Qt);G=np.stack([gx.ravel(),yf+edge(gx.ravel())+gu.ravel(),base+h(gx.ravel(),gu.ravel())-sz*1.1-.004],-1)
         if wide is not None: G[:,0]*=wide(G[:,1])
-        G[G[:,1]>ymax,2]=-9;un.data.vertices.foreach_set('co',G.astype(np.float32).ravel());un.data.update()
+        G[G[:,1]>ymax-(.2 if ymax<90 else 0),2]=-9;un.data.vertices.foreach_set('co',G.astype(np.float32).ravel());un.data.update()
     f.objs=[o,un];return f
 def spray(n,ob,src,vel,seed=0,T=(0,1),floor_=0,g=9.8,sc=None):  # coins thrown through the air; src(rn,n), vel(rn,n) give arrays
     rn=np.random.default_rng(seed);p=src(rn,n);v=vel(rn,n);e=rn.uniform(T[0],T[1],n);ax=rn.normal(0,1,(n,3));w=rn.uniform(8,30,n);o=instances(np.zeros((n,3)),np.tile([1.,0,0,0],(n,1)),ob,sc)
@@ -197,10 +197,10 @@ def burst():
         for z,h_ in((1.5,.72),(.55,.62)): d.append(box(.29,.012,h_,m,(x,-.024,z),bev=.01))
     d.append(ball(.03,plain((.5,.35,.12),.25,1),(.76,-.06,1.0)));return par(d,empty((-.41,4.49,0)))
 def J2():  # day twenty-five: the door gives way
-    dr=burst();ob=lowcoin();T=tide(.82,46000,ob,1,5,.09,1.5,1.0);ph=.80;S=spray(1000,ob,lambda r,n:np.stack([r.uniform(-.36,.36,n),np.full(n,4.35),r.uniform(.3,1.9,n)],-1),lambda r,n:np.stack([r.normal(0,.45,n),-r.uniform(1.2,4.6,n),r.uniform(-.2,2.2,n)],-1),4,(ph,ph+1.3));e=daycard(25,(.40,1.15,0),-18,.34);area((.3,-1.6,2.3),(0,2.2,.6),.8,60,(1,.86,.66));area((0,3.7,2.35),(0,3.2,0),.6,26,(1,.78,.5));c=cam((0,-1.4,1.3),(0,.5,1.2),30,1.5,3.4);D=2.1
+    dr=burst();ob=lowcoin();T=tide(.82,46000,ob,1,5,.09,1.5,1.0);ph=.80;S=spray(1000,ob,lambda r,n:np.stack([r.uniform(-.36,.36,n),np.full(n,4.35),r.uniform(.3,1.9,n)],-1),lambda r,n:np.stack([r.normal(0,.45,n),-r.uniform(1.2,4.6,n),r.uniform(-.2,2.2,n)],-1),4,(ph,ph+1.3));e=daycard(25,(.29,1.15,0),-16,.32);area((.3,-1.6,2.3),(0,2.2,.6),.8,60,(1,.86,.66));area((0,3.7,2.35),(0,3.2,0),.6,26,(1,.78,.5));c=cam((0,-1.4,1.3),(0,.5,1.2),30,1.5,3.4);D=2.1
     def up(t):
         u=max(0,t-ph);k=1-(1-cl(u/.30))**2;b=.8*math.sin(t*55)*cl((t-.15)/.4)*(t<ph);dr.rotation_euler=(0,0,rad(-(104*k)+b*.8));dr.location.y=4.49;s=u*2.9;T(4.45-s if u>0 else 4.6,.02+1.5*sm(u/.7),s,0,4.62,lambda y:np.where(y>4.35,.46,1.0));S(t,None);q=t/D;j=1.0*(t<ph)*cl((t-.15)/.4)+2.0*math.exp(-u*3)*(u>0);shotcam(c,(lr(-.18,-.10,q),lr(-1.15,-1.45,q),lr(.72,1.0,q)),(.02,3.4,lr(.95,.72,q)),t,lr(42,48,q),(0,lr(4.3,1.6,sm((t-.8)/1.0)),.6),.5+j,1.5*math.sin(t*3)*(1+j),19)
-        if t>1.5: z=(t-1.5);e.location=(.40,1.15-1.2*z,.25*z);e.rotation_euler=(rad(40*z),0,rad(-18-60*z))
+        if t>1.5: z=(t-1.5);e.location=(.29,1.15-1.2*z,.25*z);e.rotation_euler=(rad(40*z),0,rad(-16-60*z))
     return up,D
 def J3():  # up to the waist
     hall();ob=lowcoin();T=tide(.82,85000,ob,2,7.2,.12,.5,1.0);h=make('guy');h.rig.location=(0,.35,0);S=spray(260,ob,lambda r,n:np.stack([r.uniform(-.6,.6,n),r.uniform(1.2,2.4,n),r.uniform(.9,1.4,n)],-1),lambda r,n:np.stack([r.normal(0,.5,n),-r.uniform(.8,3.2,n),r.uniform(.8,3.0,n)],-1),5,(-.4,2.0));area((.45,-2.3,2.2),(0,.3,1.2),.7,40,(1,.88,.72));area((-.4,2.2,2.3),(0,.4,1.3),.5,34,(.7,.82,1));c=cam((0,-1.4,1.3),(0,.5,1.2),30,1.5,2.6);D=2.1
@@ -240,9 +240,9 @@ def L():  # day twenty-eight: it comes out of the windows
         g=sm(t/D);P(lr(3.6,5.6,g),t*.32,lr(.72,1,g),lr(.66,1,g));[q(lr(1.0,1.9,g),t*.45,lr(.5,1,g),lr(.55,1,g)) for q in PW];[q(t) for q in SP];k=t/D;shotcam(c,(lr(.9,-.1,k),lr(-1.6,.2,k),lr(1.25,1.55,k)),(-.1,hy,lr(2.75,2.65,k)),t,lr(50,49,k),(0,hy-2,2),1.4,lr(-1.5,1,k),22)
     return up,D
 def M1():  # day thirty: the mountain grows over the house
-    hy=yard();daycard(30,(.42,.25,.0),-10,.80);K=[cluster(46,.042,i) for i in range(2)];F=cone(5.2,10.8,.07,5,.07);P=[livepile((0,hy-.9,.05),62000,k,F,(0,2*math.pi),i,tilt=11,sink=.02) for i,k in enumerate(K)];c=cam((0,-1,1.4),(0,.3,1.1),40,2,9);D=3.5;S=spray(2600,K[0],lambda r,n:np.stack([r.normal(0,1.6,n),r.uniform(hy-3,hy-.5,n),r.uniform(.5,3.2,n)],-1),lambda r,n:np.stack([r.normal(0,2.2,n),r.normal(-1.6,1.4,n),r.uniform(2,6.5,n)],-1),4,(-.8,3.0),.1,sc=np.full(2600,.42))
+    hy=yard();doorgap(hy);daycard(30,(.10,.25,.0),-8,.76);K=[cluster(46,.042,i) for i in range(2)];F=cone(5.2,10.8,.07,5,.07);P=[livepile((0,hy-.9,.05),62000,k,F,(0,2*math.pi),i,tilt=11,sink=.02) for i,k in enumerate(K)];c=cam((0,-1,1.4),(0,.3,1.1),40,2,9);D=3.5;S=spray(2600,K[0],lambda r,n:np.stack([r.normal(0,1.6,n),r.uniform(hy-3,hy-.5,n),r.uniform(.5,3.2,n)],-1),lambda r,n:np.stack([r.normal(0,2.2,n),r.normal(-1.6,1.4,n),r.uniform(2,6.5,n)],-1),4,(-.8,3.0),.1,sc=np.full(2600,.42))
     def up(t):
-        g=.22+.78*sm(t/2.6);[p(10.8*g**.62,t*.10+i*.5,g,g**.62) for i,p in enumerate(P)];S(t);k=sm(t/D);shotcam(c,(lr(-.5,-1.1,k),lr(-2.6,-6.2,k),lr(.75,1.5,k)),(0,hy-2,lr(1.9,2.9,k)),t,lr(48,50,k),(0,lr(4,hy-6,k),1.5),1.5+1.0*(t<2.6),lr(1.5,-1,k),23)
+        g=.42+.58*sm(t/2.6);[p(10.8*g**.62,t*.10+i*.5,g,g**.62) for i,p in enumerate(P)];S(t);k=sm(t/D);shotcam(c,(lr(-.5,-1.1,k),lr(-2.6,-6.2,k),lr(.75,1.5,k)),(0,hy-2,lr(1.9,2.9,k)),t,lr(48,50,k),(0,lr(4,hy-6,k),1.5),1.5+1.0*(t<2.6),lr(1.5,-1,k),23)
     return up,D
 def peakguy(h,t,z,hy):
     h.rig.location=(0,hy-.95,z-.10);h.rig.rotation_euler=(0,0,rad(lr(10,-6,sm(t/2.5))));h.reset();h.stand();w=sm((t-.15)/.45);b=abs(math.sin(t*5.2));h.loc=V((0,0,.02*b));h.spine(-6*w,3*math.sin(t*2.6),0);h.head(-10*w,0,6*math.sin(t*2));h.look(0,0)
@@ -257,7 +257,7 @@ def N1():  # one more day
     O=board(31);c=cam((0,-1,1.4),(0,0,1.4),40,1.6,4);D=2.55;hit=1.28
     def up(t):
         for i,e in enumerate(O[:30]): e.rotation_euler=(rad(4*math.exp(-max(0,t-hit)*7)*math.sin((t-hit)*40+i) if t>hit else 0),0,0)
-        k=cl((t-hit+.26)/.26);O[30].location=(0,lr(-.75,-.062,k*k),lr(1.02,.813,k));O[30].rotation_euler=(rad(lr(-35,0,k)),0,rad(lr(-24,0,k)));[setattr(q,'hide_render',t<hit-.26) for q in O[30].children];s=sm((t-.25)/.95);shotcam(c,(lr(.16,.0,s),lr(-1.50,-.98,s),lr(1.45,1.02,s)),(0,0,lr(1.45,.94,s)),t,lr(48,44,s),(0,-.06,1),.6+3.2*math.exp(-max(0,t-hit)*8)*(t>hit),lr(2,-1,s),25)
+        k=cl((t-hit+.26)/.26);O[30].location=(0,lr(-.75,-.062,k*k),lr(1.02,.813,k));O[30].rotation_euler=(rad(lr(-35,0,k)),0,rad(lr(-24,0,k)));[setattr(q,'hide_render',t<hit-.26) for q in O[30].children];s=sm((t-.25)/.95);shotcam(c,(lr(.10,.0,s),lr(-1.76,-1.02,s),lr(1.45,1.02,s)),(0,0,lr(1.45,.94,s)),t,lr(48,44,s),(0,-.06,1),.6+3.2*math.exp(-max(0,t-hit)*8)*(t>hit),lr(2,-1,s),25)
     return up,D
 def N2():  # ten million: a wave of pennies comes down the street
     hy=yard();cb=cluster(46,.042,1);T=tide(5.2,120000,cb,3,16,.16,1.35,1.15);e=empty((0,0,0),(0,0,-90));par(T.objs,e);h=make('guy');S=spray(1500,cb,lambda r,n:np.stack([r.uniform(4,10,n),r.uniform(-5,6,n),r.uniform(1.5,3.2,n)],-1),lambda r,n:np.stack([-r.uniform(5,9.5,n),r.normal(0,1.2,n),r.uniform(1,4.8,n)],-1),4,(-.3,1.9),.05,sc=np.full(1500,.45));c=cam((0,-1,1.4),(0,.3,1.1),40,2,4);D=1.95
