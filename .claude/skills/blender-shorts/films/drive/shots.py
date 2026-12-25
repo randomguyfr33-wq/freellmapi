@@ -217,7 +217,7 @@ def Q_():  # keep driving
 def R1():  # day and night
     space_world(1,60);e,wh=cabin();h=make('guy',hi=1);seat(h,0,None,.24);k1=area((1.5,-1.3,1.6),(0,.15,1.15),.5,22,(1,.9,.75));k2=area((-1.2,-.6,1.5),(0,.15,1.15),.5,9,(.35,.5,1));area((0,1.3,1.6),(0,.2,1.2),.5,8,(.5,.7,1));c=cam((0,-1,1.2),(0,0,1.1),40,1,2.0);D=1.4
     def up(t):
-        q=(t*2.35)%1;d=max(0,math.sin(q*math.pi*2));k1.location=(2*math.cos(q*math.pi*2),-1.3,1.0+1.3*d);k1.data.energy=34*d**.6;k2.data.energy=14+10*(1-d);y=kf(t,(0,0),(.35,0),(.75,1),(1.1,1),(1.35,.2));drivepose(h,WC,t,0,(4,0),(3-12*y,3*y,4),3);h.expr({'tired':.75*(1-y),'yawn':y*.95});h.apply();f=face_at(h);shotcam(c,(f.x-.22,f.y-.92+.05*t,f.z-.02),(f.x-.01,f.y,f.z-.10),t,37,f,.7,0,22)
+        q=(t*2.35)%1;d=max(0,math.sin(q*math.pi*2));k1.location=(2*math.cos(q*math.pi*2),-1.3,1.0+1.3*d);k1.data.energy=34*d**.6;k2.data.energy=38+26*(1-d);y=kf(t,(0,0),(.35,0),(.75,1),(1.1,1),(1.35,.2));drivepose(h,WC,t,0,(4,0),(3-12*y,3*y,4),3);h.expr({'tired':.75*(1-y),'yawn':y*.95});h.apply();f=face_at(h);shotcam(c,(f.x-.22,f.y-.92+.05*t,f.z-.02),(f.x-.01,f.y,f.z-.10),t,37,f,.7,0,22)
     return up,D
 def R2():  # no breaks: the friend is out cold
     e,wh=inside('space');k=make('friend');seat(k,-.78,None,.24,-.53);h=make('guy');seat(h,0,None,.24);c=cam((0,-1,1.2),(0,0,1.1),40,1,2.0);D=1.05
