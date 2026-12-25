@@ -3,6 +3,8 @@ from kit import *
 from kit import _nm
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from scipy.interpolate import PchipInterpolator as PC
+_area=area
+def area(*a,**k): o=_area(*a,**k);o.visible_camera=False;return o
 HD=os.environ.get('SHORTS',os.path.expanduser('~/shorts'))+'/hdri/'
 DV='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def im_(f,col='sRGB',a=None):  # load a texture, or save a numpy picture first and load it
@@ -107,13 +109,13 @@ def _cartex(plate):
     g=np.maximum(g,ln(rbox(y,Z,1.47,.84,.075,.075,.03),.003)*side*(x<0));top=u>.70;g=np.maximum(g,ln(rbox(AX,y,0,-1.55,.69,.56,.10),.004)*top*(y<-.9));g=np.maximum(g,ln(np.abs(y)-1.93+.10*(Z>.62),.0035)*side*(Z>.40)*(Z<.66+.3*(y>0))*(np.abs(y)<2.05))
     blk=np.maximum(blk,mk(Z-.315-.0*y,.004)*(u<.45));
     for yw in YW: d=np.hypot(y-yw,Z-WR);blk=np.maximum(blk,mk(d-.425,.004)*side)
-    under=(u>.80)&(y>-.93)&(y<1.98);blk=np.maximum(blk,under*1.0)
+    under=(u>.74)&(y>-.97)&(y<1.99);blk=np.maximum(blk,under*1.0);Image.fromarray((under*255).astype('uint8')).save(MY+q+'_l.png')
     f=(y<-1.5);r=(y>1.5);lampw=np.zeros_like(g);lampr=np.zeros_like(g);lampo=np.zeros_like(g);chrome=np.zeros_like(g)
     # front: grille, lower intake, plate, headlights measured round the corner
     s=AX+np.where(f,(y+2.2)*.75,0);gr=mk(poly(s,Z,[(-.05,.655),(.44,.675),(.40,.575),(.33,.545),(-.05,.545)]))*f*(y<-2.02);blk=np.maximum(blk,gr);chrome=np.maximum(chrome,gr*(np.abs(((Z*42)%1)-.5)<.12));lo=mk(poly(s,Z,[(-.05,.43),(.62,.44),(.56,.335),(-.05,.32)]))*f*(y<-1.98);blk=np.maximum(blk,lo)
-    HL=poly(s,Z,[(.50,.665),(.60,.735),(.98,.80),(1.12,.795),(.98,.70),(.62,.635)]);hl=mk(HL)*f;C[...]=np.where(hl[...,None]>.5,.32,C);chrome=np.maximum(chrome,hl*(HL<-.004));blk=np.maximum(blk,hl*(HL>=-.004)*.9)
+    HL=poly(s,Z,[(.50,.665),(.60,.735),(.98,.80),(1.12,.795),(.98,.70),(.62,.635)]);HL=np.maximum(HL,(u-.735)*.6);hl=mk(HL)*f;C[...]=np.where(hl[...,None]>.5,.32,C);chrome=np.maximum(chrome,hl*(HL<-.004));blk=np.maximum(blk,hl*(HL>=-.004)*.9)
     for cx,cz,rr in((.70,.695,.036),(.84,.722,.034)): d=np.hypot((s-cx),(Z-cz));lampw=np.maximum(lampw,mk(d-rr,.003)*f);blk=np.maximum(blk,(np.abs(d-rr-.006)<.005)*f*1.0)
-    drl=np.abs(seg(s,Z,.60,.652,.97,.712))<.007;lampw=np.maximum(lampw,drl*f*.8)
+    drl=np.abs(seg(s,Z,.60,.652,.97,.712))<.007;lampw=np.maximum(lampw,drl*f*.8)*(u<.735)
     # back: lights, plate, lower trim, tailgate line
     s=AX+np.where(r,(2.2-y)*.75,0);TL=poly(s,Z,[(.46,.90),(.50,.965),(1.05,.975),(1.12,.93),(1.02,.86),(.60,.845)]);tl=mk(TL)*r;lampr=np.maximum(lampr,tl*(TL<-.006));lampr*=1-.75*(np.abs(((s*13)%1)-.5)<.07);blk=np.maximum(blk,mk(rbox(s,Z,0,.34,.62,.085,.03))*r);g=np.maximum(g,ln(poly(s,Z,[(-.1,.62),(.66,.62),(.70,1.3),(-.1,1.3)]),.004)*r*(y>1.93))
     pl=np.zeros_like(g)
@@ -162,13 +164,13 @@ def autocar(col=(.50,.022,.012),plate='UP 62',lights=1,open_=0,loc=(0,0,0),seats
         return x.outputs[0]
     def mth(op,a,b_): x=N.new('ShaderNodeMath');x.operation=op;[L.new(v,x.inputs[i]) if hasattr(v,'links') else setattr(x.inputs[i],'default_value',v) for i,v in enumerate((a,b_))];return x.outputs[0]
     M=Tx('_m.png');Em=Tx('_e.png');c=mixc(M[0],col,(.012,.012,.014));c=mixc(M[1],c,(.75,.76,.78));c=mixc(M[2],(.004,.004,.004),c);c=mixc(Em[1],c,(.35,.006,.006));c=mixc(Em[2],c,(.72,.72,.70));L.new(c,b.inputs['Base Color']);L.new(mixf(M[1],mixf(M[0],.35,.0),1),b.inputs['Metallic']);L.new(mixf(M[1],mixf(M[0],.30,.55),.12),b.inputs['Roughness']);L.new(mixf(M[0],1,0),b.inputs['Coat Weight']);b.inputs['Coat Roughness'].default_value=.03
-    L.new(mixc(Em[0],(1,.02,.01),(1,.95,.86)),b.inputs['Emission Color']);lw=N.new('ShaderNodeValue');lw.outputs[0].default_value=22*lights;lr_=N.new('ShaderNodeValue');lr_.outputs[0].default_value=2.2*lights;L.new(mth('ADD',mth('MULTIPLY',Em[0],lw.outputs[0]),mth('MULTIPLY',Em[1],lr_.outputs[0])),b.inputs['Emission Strength']);bp=N.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.8;bp.inputs['Distance'].default_value=.004;L.new(M[2],bp.inputs['Height']);L.new(bp.outputs[0],b.inputs['Normal']);D['lw']=lw;D['lr']=lr_
+    L.new(mixc(Em[0],(1,.02,.01),(1,.95,.86)),b.inputs['Emission Color']);lw=N.new('ShaderNodeValue');lw.outputs[0].default_value=22*lights;lr_=N.new('ShaderNodeValue');lr_.outputs[0].default_value=2.2*lights;L.new(mth('ADD',mth('MULTIPLY',Em[0],lw.outputs[0]),mth('MULTIPLY',Em[1],lr_.outputs[0])),b.inputs['Emission Strength']);bp=N.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.8;bp.inputs['Distance'].default_value=.004;L.new(M[2],bp.inputs['Height']);L.new(bp.outputs[0],b.inputs['Normal']);D['lw']=lw;D['lr']=lr_;li=N.new('ShaderNodeTexImage');li.image=im_(q+'_l.png','Non-Color');ge=N.new('ShaderNodeNewGeometry');inn=N.new('ShaderNodeBsdfDiffuse');inn.inputs[0].default_value=(.03,.03,.032,1);x1=N.new('ShaderNodeMixShader');L.new(ge.outputs['Backfacing'],x1.inputs[0]);L.new(b.outputs[0],x1.inputs[1]);L.new(inn.outputs[0],x1.inputs[2]);x2=N.new('ShaderNodeMixShader');tz=N.new('ShaderNodeBsdfTransparent');L.new(li.outputs[0],x2.inputs[0]);L.new(x1.outputs[0],x2.inputs[1]);L.new(tz.outputs[0],x2.inputs[2]);L.new(x2.outputs[0],N['Material Output'].inputs[0])
     low=_grid(_low,-2.2,2.2,230,96,'low',m);dk=plain((.008,.008,.009),.9);low.data.materials.append(dk)
     for yw in YW:
         k=cyl(.405,.405,3,dk,(0,yw,WR+.005),(0,90,0),72);md=low.modifiers.new('b','BOOLEAN');md.object=k;md.solver='EXACT';md.operation='DIFFERENCE';md.material_mode='TRANSFER';k.hide_render=True;k.hide_viewport=True;D.setdefault('cut',[]).append(k)
     for k in D['cut']: k.hide_viewport=False
     dg=bpy.context.evaluated_depsgraph_get();me=bpy.data.meshes.new_from_object(low.evaluated_get(dg));low.modifiers.clear();low.data=me;ends=_ends(q,col,lw,lr_);[bpy.data.objects.remove(k) for k in D.pop('cut')]
-    mid=box(1.05,4.0,.35,dk,(0,0,.42));P=[low,mid]+ends
+    mid=box(1.05,4.0,.22,dk,(0,0,.33));P=[low,mid]+ends
     # glasshouse
     m2,t,b=newmat('carg');N=t.nodes;L=t.links;G=Tx('_g.png');c=mixc(G[1],col,(.008,.008,.009));L.new(c,b.inputs['Base Color']);L.new(mixf(G[1],.35,0),b.inputs['Metallic']);b.inputs['Roughness'].default_value=.3;b.inputs['Coat Weight'].default_value=1;ge=N.new('ShaderNodeNewGeometry');L2=mixc(ge.outputs['Backfacing'],c,(.03,.03,.032));L.new(L2,b.inputs['Base Color']);tr=N.new('ShaderNodeBsdfTransparent');tr.inputs[0].default_value=(.78,.84,.83,1);gl=N.new('ShaderNodeBsdfGlossy');gl.inputs['Roughness'].default_value=.02;fr=N.new('ShaderNodeFresnel');fr.inputs[0].default_value=1.45;x=N.new('ShaderNodeMixShader');L.new(mth('MULTIPLY',fr.outputs[0],mth('SUBTRACT',1,ge.outputs['Backfacing'])),x.inputs[0]);L.new(tr.outputs[0],x.inputs[1]);L.new(gl.outputs[0],x.inputs[2]);y=N.new('ShaderNodeMixShader');L.new(G[0],y.inputs[0]);L.new(b.outputs[0],y.inputs[1]);L.new(x.outputs[0],y.inputs[2]);o_=y.outputs[0]
     if open_: 
@@ -176,7 +178,7 @@ def autocar(col=(.50,.022,.012),plate='UP 62',lights=1,open_=0,loc=(0,0,0),seats
     L.new(o_,N['Material Output'].inputs[0]);P.append(_grid(_top,*GY,150,60,'top',m2))
     bk=plain((.012,.012,.014),.45);gr=plain((.05,.052,.056),.6);ch=plain((.7,.71,.73),.14,1);pt=plain(col,.3,.35,1)
     for s in(-1,1):
-        P+=[ball(1,pt,(s*.985,-.70,1.055),(.095,.055,.066)),box(.14,.035,.03,bk,(s*.87,-.69,1.03)),box(.15,.008,.095,ch,(s*.985,-.643,1.055),bev=.004)]
+        P+=[box(.20,.10,.13,pt,(s*.985,-.70,1.065),(6,0,s*8),bev=.048,seg=6),box(.14,.035,.03,bk,(s*.87,-.69,1.02)),box(.155,.006,.092,ch,(s*.985,-.648,1.065),(6,0,s*8),bev=.003)]
         for y in(.08,1.02): P.append(box(.022,.17,.026,pt,(s*.915,y,.88),bev=.010,seg=3))
     P+=[tube([(.05,-.985,1.0),(.40,-.94,1.045),(.62,-.90,1.06)],.008,bk),tube([(-.50,-.985,1.0),(-.15,-.955,1.045),(.10,-.945,1.05)],.008,bk)]
     if seats:
@@ -200,7 +202,7 @@ def roll(D,ang):  # turn all wheels, radians, forward = -y
     for w,s in D['wheels']: w.rotation_euler=(ang*s,0,0)
 @once
 def thinglass(tint=(.80,.86,.85),ior=1.45):
-    m=bpy.data.materials.new('tg');m.use_nodes=True;t=m.node_tree;N=t.nodes;L=t.links;N.remove(N['Principled BSDF']);tr=N.new('ShaderNodeBsdfTransparent');tr.inputs[0].default_value=(*tint,1);g=N.new('ShaderNodeBsdfGlossy');g.inputs['Roughness'].default_value=.02;f=N.new('ShaderNodeFresnel');f.inputs[0].default_value=ior;x=N.new('ShaderNodeMixShader');L.new(f.outputs[0],x.inputs[0]);L.new(tr.outputs[0],x.inputs[1]);L.new(g.outputs[0],x.inputs[2]);L.new(x.outputs[0],N['Material Output'].inputs[0]);return m
+    m=bpy.data.materials.new('tg');m.use_nodes=True;t=m.node_tree;N=t.nodes;L=t.links;N.remove(N['Principled BSDF']);tr=N.new('ShaderNodeBsdfTransparent');tr.inputs[0].default_value=(*tint,1);g=N.new('ShaderNodeBsdfGlossy');g.inputs['Roughness'].default_value=.02;f=N.new('ShaderNodeFresnel');f.inputs[0].default_value=ior;ge=N.new('ShaderNodeNewGeometry');k=N.new('ShaderNodeMath');k.operation='MULTIPLY';j=N.new('ShaderNodeMath');j.operation='SUBTRACT';j.inputs[0].default_value=1;L.new(ge.outputs['Backfacing'],j.inputs[1]);L.new(f.outputs[0],k.inputs[0]);L.new(j.outputs[0],k.inputs[1]);x=N.new('ShaderNodeMixShader');L.new(k.outputs[0],x.inputs[0]);L.new(tr.outputs[0],x.inputs[1]);L.new(g.outputs[0],x.inputs[2]);L.new(x.outputs[0],N['Material Output'].inputs[0]);return m
 def wheel(R=WR,w=.215):  # axle along x, outside at +x
     ti,t,b=newmat('tyre');N=t.nodes;L=t.links;b.inputs['Base Color'].default_value=(.014,.014,.015,1);b.inputs['Roughness'].default_value=.82;al=plain((.62,.63,.66),.22,1,.3);dk=plain((.02,.02,.022),.5);P=[];h=w/2;pr=[(.215,-h*.9),(.24,-h),(.30,-h*1.03),(R-.012,-h*.86),(R,-h*.66),(R,h*.66),(R-.012,h*.86),(.30,h*1.03),(.24,h),(.215,h*.9)]
     x=lathe(pr,ti,n=72);y=lathe([(.222,h*.93),(.215,h*.80),(.20,h*.55),(.195,-h*.8),(.215,-h*.95)],al,n=72);z=lathe([(0,h*.05),(.195,h*.05)],dk);P=[x,y,z,cyl(.055,.045,.03,al,(0,0,h*.62)),cyl(.15,.15,.02,plain((.25,.25,.26),.35,1),(0,0,h*.1)),box(.06,.14,.05,plain((.35,.02,.02),.4),(-.125,.05,h*.14),bev=.012)]
@@ -233,13 +235,13 @@ def asphalt():
 def strip(P,x0,x1,z,mat,th=0):  # ribbon along path P [(pos,normal)], from x0 to x1 across
     v=[];F=[]
     for p,n in P: v+=[tuple(p+V((x0,0,0))+n*z),tuple(p+V((x1,0,0))+n*z)]
-    for i in range(len(P)-1): a=2*i;F.append((a,a+1,a+3,a+2))
+    for i in range(len(P)-1): a=2*i;F.append((a,a+2,a+3,a+1))
     me=bpy.data.meshes.new('st');me.from_pydata(v,[],F);o=obj(me,mat);
     if th: s=o.modifiers.new('s','SOLIDIFY');s.thickness=th
     return o
-def road(path=None,s0=-90,s1=90,ds=2,w=8.4,glowy=0,rail=1,dash=(3,9)):
+def road(path=None,s0=-90,s1=90,ds=2,w=8.4,glowy=0,rail=0,dash=(3,9),cx=2.0):
     """path(s)->(pos,normal), default straight along -y. Two lanes; the car drives in the lane centred on x=0"""
-    path=path or (lambda s:(V((0,-s,0)),V((0,0,1))));S_=[s0+i*ds for i in range(int((s1-s0)/ds)+1)];Q=[path(s) for s in S_];cx=-2.0
+    path=path or (lambda s:(V((0,-s,0)),V((0,0,1))));S_=[s0+i*ds for i in range(int((s1-s0)/ds)+1)];Q=[path(s) for s in S_]
     wm=glow((1,.97,.9),1.4) if glowy else plain((.72,.72,.70),.6);ym=glow((1,.62,.10),1.5) if glowy else plain((.70,.42,.05),.6);P=[strip(Q,cx-w/2,cx+w/2,0,asphalt(),.30),strip(Q,cx-w/2+.28,cx-w/2+.40,.006,wm),strip(Q,cx+w/2-.40,cx+w/2-.28,.006,wm)]
     v=[];F=[];s=s0-(s0%(dash[0]+dash[1]))
     while s<s1:
@@ -303,3 +305,16 @@ def suncore(r=1,loc=(0,0,0),c0=(1,.20,.02),c1=(1,.72,.28),s=9,sc=9):
     m=bpy.data.materials.new('sun');m.use_nodes=True;t=m.node_tree;N=t.nodes;L=t.links;N.remove(N['Principled BSDF']);tc=N.new('ShaderNodeTexCoord');n=N.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=sc/r;n.inputs['Detail'].default_value=9;n.inputs['Roughness'].default_value=.68;n.inputs['Distortion'].default_value=.8;n.noise_dimensions='4D';L.new(tc.outputs['Object'],n.inputs['Vector']);q=N.new('ShaderNodeValToRGB');E=q.color_ramp.elements;E[0].position=.36;E[1].position=.66;E[0].color=(*c0,1);E[1].color=(*c1,1);L.new(n.outputs[0],q.inputs[0]);e=N.new('ShaderNodeEmission');L.new(q.outputs[0],e.inputs[0]);lw=N.new('ShaderNodeLayerWeight');lw.inputs[0].default_value=.35;k=N.new('ShaderNodeMapRange');k.inputs[3].default_value=s;k.inputs[4].default_value=s*.25;L.new(lw.outputs['Facing'],k.inputs[0]);L.new(k.outputs[0],e.inputs[1]);L.new(e.outputs[0],N['Material Output'].inputs[0]);o=sph(r,m,loc,128);return o,n
 def halo(r,loc,to,c=(1,.55,.2),s=1.5,p=2.2):  # glow card that faces the camera at 'to'
     m=bpy.data.materials.new('ha');m.use_nodes=True;t=m.node_tree;N=t.nodes;L=t.links;N.remove(N['Principled BSDF']);tc=N.new('ShaderNodeTexCoord');g=N.new('ShaderNodeTexGradient');g.gradient_type='SPHERICAL';mp=N.new('ShaderNodeMapping');mp.inputs['Scale'].default_value=[1/r]*3;L.new(tc.outputs['Object'],mp.inputs[0]);L.new(mp.outputs[0],g.inputs[0]);w=N.new('ShaderNodeMath');w.operation='POWER';w.inputs[1].default_value=p;L.new(g.outputs[0],w.inputs[0]);k=N.new('ShaderNodeMath');k.operation='MULTIPLY';k.inputs[1].default_value=s;L.new(w.outputs[0],k.inputs[0]);e=N.new('ShaderNodeEmission');e.inputs[0].default_value=(*c,1);L.new(k.outputs[0],e.inputs[1]);a=N.new('ShaderNodeAddShader');tr=N.new('ShaderNodeBsdfTransparent');L.new(e.outputs[0],a.inputs[0]);L.new(tr.outputs[0],a.inputs[1]);L.new(a.outputs[0],N['Material Output'].inputs[0]);me=bpy.data.meshes.new('h');me.from_pydata([(-r,-r,0),(r,-r,0),(r,r,0),(-r,r,0)],[],[(0,1,2,3)]);o=obj(me,m,loc);o.rotation_euler=(V(to)-V(loc)).to_track_quat('Z','Y').to_euler();o.visible_diffuse=o.visible_glossy=o.visible_shadow=False;return o
+
+def sit(h,x=.13,f=-.42,z=.42,p=4):
+    h.rot('root',p,0,0)
+    for sd,s in(('L',1),('R',-1)): a=h.H['foot.'+sd];h.leg(sd,(s*x,f,a.z+z),foot=(0,0,s*6))
+
+def hold(h,sd,pw,**k):  # hand to a world point (rig may be moved and turned)
+    M=h.rig.rotation_euler.to_matrix().inverted();h.arm(sd,M@(V(pw)-V(h.rig.location)),**k)
+def rest(h,x=.24,f=-.30,z=.62):  # hands on thighs when sitting
+    for sd,s in(('L',1),('R',-1)): h.arm(sd,V((s*x,f,z))+V((0,0,.42)),pole=(s,.6,-.5),fingers=(-s*.25,-1,-.12),palm=(0,0,-1));h.curl(sd,16,8)
+def shotcam(c,p,l,t,fov,foc=None,amt=.8,roll=0,seed=0): hand_cam(c,p,l,t,amt,roll,seed);c.data.angle=rad(fov);c.data.dof.focus_distance=(V(p)-V(foc if foc is not None else l)).length
+
+def aim(cam_,look,right,up_,dist):  # a point seen from the camera this many degrees right / up of the frame centre
+    d=(V(look)-V(cam_)).normalized();x=d.cross(V((0,0,1))).normalized();u=x.cross(d);return V(cam_)+(d+x*math.tan(rad(right))+u*math.tan(rad(up_))).normalized()*dist
