@@ -86,7 +86,7 @@ def H():  # a passenger on the plane cannot believe it
     hdri('sky',.55,40);w=plain((.70,.71,.73),.32,0,.8);k=[];W_=sheet(lambda U,W_:(.10-.055*((W_-.5)*2.6)**2,(U-.5)*4,(W_-.5)*2.6+1.2),3,40,w);so=W_.modifiers.new('s','SOLIDIFY');so.thickness=.05
     for y in(-.86,0,.86):
         cut=box(.5,.31,.43,w,(.05,y,1.22),bev=.13,seg=8);m=W_.modifiers.new('b','BOOLEAN');m.object=cut;m.solver='EXACT';cut.hide_render=True
-        tube([(.085,y+max(-1,min(1,1.25*math.cos(a)))*.155,1.22+max(-1,min(1,1.18*math.sin(a)))*.215) for a in [i*2*math.pi/48 for i in range(49)]],.013,plain((.45,.46,.48),.3,.6));box(.004,.34,.46,thinglass(),(.075,y,1.22),bev=0)
+        tube([(.103,y+max(-1,min(1,1.25*math.cos(a)))*.155,1.22+max(-1,min(1,1.18*math.sin(a)))*.215) for a in [i*2*math.pi/48 for i in range(49)]],.013,plain((.45,.46,.48),.3,.6));box(.004,.34,.46,thinglass(),(.075,y,1.22),bev=0)
     dk=plain((.05,.055,.065),.8);box(.1,5,3,dk,(-1.5,0,1.2),bev=0);box(.5,.14,.9,fabric((.05,.08,.16),400),(-.62,.30,.75),(-10,0,58),bev=.06,seg=5)
     for z in(.72,1.72):
         for i in range(60): ball(.006,plain((.5,.51,.53),.3,.8),(.10-.055*(z-1.2)**2/.0+0 if 0 else .101-.055*((z-1.2))**2,-1.8+i*.06,z))
