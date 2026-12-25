@@ -12,12 +12,14 @@ Look: believable people and rooms, dim cinematic light (one warm key, one cool r
 K=.claude/skills/blender-shorts; bash $K/setup.sh; P=~/shorts/venv/bin/python      # about a minute
 $P $K/engine/narrate.py FILM                 # voice + timing.json (about 900 credits)
 $P $K/engine/render.py FILM st "A 0.2,1.4" "B 1"    # test frames -> ~/shorts/films/FILM/st.jpg, look at it
-$P $K/engine/render.py FILM all              # every frame, about 3.3 h, run in the background; run again to resume
+$P $K/engine/render.py FILM hd "A 0.2"       # the same at final quality, about 25 s each: check faces and hands up close
+$P $K/engine/render.py FILM draft            # the whole film small and rough in about 10 minutes -> draft_*.jpg, look at every sheet
+$P $K/engine/render.py FILM all              # every frame at final quality, about 11 h, in the background; run again to carry on
 $P $K/engine/render.py FILM status
 $P $K/engine/finish.py FILM                  # ~/shorts/films/FILM/FILM.mp4
 $P $K/engine/review.py FILM 1                # then 2, then 3
 ```
-A background command stops after 2 hours: start `all` again, it skips finished frames. Commit scripts, shots and mixes as you go; the machine is temporary. Never commit videos, frames or voice files (public repo).
+`all` pauses itself after 115 minutes (background commands stop at 2 hours): start it again each time, it skips finished frames. **Order: stills, `hd` close-ups, `draft` of the whole film, fix everything, only then `all`.** While it renders, write and build the next film, but keep test renders short because they slow it down. Commit scripts, shots and mixes as you go; the machine is temporary. Never commit videos, frames or voice files (public repo).
 
 ## One film = a folder in films/
 - `script.py`: `L` (one string per sentence group; caption phrases split by `|`, `spoken~shown`; captions up to about 22 characters) and `ACTED` (the same words directed for the voice: CAPITALS on key words, `!` or commas in place of full stops, `[excited]`-style notes). Start from `scripts/FILM.md`. **It needs 155 to 165 words**: most scripts are short, so add one or two facts. Check every fact, old and new, against a reliable web source and keep the links in `facts.md`.
@@ -31,7 +33,7 @@ A background command stops after 2 hours: start `all` again, it skips finished f
 - **Hands are the usual fault**: fingers through mugs, phones or tables, and floating props. Zoom in on every hand.
 - Camera: at fov 30 to 50 the frame is narrow. Keep faces and signs off the edges and above the captions (y 1400 to 1600 of 1920).
 - Light: area lights of 5 to 60 W indoors, world strength .1 to .3. Expressions: calm smile grin shock worry sad angry tired yawn sleep talk confused.
-- No people needed for space or nature shots: spheres with painted textures (`art.py` style, PIL), emission for suns and stars, `bokeh`, particles as small meshes. Keep triangle counts sensible: aim for 7 s a frame with three processes.
+- No people needed for space or nature shots: spheres with painted textures (`art.py` style, PIL), emission for suns and stars, `bokeh`, particles as small meshes. Final quality is full HD, 6 samples, thorough denoising, about 24 s a frame. If `status` says a film needs more than 13 h, find the slow shots and set `SPP={'B':4}` for them in shots.py; if under 8 h, raise the samples.
 - No real logos, brands or living people's likenesses. Never copy another channel's characters, logo or script.
 - Every film is over 60 seconds, always.
 

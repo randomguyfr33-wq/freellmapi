@@ -1,0 +1,38 @@
+# spoken text; caption phrases split by |  (spoken~shown)
+L=[
+'What if you folded|a piece of paper|forty-two times?~42 times?',
+'It would reach|the Moon.',
+'No, really.|Every fold|doubles the thickness.',
+"Seven folds,|and it's as thick|as a small notebook.",
+"That's where|most people get stuck.|Go on, try it.",
+"Fourteen folds,|and it's as tall|as you are.",
+"Seventeen,|and it's taller|than a house.",
+'Twenty-three folds,|and it beats|the tallest building|on Earth.',
+"Twenty-seven,|and it's higher|than Mount Everest.",
+"Thirty folds,|and you're in space.",
+'Remember,|this started|as one thin sheet|of paper.',
+'And at forty-two folds,~And at 42 folds,|you fly right past|the Moon.',
+"Nine more folds,|and you've passed|the Sun.",
+"So why can't you|do it?|Because the paper|runs out.|Every fold also|cuts its size in half.",
+'In two thousand two,~In 2002,|a student named|Britney Gallivan|folded one sheet|twelve times.~12 times.',
+'Her paper was about|four thousand feet long.~4,000 feet long.',
+'So, how far|can you get?']
+# the same words, directed for the voice
+ACTED=[
+'[excited] What if you FOLDED a piece of PAPER FORTY-TWO times?!',
+'[amazed] It would REACH the MOON!',
+'[excited] No, REALLY! EVERY fold DOUBLES the THICKNESS!',
+"[excited] SEVEN folds, and it's as THICK as a small NOTEBOOK!",
+"[laughing] That's where MOST people get STUCK! Go ON, TRY it!",
+"[surprised] FOURTEEN folds, and it's as TALL as YOU are!",
+"[excited] SEVENTEEN, and it's TALLER than a HOUSE!",
+'[excited] Twenty-THREE folds, and it BEATS the TALLEST building on EARTH!',
+"[amazed] Twenty-SEVEN, and it's HIGHER than Mount EVEREST!",
+"[amazed] THIRTY folds, and you're in SPACE!",
+'[excited] REMEMBER, this started as ONE thin sheet of PAPER!',
+'[amazed] And at forty-TWO folds, you fly RIGHT PAST the MOON!',
+"[surprised] NINE more folds, and you've PASSED the SUN!",
+"[curious] So WHY can't you DO it? Because the paper RUNS OUT! Every fold ALSO cuts its SIZE in HALF!",
+'[excited] In two thousand TWO, a STUDENT named Britney GALLIVAN folded ONE sheet TWELVE times!',
+'[amazed] Her paper was about FOUR THOUSAND feet LONG!',
+'[happy] So, how FAR can YOU get?']

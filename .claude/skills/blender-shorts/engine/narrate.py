@@ -1,7 +1,6 @@
 """narrate.py <film> [--redo]  : ZACH D voice. Reads films/<film>/script.py (L, ACTED), records two takes, keeps the livelier version of
 each line, shapes it, checks every word -> ~/shorts/films/<film>/voice.wav + timing.json (D, CAP captions, Q phrase starts, WORDS)."""
-import difflib, json, os, re, subprocess, sys
-from concurrent.futures import ThreadPoolExecutor
+import difflib, json, os, re, subprocess, sys, urllib.error, urllib.request
 import numpy as np, soundfile as sf
 E = os.path.dirname(os.path.abspath(__file__)); R = os.environ.get('SHORTS', os.path.expanduser('~/shorts')); film = sys.argv[1]; W = f'{R}/films/{film}'; F = f'{E}/../films/{film}'
 sys.path[:0] = [E + '/../../documentary-voice', E + '/../../../kit']; import documentary as D, words as K
@@ -13,7 +12,6 @@ for i, (a, p) in enumerate(zip(A, plain)): assert D.words(a) == D.words(p), f'li
 def rec(stab):
     p = f'{W}/take{int(stab * 10)}.wav'
     if '--redo' in sys.argv or not os.path.exists(p):
-        import urllib.request
         b = dict(text=' '.join(A), model_id='eleven_v3', seed=7, voice_settings=dict(stability=stab, similarity_boost=.75))
         q = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{VOICE}?output_format=mp3_44100_128', data=json.dumps(b).encode(), headers={'xi-api-key': os.environ.get('ELEVENLABS_API_KEY') or 'placeholder', 'Content-Type': 'application/json'})
         with urllib.request.urlopen(q, timeout=300) as r: d = r.read(); print('take', stab, 'credits', r.headers.get('character-cost'))
@@ -22,7 +20,11 @@ def rec(stab):
 def pitch(x):
     import parselmouth as pm
     f = pm.Sound(x, SR).to_pitch_ac(.01, 70, 15, True, .03, .5, .02, .35, .14, 420).selected_array['frequency']; return f[f > 0]
-with ThreadPoolExecutor(2) as p: takes = list(p.map(rec, (0.0, .5)))
+takes = []
+for stab in (0.0, .5):   # one after the other, so that running low on credits still leaves one whole take
+    try: takes.append(rec(stab))
+    except urllib.error.HTTPError as e: print('take', stab, 'refused:', e.code, e.read()[:300])
+if not takes: sys.exit('no narration recorded: tell the lead session, do not use another voice')
 seg = []; full = ' '.join(plain); nw = [len(p.split()) for p in plain]
 for p in takes:   # cut each take into lines at the silence before the line's first word
     x = sf.read(p)[0]; w = K.follow_script(K.recognise(K.load(p)), full); S = D.silences(x, 38, .07); cut = [0]; n = 0
