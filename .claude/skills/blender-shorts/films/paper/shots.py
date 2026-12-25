@@ -236,7 +236,7 @@ def P1():
         h.expr({'grin':.8},eyebrows_up=.6,mouth_open=.14*talk(t,0,1.3),eye_closure=blink(t,.9));h.apply();u=t/D;f=face_at(h);shotcam(c,(lr(.08,-.02,u),lr(-.92,-.84,u),1.30),(0,.25,1.15),t,43,f.lerp(V((0,0,1.07)),.3),.6,lr(1.5,-1,u),95)
     return up,D
 def P2():  # and it starts again
-    room();h=make('guy');h.rig.location=(0,.64,-.42);chair((0,.80,0));F=Fold(.297,.21,.0011,(0,-.02,DZ),0);folds_card('?',(.20,.10,DZ),-14,.13);c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.8);D=2.65;S=[.15,.85,1.55]
+    room();h=make('guy');h.rig.location=(0,.64,-.42);chair((0,.80,0));F=Fold(.297,.21,.0011,(0,-.02,DZ),0);folds_card('?',(.172,.045,DZ),-14,.11);c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.8);D=2.65;S=[.15,.85,1.55]
     def up(t):
         F.run(t,S,.42);h.reset();sit(h);h.spine(17,0,0);e=sm((t-2.0)/.3);h.head(13-14*e,0,0);h.look(9-9*e,0);n=sum(t>=q for q in S);q=S[n-1] if n else 0;p=sm((t-q)/.42) if n else 0;a=math.pi*p;W=.297/2**((n+1)//2) if n%2 else .297/2**(n//2)
         tip=V((.075*math.cos(a)+.02,-.02,DZ+.012+.07*math.sin(a)));hold(h,'L',tip+V((.085,.105,.045)),pole=(1,.4,-.4),fingers=(-.62,-.72,-.30),palm=(-.3,.1,-1));h.curl('L',18,16);hold(h,'R',(-.165,.11,DZ+.045),pole=(-1,.4,-.5),fingers=(.72,-.68,-.14),palm=(0,0,-1));h.curl('R',14,12);h.expr({'smile':.5+.5*e},eyebrows_up=.6*e,eye_closure=blink(t,1.2));h.apply();u=t/D;r=sm((t-1.9)/.4);shotcam(c,(lr(-.09,.02,u),lr(-.80,-.74,u),lr(1.32,1.30,u)),(.01,.12,lr(.96,1.03,sm(u))),t,46,V((0,-.02,DZ)).lerp(face_at(h),r),.5,lr(-2,1,u),96)
