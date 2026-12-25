@@ -35,3 +35,21 @@ def save():
     put(f, lp(nz(D), 220), 0, .006); v = compress(sf.read(W + '/voice.wav')[0][:N]); v *= .16 / np.sqrt(np.mean(v[np.abs(v) > .01] ** 2)); e = np.clip(fftconvolve(np.abs(v), np.ones(4800) / 4800, 'same') / .03, 0, 1); h = np.hanning(9600); e = np.clip(fftconvolve(e, h / h.sum(), 'same'), 0, 1)
     m *= .06 / np.sqrt(np.mean(m ** 2) + 1e-12); m *= (1 - .45 * e)[:, None]; f *= (1 - .3 * e)[:, None]; o = np.tanh((m + f + v[:, None]) * 1.1) / 1.1; o[-int(.35 * SR):] *= np.linspace(1, 0, int(.35 * SR))[:, None]; sf.write(W + '/mix.wav', o, SR)
     print('voice .16  music %.3f (aim .03-.05)  effects %.3f (aim .015-.035)  peak %.2f' % (np.sqrt(np.mean(m ** 2)), np.sqrt(np.mean(f ** 2)), abs(o).max()))
+# ready-made sounds: each takes the film time first, then length and loudness
+def cutsound(St):  # a soft whoosh into every cut
+    for i, t in enumerate(St[1:]): put(f, wh(.40, 280 + i % 3 * 90, 2300 + i % 4 * 260), t - .22, .15 if i % 2 else .19, .3 * (-1) ** i)
+def crick(t0, d, g=.03):
+    r = np.random.default_rng(int(t0 * 10))
+    for k in range(int(d / .42)):
+        for j in range(3): put(f, tone(4300 + 60 * (k % 3), .05, .016), t0 + k * .42 + j * .055 + r.uniform(0, .05), g, r.uniform(-.8, .8))
+def surf(t0, d, g=.05): t = T(d); put(f, norm(lp(nz(d), 900) + .3 * bp(nz(d), 1500, 5000)) * np.sin(np.pi * t / d) ** .7 * (.6 + .4 * np.sin(2 * np.pi * .45 * t)), t0, g)
+def wind(t0, d, g=.09, a=300, b=1500): t = T(d); put(f, norm(bp(nz(d), a, b)) * (.6 + .4 * np.sin(2 * np.pi * .6 * t + 1)) * np.sin(np.pi * t / d) ** .6, t0, g)
+def sweep(t0, d, f0, f1, g=.14): t = T(d); put(f, np.sin(2 * np.pi * np.cumsum(f0 + (f1 - f0) * t / d) / SR) * np.sin(np.pi * t / d) ** 1.2, t0, g)
+def rumble(t0, d, g=.2, q=140): t = T(d); put(f, norm(lp(nz(d), q)) * np.minimum(1, t / .25) * np.minimum(1, (d - t) / .4), t0, g)
+def hit(t0, g=.55): put(f, thud(46, .22, .9), t0, g)
+def ding(t0, k=84, g=.09, p=0): put(f, tone(hz(k), .8, .2), t0, g, p)
+def tick(t0, n, gap, g=.13): [put(f, click(2600, 6500, .03, .005), t0 + i * gap, g) for i in range(n)]
+def chirp(t0, g=.06, p=0, q=3300): t = T(.13); put(f, np.sin(2 * np.pi * np.cumsum(q + 900 * np.sin(2 * np.pi * 16 * t)) / SR) * np.sin(np.pi * t / .13), t0, g, p)
+def bubbles(t0, d, g=.04):
+    r = np.random.default_rng(int(t0 * 7))
+    for _ in range(int(d * 9)): q = r.uniform(300, 900); t = T(.09); put(f, np.sin(2 * np.pi * (q * t + q * 3 * t * t)) * np.exp(-t / .03), t0 + r.uniform(0, d), g * r.uniform(.4, 1), r.uniform(-.7, .7))
