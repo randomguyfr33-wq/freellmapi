@@ -10,14 +10,10 @@ def bands(T,u):  # brightness and thickness of the ring at u = 0 (inner edge) ..
     cx=T.n('CombineXYZ');T.L.new(T.m('MULTIPLY',u,9.),cx.inputs[0]);n=T.n('TexNoise');T.L.new(cx.outputs[0],n.inputs[0]);n.inputs['Scale'].default_value=1.7;n.inputs['Detail'].default_value=9;n.inputs['Roughness'].default_value=.72;gap=T.m('SUBTRACT',1.,T.m('MULTIPLY',.93,T.m('EXPONENT',T.m('MULTIPLY',-1.,T.m('POWER',T.m('DIVIDE',T.m('ABSOLUTE',T.m('SUBTRACT',u,.66)),.022),2.)))));gap2=T.m('SUBTRACT',1.,T.m('MULTIPLY',.75,T.m('EXPONENT',T.m('MULTIPLY',-1.,T.m('POWER',T.m('DIVIDE',T.m('ABSOLUTE',T.m('SUBTRACT',u,.885)),.008),2.)))));e=T.m('MULTIPLY',T.ss(u,0.,.07),T.ss(u,1.,.975));d=T.m('MULTIPLY',T.m('MULTIPLY',T.ss(n.outputs[0],.22,.62,.18,1.),T.m('MULTIPLY',gap,gap2)),e);return T.m('MULTIPLY',d,T.ss(u,0.,.30,.40,1.)),n.outputs[0]
 def annulus(r0,r1,mat,n=512,k=1):
     a=np.linspace(0,2*np.pi,n+1);R=np.linspace(r0,r1,k+1);v=[(r*math.cos(q),r*math.sin(q),0) for r in R for q in a];f=[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(k) for i in range(n)];me=bpy.data.meshes.new('an');me.from_pydata(v,[],f);return obj(me,mat)
-def skyring(lat=28,power=.75,sun=None,r0=1.35,r1=2.25,tint=(1,.93,.82)):  # the ring seen from the ground, arch towards +y; returns setpow(p), setsun_(d)
-    m=bpy.data.materials.new('skyr');m.use_nodes=True;T=NT(m.node_tree);T.N.remove(T.N['Principled BSDF']);tc=T.n('TexCoord');ln=T.n('VectorMath',operation='LENGTH');T.L.new(tc.outputs['Object'],ln.inputs[0]);u=T.m('DIVIDE',T.m('SUBTRACT',T.m('DIVIDE',ln.outputs['Value'],RL),r0),r1-r0);d,n=bands(T,u);g=T.n('NewGeometry');z=T.n('SeparateXYZ');T.L.new(g.outputs['Incoming'],z.inputs[0]);fade=T.ss(T.m('MULTIPLY',z.outputs[2],-1.),.0,.22,.12,1.)
-    P=T.n('VectorMath',operation='ADD');T.L.new(g.outputs['Position'],P.inputs[0]);P.inputs[1].default_value=(0,0,RL);s=T.n('CombineXYZ');s.name='sun';al=T.dot(P.outputs[0],s.outputs[0]);l2=T.dot(P.outputs[0],P.outputs[0]);pr=T.m('SQRT',T.m('MAXIMUM',0.,T.m('SUBTRACT',l2,T.m('MULTIPLY',al,al))));sh=T.m('MAXIMUM',T.ss(pr,RL*.97,RL*1.05),T.ss(al,-.02*RL,.02*RL));sh=T.m('MAXIMUM',sh,.035)
-    pw=T.n('Value');pw.name='power';pw.outputs[0].default_value=power;e=T.n('Emission');T.L.new(T.mix(n,(*[q*.86 for q in tint],1),(1,.97,.92,1)),e.inputs[0]);T.L.new(T.m('MULTIPLY',T.m('MULTIPLY',T.m('MULTIPLY',d,fade),sh),pw.outputs[0]),e.inputs[1]);x=T.n('AddShader');T.L.new(T.n('BsdfTransparent').outputs[0],x.inputs[0]);T.L.new(e.outputs[0],x.inputs[1]);T.L.new(x.outputs[0],T.N['Material Output'].inputs[0]);o=annulus(RL*r0,RL*r1,m);o.location=(0,0,-RL);o.rotation_euler=V((0,-math.cos(rad(lat)),math.sin(rad(lat)))).to_track_quat('Z','Y').to_euler();o.visible_shadow=False;o.visible_diffuse=False
-    def sset(q):
-        q=V(q).normalized()
-        for i in range(3): s.inputs[i].default_value=q[i]
-    sset(sun or (.3,-.6,.7));return (lambda p:setattr(pw.outputs[0],'default_value',p)),sset
+def skyring(lat=28,power=.75,sun=None,r0=760,r1=1080,tint=(1,.93,.82),k=1.0,tall=1.62,solid=.55):  # the ring from the ground: one great arch over the +y horizon, like a rainbow; returns setpow(p), nothing
+    m=bpy.data.materials.new('skyr');m.use_nodes=True;T=NT(m.node_tree);T.N.remove(T.N['Principled BSDF']);tc=T.n('TexCoord');ln=T.n('VectorMath',operation='LENGTH');T.L.new(tc.outputs['Object'],ln.inputs[0]);u=T.m('DIVIDE',T.m('SUBTRACT',ln.outputs['Value'],r0),r1-r0);d,n=bands(T,u);g=T.n('NewGeometry');z=T.n('SeparateXYZ');T.L.new(g.outputs['Incoming'],z.inputs[0]);fade=T.ss(T.m('MULTIPLY',z.outputs[2],-1.),.0,.16,.30,1.)
+    pw=T.n('Value');pw.name='power';pw.outputs[0].default_value=power;e=T.n('Emission');T.L.new(T.mix(n,(*[q*.80 for q in tint],1),(1,.97,.92,1)),e.inputs[0]);T.L.new(T.m('MULTIPLY',T.m('MULTIPLY',d,fade),pw.outputs[0]),e.inputs[1]);tr=T.n('BsdfTransparent');q=T.m('SUBTRACT',1.,T.m('MULTIPLY',T.m('MULTIPLY',d,fade),solid));cc=T.n('CombineColor');[T.L.new(q,cc.inputs[i]) for i in range(3)];T.L.new(cc.outputs[0],tr.inputs[0]);x=T.n('AddShader');T.L.new(tr.outputs[0],x.inputs[0]);T.L.new(e.outputs[0],x.inputs[1]);T.L.new(x.outputs[0],T.N['Material Output'].inputs[0]);o=annulus(r0,r1,m);o.location=(0,RL,-60*k);o.rotation_euler=(rad(90),0,0);o.scale=(k,tall*k,1);o.visible_shadow=False;o.visible_diffuse=False
+    return (lambda p:setattr(pw.outputs[0],'default_value',p)),(lambda q:None)
 def far_(): c=bpy.context.scene.camera;c.data.clip_end=3e4;c.data.dof.use_dof=False;return c
 def farcam(*a,**k): c=cam(*a,**k);c.data.clip_end=3e4;return c
 def ringsp(sun,r0=1.38,r1=2.30,parent=None,glow_=.10):  # the ring in space: lit by the sun, throws and takes real shadows
@@ -27,11 +23,11 @@ def ringed(S,tilt=(18,0,0),lon=-60,power=5,**k):  # Earth with its ring; returns
     def turn(l): e.rotation_euler=(Q@face(l,0).to_matrix()).to_euler()
     turn(lon);return turn,e,r
 def A():  # Earth, but with rings
-    S=(-.9,-.75,.62);stars(1.1);t_,e,r=ringed(S,(20,-14,0),-50);c=farcam((0,-8,1),(0,0,0),40);D=1.75
-    def up(t): t_(-50-7*t);spacecam(c,(.6-.3*t,-10.2+.5*t,1.5),(0,0,0),lr(41,37,t/D))
+    S=(-.9,-.75,.62);stars(1.1);t_,e,r=ringed(S,(24,-36,0),-50);c=farcam((0,-8,1),(0,0,0),40);D=1.75
+    def up(t): t_(-50-7*t);spacecam(c,(.6-.3*t,-9.6+.5*t,1.5),(0,0,0),lr(41,37,t/D))
     return up,D
 def B():  # Saturn for comparison
-    S=(-.9,-.8,.5);stars(1.1);sunlight(S,5);h=empty((0,0,0),(22,-20,0));m,t,b=newmat('sat');T=NT(t);tc=T.n('TexCoord');z=T.n('SeparateXYZ');T.L.new(tc.outputs['Object'],z.inputs[0]);n=T.n('TexNoise');T.L.new(tc.outputs['Object'],n.inputs[0]);n.inputs['Scale'].default_value=4;w=T.m('ADD',z.outputs[2],T.m('MULTIPLY',T.m('SUBTRACT',n.outputs[0],.5),.02));cx=T.n('CombineXYZ');T.L.new(T.m('MULTIPLY',w,5.),cx.inputs[0]);q=T.n('TexNoise');T.L.new(cx.outputs[0],q.inputs[0]);q.inputs['Scale'].default_value=1.6;q.inputs['Detail'].default_value=5;T.L.new(T.ramp(q.outputs[0],(.30,(.42,.28,.14)),(.45,(.66,.49,.28)),(.58,(.82,.66,.42)),(.72,(.90,.78,.56))),b.inputs['Base Color']);b.inputs['Roughness'].default_value=.9;b.inputs['Specular IOR Level'].default_value=.05;o=globe(1,m);o.scale=(1,1,.91);o.parent=h;ringsp(S,1.25,2.27,h);c=farcam((0,-8,1),(0,0,0),40);D=1.05
+    S=(-.9,-.8,.5);stars(1.1);sunlight(S,5);h=empty((0,0,0),(24,-36,0));m,t,b=newmat('sat');T=NT(t);tc=T.n('TexCoord');z=T.n('SeparateXYZ');T.L.new(tc.outputs['Object'],z.inputs[0]);n=T.n('TexNoise');T.L.new(tc.outputs['Object'],n.inputs[0]);n.inputs['Scale'].default_value=4;w=T.m('ADD',z.outputs[2],T.m('MULTIPLY',T.m('SUBTRACT',n.outputs[0],.5),.02));cx=T.n('CombineXYZ');T.L.new(T.m('MULTIPLY',w,5.),cx.inputs[0]);q=T.n('TexNoise');T.L.new(cx.outputs[0],q.inputs[0]);q.inputs['Scale'].default_value=1.6;q.inputs['Detail'].default_value=5;T.L.new(T.ramp(q.outputs[0],(.30,(.42,.28,.14)),(.45,(.66,.49,.28)),(.58,(.82,.66,.42)),(.72,(.90,.78,.56))),b.inputs['Base Color']);b.inputs['Roughness'].default_value=.9;b.inputs['Specular IOR Level'].default_value=.05;o=globe(1,m);o.scale=(1,1,.91);o.parent=h;ringsp(S,1.25,2.27,h);c=farcam((0,-8,1),(0,0,0),40);D=1.05
     def up(t): spacecam(c,(.3*t,-9.4,1.2),(0,0,0),lr(40,38,t/D))
     return up,D
 def meadow(el=40,az=-62,cloud=.45,lat=28,power=.75,**k):
@@ -56,7 +52,7 @@ def lake(lat=27,power=1.0,night=0,el=38,az=-70,seed=3):
     for i in range(26):
         s=1 if i%2 else -1;y=r.uniform(10,60);x=s*(5+y*.14+r.uniform(0,7));z=float(fn(np.array([x]),np.array([y]))[0])
         if z>.05: pine((x,y,z-.1),r.uniform(5,9),i)
-    return S,skyring(lat,power,None if not night else (.2,-.35,-.75))
+    return S,skyring(lat,power)
 @once
 def pinemat(): return leafmat((.018,.045,.022),(.035,.075,.035))
 def pine(loc,h=7,seed=0):
@@ -82,17 +78,17 @@ def G():  # from school
         bk.location=(-.35,1.6+.5*t-.215,1.27+.012*math.sin(t*9));shotcam(c,(.15,-2.0+.4*t,1.25),(-.2,12,6.2),t,63,(0,1.5,1.4),.7,0,5);c.data.dof.use_dof=False
     return up,D
 def H():  # from your own bedroom
-    stars(.8,galaxy(150,40,50),.05);skyring(27,3.4,(.25,-.35,-.70));wl=paint((.12,.15,.20));wall(4.2,2.7,wl,(0,1.6,0),0,(.15,1.55,1.9,1.55),plain((.62,.61,.57),.5));wall(4,2.7,wl,(-1.9,0,0),90);wall(4,2.7,wl,(2.1,0,0),-90);floor(5,5,wood((.16,.08,.04),(.08,.035,.017),1,.38,'X',.13));cu=fabric((.20,.24,.34));curtain(.5,2.2,cu,(-1.10,1.42,.30),(0,0,0),1);curtain(.5,2.2,cu,(1.40,1.42,.30),(0,0,0),2);e=bed((0,-.15,-.02),1.5,2.0);e.rotation_euler=(0,0,rad(180));soft(1.52,1.5,.20,fabric((.10,.16,.30),600),(0,.15,.56),wr=.02,seed=3);stand((-1.25,1.05,0));lamp((-1.25,1.05,.6),.5);h=make('guy');h.rig.location=(.02,.55,-.24);h.rig.rotation_euler=(0,0,rad(180));area((.2,2.6,2.6),(0,.4,1.0),1.4,42,RINGL);c=farcam((0,-1.8,1.5),(0,1.6,1.6),50);D=1.75
+    stars(.8,galaxy(150,40,50),.05);skyring(27,2.2,k=.52);box(5,4,.1,plain((.3,.3,.3)),(0,0,2.72),bev=0);wl=paint((.12,.15,.20));wall(4.2,2.7,wl,(0,1.6,0),0,(.15,1.55,1.9,1.55),plain((.62,.61,.57),.5));wall(4,2.7,wl,(-1.9,0,0),90);wall(4,2.7,wl,(2.1,0,0),-90);floor(5,5,wood((.16,.08,.04),(.08,.035,.017),1,.38,'X',.13));cu=fabric((.20,.24,.34));curtain(.5,2.2,cu,(-1.10,1.42,.30),(0,0,0),1);curtain(.5,2.2,cu,(1.40,1.42,.30),(0,0,0),2);e=bed((0,-.15,-.02),1.5,2.0);e.rotation_euler=(0,0,rad(180));soft(1.52,1.5,.20,fabric((.10,.16,.30),600),(0,.15,.56),wr=.02,seed=3);stand((-1.25,1.05,0));lamp((-1.25,1.05,.6),.5);h=make('guy');h.rig.location=(.02,.55,-.24);h.rig.rotation_euler=(0,0,rad(180));area((.2,2.6,2.6),(0,.4,1.0),1.4,42,RINGL);c=farcam((0,-1.8,1.5),(0,1.6,1.6),50);D=1.75
     grid(-60,60,3,300,60,60,lambda X,Y:-3+fbm(X*.03,Y*.03,4,2)*12*np.clip((Y-40)/60,0,1),ground((.03,.045,.02),(.03,.03,.02),1,.05))
     def up(t): h.reset();sit(h,.14,-.42,.36,2);rest(h,.24,-.30,.62);h.spine(2,0,0);h.head(-9,0,4*math.sin(t*1.3));h.expr({'smile':1});h.apply();shotcam(c,(.35-.2*t,-1.75+.18*t,1.42),(.10,1.6,1.62),t,49,(0,.5,1.1),.5,0,6);c.data.dof.use_dof=False
     return up,D
 def I():  # the sun comes and goes, the arch stays
     l,b=daysky(20,0,s=.10,power=4,cloud=.6,seed=5);w=bpy.context.scene.world.node_tree;sk=next(n for n in w.nodes if n.type=='TEX_SKY');nn=[n for n in w.nodes if n.type=='COMBXYZ'][0];fn=lambda X,Y:np.maximum(0,(fbm(X*.030,Y*.030,3,7)-.05))*20*np.clip((Y-24)/24,0,1)+.16*fbm(X*.3,Y*.3,5,3);grid(-140,140,-8,300,300,300,fn,ground((.07,.10,.035),(.09,.075,.04),.4,.06));[pine((x,y,0),q,i) for i,(x,y,q) in enumerate(((-3.6,9,6),(3.9,12,7.5),(-6.5,18,8),(7.5,22,8),(-10,26,9)))];pw,ss_=skyring(27,.9);c=farcam((0,-4,1.6),(0,14,6),64);c.data.dof.use_dof=False;D=3.4
     def up(t):
-        u=(t*.40+.12)%1;a=u*2*math.pi;el=60*math.sin(a);az=lr(-95,95,cl(u*2)) if u<.5 else lr(95,265,(u-.5)*2);dy=sm((el+5)/16);sk.sun_elevation=rad(max(.5,el));sk.sun_rotation=rad(az);d=V((math.sin(rad(az))*math.cos(rad(el)),math.cos(rad(az))*math.cos(rad(el)),math.sin(rad(el))));ss_(d);e=max(el,1);dl=V((math.sin(rad(az))*math.cos(rad(e)),.15*math.cos(rad(az))-.3,math.sin(rad(e))+.06)) if el>-4 else V((.2,.9,.5));l.rotation_euler=dl.to_track_quat('Z','Y').to_euler();wm=cl(1-el/28);l.data.color=(1,.95-.33*wm,.86-.55*wm) if el>-4 else RINGL;l.data.energy=4.2*dy+.30*(1-dy);b.inputs[1].default_value=.012+.095*dy;nn.inputs[2].default_value=18.5+t*.35;pw(lr(2.8,.95,dy));shotcam(c,(.3-.1*t,-4,1.6),(0,16,8.2),t,66,(0,8,2),.2,0,7);c.data.dof.use_dof=False
+        u=(t*.40+.12)%1;a=u*2*math.pi;el=60*math.sin(a);az=lr(-95,95,cl(u*2)) if u<.5 else lr(95,265,(u-.5)*2);dy=sm((el+5)/16);sk.sun_elevation=rad(max(.5,el));sk.sun_rotation=rad(az);d=V((math.sin(rad(az))*math.cos(rad(el)),math.cos(rad(az))*math.cos(rad(el)),math.sin(rad(el))));ss_(d);e=max(el,1);dl=V((math.sin(rad(az))*math.cos(rad(e)),.15*math.cos(rad(az))-.3,math.sin(rad(e))+.06)) if el>-4 else V((.2,.9,.5));l.rotation_euler=dl.to_track_quat('Z','Y').to_euler();wm=cl(1-el/28);l.data.color=(1,.95-.33*wm,.86-.55*wm) if el>-4 else RINGL;l.data.energy=4.2*dy+.30*(1-dy);b.inputs[1].default_value=.012+.095*dy;nn.inputs[2].default_value=18.5+t*.35;pw(lr(2.0,1.0,dy));shotcam(c,(.3-.1*t,-4,1.6),(0,16,8.2),t,66,(0,8,2),.2,0,7);c.data.dof.use_dof=False
     return up,D
 def J():  # always there: a man and a night sky
-    stars(.8,galaxy(150,40,50),.10);skyring(27,3.0,(.3,-.35,-.62));sunlight((.1,.9,.6),.75,RINGL,18);grid(-300,300,-10,600,40,40,lambda X,Y:0*X,ground((.05,.08,.03),(.05,.05,.025),1,.05));r=np.random.default_rng(3);P=np.stack([r.uniform(-6,6,45000),-3+15*r.random(45000)**1.6,np.zeros(45000)],1);blades(P,.085,grassmat(),.0035,.5,1);[tree((x,y,0),6.5,i,leaves=5000) for i,(x,y) in enumerate(((-6,14),(6,15),(-10,24),(11,26)))];bn=SU.bench((0,2.0,0),180);h=make('guy');k=make('woman');h.rig.location=(-.32,2.0,-.405);k.rig.location=(.34,2.0,-.42);c=farcam((0,-2.4,1.3),(0,8,4),62);D=1.75
+    stars(.8,galaxy(150,40,50),.10);skyring(27,2.2);sunlight((.1,.9,.6),1.6,RINGL,18);sunlight((-.3,-1,.7),.45,COLD,18);grid(-300,300,-10,600,40,40,lambda X,Y:0*X,ground((.05,.08,.03),(.05,.05,.025),1,.05));r=np.random.default_rng(3);P=np.stack([r.uniform(-6,6,45000),-3+15*r.random(45000)**1.6,np.zeros(45000)],1);blades(P,.085,grassmat(),.0035,.5,1);[tree((x,y,0),6.5,i,leaves=5000) for i,(x,y) in enumerate(((-6,14),(6,15),(-10,24),(11,26)))];bn=SU.bench((0,2.0,0),180);h=make('guy');k=make('woman');h.rig.location=(-.32,2.0,-.405);k.rig.location=(.34,2.0,-.42);c=farcam((0,-2.4,1.3),(0,8,4),62);D=1.75
     for q in(h,k): q.rig.rotation_euler=(0,0,rad(180))
     area((-2.4,-1.6,2.4),(0,2,1),1.2,34,(1,.75,.50))
     def up(t):
@@ -101,16 +97,16 @@ def J():  # always there: a man and a night sky
     return up,D
 def K():  # flying down to the equator: the ring closes to a line
     S=(-.8,-1,.55);stars(1.1);t_,e,r=ringed(S,(0,0,0),20);c=farcam((0,-8,1),(0,0,0),40);D=1.5
-    def up(t): k=sm(t/1.35);a=rad(lr(34,0.0,k));R=lr(9.6,7.6,k);t_(20-9*t);spacecam(c,(0,-R*math.cos(a),R*math.sin(a)),(0,0,0),40)
+    def up(t): k=sm(t/1.35);a=rad(lr(34,1.3,k));R=lr(9.6,7.6,k);t_(20-9*t);spacecam(c,(0,-R*math.cos(a),R*math.sin(a)),(0,0,0),40)
     return up,D
 def L():  # standing on the equator: one thin line straight up
-    l,b=daysky(52,-70,cloud=.55,seed=11);far((.07,.11,.035));fn=lambda X,Y:.15*fbm(X*.25,Y*.25,4,3);grid(-80,80,-8,160,120,120,fn,ground((.08,.12,.035),(.10,.08,.04),.8,.05));r=np.random.default_rng(3);P=np.stack([r.uniform(-7,7,60000),-3+17*r.random(60000)**1.6],1);blades(np.c_[P,fn(P[:,0],P[:,1])],.13,grassmat((.05,.13,.02),(.20,.26,.06)),.004,.5,1);[palm((x,y,0),q,s,i,a) for i,(x,y,q,s,a) in enumerate(((-3.6,8,6.5,1.0,170),(3.7,10,7.2,1.1,10),(-6.5,15,7,.8,200),(6.6,17,7.5,.9,-20)))];m=glow(RINGL,1.5);o=tube([(0,RL*1.75*math.sin(a),RL*1.75*math.cos(a)-RL) for a in np.linspace(-.2,1.2,60)],RL*.0045,m);o.visible_shadow=False;o2=tube([(RL*.012,RL*1.75*math.sin(a),RL*1.75*math.cos(a)-RL) for a in np.linspace(-.2,1.2,60)],RL*.0012,m);o2.visible_shadow=False;h=make('friend');h.rig.location=(0,1.3,0);h.rig.rotation_euler=(0,0,rad(180));c=farcam((0,-2.4,.7),(0,8,5),64);D=2.9
+    l,b=daysky(52,-70,cloud=.55,seed=11);far((.07,.11,.035));fn=lambda X,Y:.15*fbm(X*.25,Y*.25,4,3);grid(-80,80,-8,160,120,120,fn,ground((.08,.12,.035),(.10,.08,.04),.8,.05));r=np.random.default_rng(3);P=np.stack([r.uniform(-7,7,60000),-3+17*r.random(60000)**1.6],1);blades(np.c_[P,fn(P[:,0],P[:,1])],.13,grassmat((.05,.13,.02),(.20,.26,.06)),.004,.5,1);[palm((x,y,0),q,s,i,a) for i,(x,y,q,s,a) in enumerate(((-3.6,8,6.5,1.0,170),(3.7,10,7.2,1.1,10),(-6.5,15,7,.8,200),(6.6,17,7.5,.9,-20)))];m=glow(RINGL,1.5);o=tube([(0,RL*1.75*math.sin(a),RL*1.75*math.cos(a)-RL) for a in np.linspace(-.2,1.2,60)],RL*.0065,m);o.visible_shadow=False;h=make('friend');h.rig.location=(0,1.3,0);h.rig.rotation_euler=(0,0,rad(180));c=farcam((0,-2.4,.7),(0,8,5),64);D=2.9
     def up(t):
         h.reset();h.stand(.10);h.spine(-3,0,0);h.head(-24-3*sm(t),0,4*math.sin(t*1.2));g=h.fk('wrist.R')[1];h.expr({'calm':1});h.apply();shotcam(c,(.35-.18*t,-2.5+.12*t,.75),(0,9,lr(5.0,8.2,sm(t/2.6))),t,66,(0,1.3,1.5),.5,0,9);c.data.dof.use_dof=False
     return up,D
 def N():  # night lake, the arch doubled in the water
-    S,sp=lake(27,3.6,1);sunlight((.1,.9,.6),.9,RINGL,18);c=farcam((0,-6,2),(0,30,9),62);D=2.25
-    def up(t): S.set(t*.6,.03);shotcam(c,(-.4+.3*t,-6+.4*t,2.0),(0,40,11.5),t,66,(0,20,3),.4,0,10);c.data.dof.use_dof=False
+    S,sp=lake(27,2.3,1);sunlight((.1,.9,.6),1.8,RINGL,18);sunlight((-.3,-1,.7),.40,COLD,18);c=farcam((0,-6,2),(0,30,9),62);D=2.25
+    def up(t): S.set(t*.6,.03);shotcam(c,(-.4+.3*t,-6+.4*t,2.0),(0,40,8.0),t,66,(0,20,3),.4,0,10);c.data.dof.use_dof=False
     return up,D
 def O():  # night side: city lights under a shining ring
     S=(.55,1,.42);stars(1.2);t_,e,r=ringed(S,(16,10,0),-80,6,lights=3.4);sunlight((-.6,-.8,.5),.12,COLD,14);g=0;c=farcam((0,-8,1),(0,0,0),40);bpy.data.materials[r.data.materials[0].name].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.55;D=1.85
@@ -127,14 +123,14 @@ def telescope(loc=(0,0,0),el=48,az=0):
     w=plain((.60,.60,.58),.3,0,.7);k=plain((.03,.032,.036),.4,.4);T_=empty((0,0,1.18),(90-el,0,az));par([cyl(.075,.075,.95,w,(0,0,.10)),cyl(.085,.085,.10,k,(0,0,.60)),cyl(.079,.079,.05,k,(0,0,-.38)),cyl(.028,.028,.13,k,(0,0,-.46)),cyl(.017,.017,.26,k,(0,-.105,-.10)),box(.05,.09,.14,k,(0,.09,-.02))],T_)
     return par([T_,cyl(.045,.045,.16,k,(0,.04,1.05))]+[tube([(0,.04,1.02),(.50*math.cos(a),.04+.50*math.sin(a),0)],.018,k) for a in(.5,.5+2.094,.5+4.189)],empty(loc))
 def Q():  # terrible for stargazing
-    stars(.35,galaxy(150,40,50),.14);skyring(27,4.2,(.3,-.35,-.62));sunlight((.1,.9,.6),1.0,RINGL,18);grid(-300,300,-10,600,40,40,lambda X,Y:0*X,ground((.05,.08,.03),(.05,.05,.025),1,.05));r=np.random.default_rng(3);P=np.stack([r.uniform(-5,5,30000),-1+13*r.random(30000)**1.5,np.zeros(30000)],1);blades(P,.085,grassmat(),.0035,.5,1);[tree((x,y,0),6.5,i,leaves=5000) for i,(x,y) in enumerate(((-7,15),(7,17)))];telescope((.42,.55,0),40,175);h=make('doc');h.rig.location=(-.22,.25,0);h.rig.rotation_euler=(0,0,rad(12));area((-1.3,-1.8,2.2),(0,.2,1.3),.9,26,(1,.86,.68));area((1.6,-.6,1.7),(0,.2,1.4),.6,9,COLD);c=farcam((0,-2.2,1.2),(0,1,1.7),52,2.2,6);D=1.85
+    stars(.35,galaxy(150,40,50),.14);skyring(27,3.0,solid=1);sunlight((.1,.9,.6),1.0,RINGL,18);grid(-300,300,-10,600,40,40,lambda X,Y:0*X,ground((.05,.08,.03),(.05,.05,.025),1,.05));r=np.random.default_rng(3);P=np.stack([r.uniform(-5,5,30000),-1+13*r.random(30000)**1.5,np.zeros(30000)],1);blades(P,.085,grassmat(),.0035,.5,1);[tree((x,y,0),6.5,i,leaves=5000) for i,(x,y) in enumerate(((-7,15),(7,17)))];telescope((.42,.55,0),40,175);h=make('doc');h.rig.location=(-.22,.25,0);h.rig.rotation_euler=(0,0,rad(12));area((-1.3,-1.8,2.2),(0,.2,1.3),.9,26,(1,.86,.68));area((1.6,-.6,1.7),(0,.2,1.4),.6,9,COLD);c=farcam((0,-2.2,1.2),(0,1,1.7),52,2.2,6);D=1.85
     def up(t):
         n=sm((t-.35)/.35);h.reset();h.stand();h.spine(-1,0,0);h.head(lr(-16,4,n),3*n,lr(14,-4,n));h.look(lr(-8,1,n),0);h.expr({'angry':.55*n,'sad':.6*n,'worry':.3*(1-n)},eye_closure=blink(t,.45,1.3));q=h.fk('upperarm01.L')[1]
         for sd,x in(('L',1),('R',-1)): h.arm(sd,V((x*.20,-.10,1.02)),pole=(x*1,.55,-.1),fingers=(-x*.75,-.45,-.45),palm=(-x*.5,.75,-.3));h.curl(sd,30,20)
         h.apply();shotcam(c,(.12-.06*t,-2.0+.10*t,1.18),(.06,1,1.78),t,56,face_at(h),.7,0,12)
     return up,D
 def R():  # the ring's shadow lies across the winter half
-    S=V((-.62,-1,1.05));stars(1.1);t_,e,r=ringed(S,(0,0,0),10,6);c=farcam((0,-8,1),(0,0,0),40);D=2.7
+    S=V((-.62,-1,.46));stars(1.1);t_,e,r=ringed(S,(0,0,0),10,6);c=farcam((0,-8,1),(0,0,0),40);D=2.7
     def up(t): t_(10-6*t);spacecam(c,(-1.4+.6*t,-7.0,-1.15-.25*t),(0,0,-.10),lr(37,33,t/D))
     return up,D
 def Ss():  # the shadow slides over the land
@@ -193,7 +189,7 @@ def study():
 def X_():  # a scientist with a wild idea
     study();h=make('doc');h.rig.location=(-.05,.25,0);area((-1.4,-1.4,2.1),(0,.2,1.5),.8,34,(1,.88,.70));area((1.5,-.4,1.8),(0,.2,1.5),.5,14,COLD);c=cam((0,-1.4,1.6),(0,.2,1.5),36,1.5,2.4);D=1.75
     def up(t):
-        n=sm((t-.35)/.3);h.reset();h.stand();h.spine(2+2*n,0,0);h.head(-1-3*n,3*n,lr(-10,2,n));h.look(-1,lr(-4,0,n));q=h.fk('upperarm01.R')[1];w=math.sin(t*6)*n;g=h.fk('wrist.R')[1];h.arm('R',V(g).lerp(V((-.23,-.34,q.z-.02+.015*w)),n),pole=(-1,.2,-.8),fingers=V((0,-.1,-1)).lerp(V((.12,-.10,1)),n),palm=V((1,0,0)).lerp(V((.75,-.55,0)),n));h.curl('R',20,12,each=[lr(20,2,n),lr(20,66,n),lr(20,70,n),lr(20,72,n)]);tk=max(0,math.sin(t*13))*.6;h.expr({'smile':.5,'calm':.4},eyebrows_up=.75*n,mouth_open=.10+.16*tk,eye_closure=blink(t,.25,1.3));h.apply();shotcam(c,(.12-.06*t,-1.38+.12*t,1.58),(-.04,.2,1.50),t,37,face_at(h),.7,0,15)
+        n=sm((t-.35)/.3);h.reset();h.stand();h.spine(2+2*n,0,0);h.head(-1-3*n,3*n,lr(-10,2,n));h.look(-1,lr(-4,0,n));q=h.fk('upperarm01.R')[1];w=math.sin(t*6)*n;g=h.fk('wrist.R')[1];h.arm('R',V(g).lerp(V((-.17,-.34,q.z-.02+.015*w)),n),pole=(-1,.2,-.8),fingers=V((0,-.1,-1)).lerp(V((.12,-.10,1)),n),palm=V((1,0,0)).lerp(V((.75,-.55,0)),n));h.curl('R',20,12,each=[lr(20,2,n),lr(20,66,n),lr(20,70,n),lr(20,72,n)]);tk=max(0,math.sin(t*13))*.6;h.expr({'smile':.5,'calm':.4},eyebrows_up=.75*n,mouth_open=.10+.16*tk,eye_closure=blink(t,.25,1.3));h.apply();shotcam(c,(.12-.06*t,-1.38+.12*t,1.58),(-.04,.2,1.50),t,37,face_at(h),.7,0,15)
     return up,D
 def mapboard():
     q=MY+'ordmap.png'
@@ -220,8 +216,8 @@ def trilobite(s=1,seed=0):
     for x in(-1,1): P.append(ball(.0052,plain((.015,.012,.01),.12,0,1),(x*.018,-.052,.026)))
     J=[]
     for i in range(12):
-        w=.034*(1-.045*i);y=-.022+i*.0082;g=empty((0,y,0));o=[ball(1,m,(0,0,.009),(w*.34,.0052,.0095))]
-        for x in(-1,1): a=ball(1,m,(x*w*.66,.001,.0065),(w*.42,.0046,.0055));a.rotation_euler=(0,rad(x*16),rad(-x*10));o.append(a)
+        w=.036*(1.02-.040*i);y=-.022+i*.0084;g=empty((0,y,0));o=[ball(1,m,(0,0,.009),(w*.34,.0052,.0095))]
+        for x in(-1,1): a=ball(1,m,(x*w*.72,.001,.0062),(w*.60,.0050,.0050));a.rotation_euler=(0,rad(x*16),rad(-x*10));o.append(a)
         par(o,g);J.append((g,i));P.append(g)
     P.append(meta([(0,.082,.007,.016,1,.9,.45),(0,.080,.012,.007,1,1.5,.8)],m,.0025))
     for x in(-1,1): P.append(tube([(x*.012,-.076,.008),(x*.030,-.105,.012),(x*.050,-.125,.004)],.0009,m))
@@ -283,15 +279,15 @@ def Ac():  # and the pieces spread into a ring
     return up,D
 def craterland(X,Y,s=1): d=np.hypot(X,Y-26)/9.5*(1+.05*pnoise(X*.2,Y*.2,4));q=np.where(d<1,(d**2.4-1)*3.1+1.25,1.25*np.maximum(d,1)**-3.0);q=q+1.1*np.exp(-(d/.16)**2);return q+.55*fbm(X*.07,Y*.07,6,5)+.10*fbm(X*.6,Y*.6,4,6)
 def Ad():  # an old crater
-    daysky(24,-70,cloud=.4,seed=6,power=4.4);far((.20,.13,.08),-3);grid(-90,90,-16,170,420,420,craterland,ground((.34,.21,.12),(.22,.14,.085),.35,.10));c=farcam((0,-14,9),(0,26,0),46);c.data.dof.use_dof=False;D=1.1
+    daysky(24,-70,cloud=.4,seed=6,power=4.4);far((.30,.185,.105),-3);grid(-90,90,-16,170,420,420,craterland,ground((.34,.21,.12),(.22,.14,.085),.35,.10));c=farcam((0,-14,9),(0,26,0),46);c.data.dof.use_dof=False;D=1.1
     def up(t): shotcam(c,(-3+2.4*t,-10+1.5*t,13.5),(0,25,-1.5),t,48,(0,26,0),.6,0,18);c.data.dof.use_dof=False
     return up,D
 def Ae():  # someone standing on the rim
-    daysky(24,-70,cloud=.5,seed=6,power=4.4);far((.20,.13,.08),-3);grid(-90,90,-16,170,420,420,craterland,ground((.34,.21,.12),(.22,.14,.085),.35,.10));y=15.2;z=float(craterland(np.array([0.]),np.array([y]))[0]);h=make('woman',outfit='toigo_female_suit',tex={});h=h;h.rig.location=(-.05,y,z);h.rig.rotation_euler=(0,0,rad(170));area((-2,y-3,z+3),(0,y,z+1.2),1.2,60,(1,.9,.8));c=farcam((0,12,3),(0,26,1),50);D=2.1
+    daysky(24,-70,cloud=.5,seed=6,power=4.4);far((.30,.185,.105),-3);grid(-90,90,-16,170,420,420,craterland,ground((.34,.21,.12),(.22,.14,.085),.35,.10));y=15.2;z=float(craterland(np.array([0.]),np.array([y]))[0]);h=make('woman');h.rig.location=(-.05,y,z);h.rig.rotation_euler=(0,0,rad(170));area((-2,y-3,z+3),(0,y,z+1.2),1.2,60,(1,.9,.8));c=farcam((0,12,3),(0,26,1),50);D=2.1
     def up(t): h.reset();h.stand(.10);h.head(6,0,lr(-20,24,sm((t-.3)/1.3)));h.expr({'calm':1});h.apply();shotcam(c,(.55-.25*t,y-3.0+.2*t,z+1.85),(0,26,z+.35),t,50,(0,y,z+1.4),.7,0,19);c.data.dof.use_dof=False
     return up,D
 def Af():  # twenty-one dots, all near the equator
-    S=(-.5,-1,.45);stars(1);sunlight(S,5);e=oldearth(S,clouds=.35);g=bpy.data.objects[e['ground']];K=[];rd=glow((1,.06,.03),5)
+    S=(-.5,-1,.45);stars(1);sunlight(S,5);e=oldearth(S,clouds=.35);g=bpy.data.objects[e['ground']];K=[];rd=glow((1,.05,.02),2.4)
     for i,(lo,la) in enumerate(craterspots()): d=V((math.cos(rad(la))*math.cos(rad(lo)),math.cos(rad(la))*math.sin(rad(lo)),math.sin(rad(la))));a=ball(.026,rd,d*1.012);w=tube([d*1.014+(d.orthogonal().normalized()*math.cos(q)+d.cross(d.orthogonal().normalized())*math.sin(q))*.052 for q in np.linspace(0,2*math.pi,17)],.0055,rd);a.parent=w.parent=e;a.visible_shadow=w.visible_shadow=False;K.append((a,w,(lo+400)%360))
     eq=tube([(1.012*math.cos(a),1.012*math.sin(a),0) for a in np.linspace(0,2*math.pi,97)],.0055,glow((1,.80,.30),2.4));eq.parent=e;c=farcam((0,-5,0),(0,0,0),40);D=2.0
     def up(t):
@@ -320,7 +316,7 @@ def Ai():  # shrug
     livingroom();h=make('guy');h.rig.location=(0,.40,-.40);area((-1.5,-1.9,2.0),(0,.3,1.0),1.0,46,(1,.90,.78));area((1.7,-.9,1.7),(0,.3,1.0),.6,16,(.65,.78,1));c=cam((0,-1.4,1.3),(0,.5,1.2),30,1.5,2.4);D=1.5
     def up(t):
         n=kf(t,(0,0),(.25,0),(.55,1),(1.05,1),(1.4,.4));h.reset();sit(h,.17,-.46,.40,-3);h.spine(2,0,0);h.head(0,8*n,3);h.look(0,0)
-        for sd,x in(('L',1),('R',-1)): a=V((x*.24,.05,.61));b=V((x*.36,-.08,.93));hold(h,sd,a.lerp(b,n),pole=(x*.6,.7,-.9),fingers=V((-x*.25,-1,-.12)).lerp(V((x*.62,-.75,.12)),n),palm=V((0,0,-1)).lerp(V((x*.1,.1,1)),n));h.curl(sd,14,8,3*n);h.rot(f'clavicle.{sd}',0,-x*9*n,0)
+        for sd,x in(('L',1),('R',-1)): a=V((x*.24,.05,.61));b=V((x*.29,-.12,.95));hold(h,sd,a.lerp(b,n),pole=(x*.6,.7,-.9),fingers=V((-x*.25,-1,-.12)).lerp(V((x*.62,-.75,.12)),n),palm=V((0,0,-1)).lerp(V((x*.1,.1,1)),n));h.curl(sd,14,8,3*n);h.rot(f'clavicle.{sd}',0,-x*9*n,0)
         h.expr({'smile':.5,'confused':.3*n},eyebrows_up=.8*n,eye_closure=blink(t,.2,1.25));h.apply();shotcam(c,(.08-.05*t,-1.52+.08*t,1.20),(0,.25,.95),t,43,face_at(h),.7,0,23)
     return up,D
 def Aj():  # what a view
