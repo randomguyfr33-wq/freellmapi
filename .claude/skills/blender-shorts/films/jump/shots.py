@@ -341,7 +341,7 @@ def M2():  # the ground shakes
             d=t-q
             if d>=0: h=np.maximum(h,0) if False else h+np.maximum(0,(.55*d*1-4.9*d*d)*(.6+.8*r_));a=max(a,math.exp(-d*4.5))
         for i in range(3): k=slice(i,None,3);y=h[k] if np.ndim(h) else np.zeros(len(sz[k]));setpts(I[i],np.concatenate([X[k],(sz[k]*.45+y)[:,None]],1),spinq(ax[k],y*60+np.arange(len(y))))
-        w=base.copy();w[:,2]+=.0032*a*np.sin(rr*620-t*70)*np.cos(rr*20);ws.data.vertices.foreach_set('co',w.astype(np.float32).ravel());ws.data.update();G.location.z=.0022*a*abs(math.sin(t*60));u=t/D;shotcam(c,(lr(.12,-.06,u),lr(-.66,-.56,u),lr(.115,.135,u)),(lr(-.01,-.02,u),0,lr(.085,.09,u)),t,44,(-.03,-.12,.07),.25+2.2*a,lr(3,-1,u),157)
+        w=base.copy();w[:,2]+=.0032*a*np.sin(rr*620-t*70)*np.cos(rr*20);ws.data.vertices.foreach_set('co',w.astype(np.float32).ravel());ws.data.update();G.location.z=.0022*a*abs(math.sin(t*60));u=t/D;shotcam(c,(lr(.12,-.06,u),lr(-.62,-.53,u),lr(.225,.245,u)),(lr(-.01,-.02,u),0,lr(.095,.10,u)),t,44,(-.03,-.12,.07),.25+2.2*a,lr(3,-1,u),157)
     r_=r.random(n);return up,D
 def arena(front=1):  # night show, only lights and the crowd
     world((.010,.014,.035),1);box(300,300,.1,plain((.02,.02,.024),.6),(0,0,-.05),bev=0);dk=plain((.012,.012,.016),.5);box(46,14,2.0,dk,(0,58,1.0),bev=0);H=[]
