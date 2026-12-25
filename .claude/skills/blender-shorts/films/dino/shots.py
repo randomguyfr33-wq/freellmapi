@@ -202,8 +202,8 @@ def M1():  # the face of a dinosaur
     def up(t): p(t,.1,.05,.12,lr(-8,2,sm(t/.8)),0);shotcam(c,(.55,-3.5+.2*t,3.50),(.55,0,3.58),t,40,(.6,.4,3.7),.6,0,31)
     return up,D
 def M2():  # and of a living one
-    birdset(1);e,ms=scan('starling',.42,120000);e.rotation_euler=(0,0,0);box(.9,.16,.07,land.ground((.13,.085,.05),(.07,.045,.028),16,.01),(0,.0,-.034),(0,3,0),bev=.03);area((-.6,-1.0,.9),(0,0,.28),.4,15,(1,.88,.70));area((.7,.5,.7),(0,0,.28),.35,14,(.55,.75,1));c=cam_((0,-1.0,.30),(0,0,.28),30,1,4);D=1.65
-    def up(t): shotcam(c,(.06-.05*t,-.92+.09*t,.31),(0,0,.27),t,32,(0,-.07,.32),.25,0,32)
+    birdset(1);e,ms=scan('raven',.46,140000);e.rotation_euler=(0,0,0);area((-.6,-1.0,.9),(0,0,.28),.4,15,(1,.88,.70));area((.7,.5,.7),(0,0,.28),.35,14,(.55,.75,1));c=cam_((0,-1.0,.30),(0,0,.28),30,1,4);D=1.65
+    def up(t): shotcam(c,(.16-.05*t,-.92+.10*t,.40),(.055,0,.355),t,28,(.09,-.03,.42),.25,0,32)
     return up,D
 def greyish(ms,c=(.30,.34,.41)):  # city-pigeon grey over a white dove
     for m in {q for o in ms for q in o.data.materials if q}:

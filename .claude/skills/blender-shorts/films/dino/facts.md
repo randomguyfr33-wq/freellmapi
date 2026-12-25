@@ -9,4 +9,4 @@
 - People: MakeHuman (CC0). Everything not listed here was modelled in code for this film.
 - Light maps: @pmndrs/assets (CC0). Fetched by engine/nature_assets.sh.
 - Earth: NASA Blue Marble; Moon: NASA LROC (public domain), from the astraeus and three-globe packages (MIT).
-- Museum scans listed as CC0 in Objaverse (huggingface.co/datasets/allenai/objaverse), object ids start with: caiman fe345a7b, dove cc36e7c5, owl 0e65de59, trex cf48487d.
+- Museum scans listed as CC0 in Objaverse (huggingface.co/datasets/allenai/objaverse), object ids start with: caiman fe345a7b, dove cc36e7c5, raven ec9c0ac7, trex cf48487d.
