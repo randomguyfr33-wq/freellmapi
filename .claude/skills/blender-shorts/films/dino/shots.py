@@ -38,13 +38,13 @@ def B2():  # six miles wide: close past its surface
     return up,D
 def B3():  # it hits
     nature.space_world(1.1,20);sd=V((-.8,-.45,.35));sun(sd,4.6,(1,.97,.92),.5);E_,a,k=land_earth(10,(0,0,0),sd,18,-88,256);n=V((.26,-.93,.26)).normalized();imp=n*10.0;R=skyrock(.16,(0,0,0),5);tr=limb([(0,0,0),(0,0,.8),(0,0,2.6)],[.15,.10,.004],glow((1,.45,.12),7),None);fb=suncore(1,(0,0,0),s=16)[0];w=suncore(1,(0,0,0),(1,.30,.05),(1,.65,.25),5,5)[0];c=cam_((0,-33,4),(0,0,0),40,24,8);C0=V((3,-29,5));cd=C0.normalized();hk=(10.45-imp.dot(cd))/(C0-imp).dot(cd);hp=imp+(C0-imp)*hk;h1=halo(1,hp,(3,-29,5),(1,.50,.18),1.5,2.8);h2=halo(1,hp+cd*.05,(3,-29,5),(1,.80,.52),9,4.5);ti=.95;D=2.65
-    me=bpy.data.meshes.new('ring');q=n.to_track_quat('Z','Y');m=96;me.from_pydata([(0,0,0)]*(3*m),[],[(r*m+i,r*m+(i+1)%m,(r+1)*m+(i+1)%m,(r+1)*m+i) for r in(0,1) for i in range(m)]);rg=obj(me,glow((1,.40,.12),1.5),smooth=True);d0=V((.62,-.45,.64)).normalized();tr.rotation_euler=d0.to_track_quat('Z','Y').to_euler()
+    me=bpy.data.meshes.new('ring');q=n.to_track_quat('Z','Y');m=96;me.from_pydata([(0,0,0)]*(3*m),[],[(r*m+i,r*m+(i+1)%m,(r+1)*m+(i+1)%m,(r+1)*m+i) for r in(0,1) for i in range(m)]);rg=obj(me,glow((1,.62,.30),5),smooth=True);d0=V((.62,-.45,.64)).normalized();tr.rotation_euler=d0.to_track_quat('Z','Y').to_euler()
     def up(t):
         u=t-ti;p=imp+d0*max(0,-u)*9.5;R.location=p;tr.location=p;R.hide_render=tr.hide_render=u>0;tr.scale=[1.0,1.0,1.0]
         g=max(1e-3,u);on=u>0;fb.hide_render=w.hide_render=rg.hide_render=not on;h2.hide_render=h1.hide_render=not on;r=1.35*(1-math.exp(-g*3.2));fb.location=imp-n*.15*r;fb.scale=[r]*3;w.location=imp-n*.75*r;w.scale=[r*1.25]*3;h1.scale=[2+9*(1-math.exp(-g*2.4))]*3;h2.scale=[(7*math.exp(-g*5)+2.2)]*3
         a_=.42*(1-math.exp(-g*1.1))*1.6;V_=[]
         for r_,b in((10.05,-.035),(10.16,0),(10.05,.012)):
-            for i in range(m): x=max(.002,a_+b*(1+a_));f=2*math.pi*i/m;V_.append(q@V((math.sin(x)*math.cos(f),math.sin(x)*math.sin(f),math.cos(x)))*r_)
+            for i in range(m): x=max(.002,a_+b*.42*(1+a_)*math.exp(-g*.75));f=2*math.pi*i/m;V_.append(q@V((math.sin(x)*math.cos(f),math.sin(x)*math.sin(f),math.cos(x)))*r_)
         me.vertices.foreach_set('co',np.array([list(v) for v in V_],np.float32).ravel());me.update();sh=.35*math.exp(-abs(u)*3)*(u>0);shotcam(c,(3+.2*t,-29+1.2*t,5),(1.0,0,1.0),t,42,imp,.6+sh*10,-6,4)
     return up,D
 def C1():  # fires
@@ -108,7 +108,7 @@ def G1():  # T. rex, close
     def up(t): p(t,.1,.12,.10+.10*math.sin(t*1.5),lr(46,18,sm((t-.3)/1.1)),4);shotcam(c,(-.5+.15*t,-3.9+.25*t,3.05),(.10,0,3.52),t,42,(0,-.4,3.6),.7,0,15)
     return up,D
 def G2():  # ... and you
-    land.daysky(30,140,.09,2.4,.5);plain_(4,2500,6,(4,24),.4);forest(4,((-6,14),(5,16),(-10,22),(9,24),(0,30),(15,30)));e,p=trex(.80,hero=1);e.location=(1.30,3.6,-1.15);e.rotation_euler=(0,0,rad(-16));h=make('guy',hi=1);h.rig.location=(-.075,0,0);area((-1.6,-1.8,2.3),(0,0,1.5),1.0,85,(1,.90,.76));area((2.2,1.4,2.4),(0,.4,1.6),1,90,(.60,.78,1));c=cam_((0,-1.9,1.5),(0,0,1.55),40,2,4);D=1.15
+    land.daysky(30,140,.09,2.4,.5);plain_(4,2500,6,(4,24),.4);forest(4,((-6,14),(5,16),(-10,22),(9,24),(0,30),(15,30)));e,p=trex(.80,hero=1);e.location=(1.14,3.6,-1.15);e.rotation_euler=(0,0,rad(-16));h=make('guy',hi=1);h.rig.location=(-.075,0,0);area((-1.6,-1.8,2.3),(0,0,1.5),1.0,85,(1,.90,.76));area((2.2,1.4,2.4),(0,.4,1.6),1,90,(.60,.78,1));c=cam_((0,-1.9,1.5),(0,0,1.55),40,2,4);D=1.15
     def up(t): k=sm((t-.18)/.3);p(t,.1,.1,.10,-4+4*math.sin(t*2),2);h.reset();h.stand();h.head(lr(0,-6,k),0,lr(4,46,k));h.look(0,lr(4,16,k));h.expr({'calm':1-k,'shock':.75*k},eyebrows_up=.8*k,mouth_open=.18*k,eye_closure=blink(t,.15));h.apply();shotcam(c,(.02,-1.66+.05*t,1.52),(.10,0,1.56),t,50,face_at(h),.7,0,16)
     return up,D
 def G3():  # Stegosaurus, long gone by then
