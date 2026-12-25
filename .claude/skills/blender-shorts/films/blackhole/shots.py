@@ -33,16 +33,16 @@ def C():  # not really a hole
     def up(t): B.frame(t*1.0+8);B.o.scale=[1.02+.07*t]*2+[1];spacecam(c,(0,-6,0),(0,0,0),46)
     return up,D
 def squeeze(k0,k1,D,flash):
-    stars(1.1);c=farcam((0,-7,0),(0,0,0),44);s=sun_ball(1);gl=glare(2.6,(0,.3,0),(1,.36,.08),1.2,.36,3,rays=.14);r=np.random.default_rng(4);S=(-.7,-1,.5);sunlight(S,4);P=[earth(.20,(0,0,0),sun=S,seg=96),mars(.13,(0,0,0),sun=S),moon(.09)];rk=RG.swarm(90,5,((-1,1),(-1,1),(-1,1)),(.012,.07));rk=[(o,V(r.normal(size=3)).normalized(),r.uniform(1.7,3.2),w) for o,h,w,q in rk];bl=ball(1,plain((0,0,0),1),(0,0,0));bl.visible_shadow=False;ri=tube([(math.cos(a),0,math.sin(a)) for a in np.linspace(0,2*math.pi,97)],.035,glow((1,.72,.42),12));fl=glare(3.4,(0,-.6,0),(1,.80,.55),0,0,3,rays=.25)
+    stars(1.1);c=farcam((0,-7,0),(0,0,0),44);s=sun_ball(1);gl=glare(3.1,(0,1.5,0),(1,.36,.08),1.2,.36,3,rays=.14);r=np.random.default_rng(4);S=(-.7,-1,.5);sunlight(S,4);P=[earth(.20,(0,0,0),sun=S,atm=0,seg=96),mars(.13,(0,0,0),sun=S),moon(.09)];rk=RG.swarm(90,5,((-1,1),(-1,1),(-1,1)),(.012,.07));rk=[(o,V(r.normal(size=3)).normalized(),r.uniform(1.7,3.2),w) for o,h,w,q in rk];bl=ball(1,plain((0,0,0),1),(0,0,0));bl.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=0;bl.visible_shadow=False;ri=tube([(math.cos(a),0,math.sin(a)) for a in np.linspace(0,2*math.pi,97)],.035,glow((1,.72,.42),12));fl=glare(3.4,(0,-.6,0),(1,.80,.55),0,0,3,rays=.25)
     def up(t):
         u=t/D;k=lr(k0,k1,sm(u)) if not flash else (lr(k0,k1,sm(t/.95)));sun_time(s,t*.6+5*k0);s.scale=[max(.02,k)]*3;gl.scale=[max(.02,k)]*3;glare_power(gl,1.2+1.6*(1-k))
         for i,o in enumerate(P): a=i*2.1+t*(1.6+2.2*(1-k))+3*(1-k0);R=(1.75+.35*i)*k;o.location=(R*math.cos(a),R*math.sin(a)*.6,R*math.sin(a)*.8);o.scale=[max(.02,min(1,k*1.25))]*3
         for o,d,R,w in rk: q=Matrix.Rotation(t*1.4+2*(1-k),3,'Y')@d;o.location=q*R*k;o.rotation_euler=w*t*3
-        done=flash and t>.98;bl.scale=[.10]*3;bl.hide_render=not done;ri.scale=[.13]*3;ri.hide_render=not done
+        done=flash and t>.98;bl.scale=[.17*sm((t-.98)/.5)+.001]*3;bl.hide_render=not done;ri.scale=[.22*sm((t-.98)/.5)+.001]*3;ri.hide_render=not done
         for o in [s,gl]+[o for o,*_ in rk]: o.hide_render=done
         for o in P:
             for q in [o]+list(o.children): q.hide_render=done
-        glare_power(fl,7*math.exp(-((t-.98)/.10)**2)+.9*done*math.exp(-(t-.98)*1.6) if flash else 0);spacecam(c,(0,-7.6+.5*u,.2),(0,0,0),lr(46,42,u) if not flash else lr(42,30,sm((t-.7)/1.2)))
+        glare_power(fl,7*math.exp(-((t-.98)/.10)**2)+.7*done*math.exp(-(t-.98)*3.6) if flash else 0);spacecam(c,(0,-7.6+.5*u,.2),(0,0,0),lr(46,42,u) if not flash else lr(42,30,sm((t-.7)/1.2)))
     return up,D
 D_=lambda:squeeze(1.15,.62,1.9,0)
 E=lambda:squeeze(.62,.06,2.1,1)
@@ -209,7 +209,7 @@ def Z_():  # the simulation room
     h=make('doc');q=make('woman',outfit='toigo_female_double-breasted_suit',tex={});h.rig.location=(-.52,.62,0);q.rig.location=(.55,.55,0);h.rig.rotation_euler=(0,0,rad(168));q.rig.rotation_euler=(0,0,rad(196));c=farcam((0,-2.2,1.6),(0,2.4,1.5),48,3,4);D=2.4
     for i in(-1,1): box(.9,.45,.05,k,(i*1.05,1.75,.80),bev=.01);pic(.50,.30,screen('graph.png',[('bar',60,520-70*0,(60,60),(90,200,255)),('bar',160,440,(60,140),(90,200,255)),('bar',260,330,(60,250),(90,200,255)),('bar',360,230,(60,350),(255,160,80)),('bar',460,120,(60,460),(255,120,60))]),(i*1.05,1.66,1.03),(80,0,0),em=1.2);box(.52,.02,.32,k,(i*1.05,1.68,1.03),(-10,0,0),bev=.005)
     def up(t):
-        B.frame(t*1.5+2);h.reset();q.reset();h.stand();q.stand();n=sm((t-.5)/.4);h.head(-4,0,-6);w=h.fk('wrist.R')[1];h.arm('R',V(w).lerp(V((-.30,-.42,1.38)),n),pole=(-1,.3,-.7),fingers=V((0,-.1,-1)).lerp(V((-.05,-.9,.45)),n),palm=V((1,0,0)).lerp(V((.6,0,-.8)),n));h.curl('R',22,14,each=[lr(20,2,n),lr(20,60,n),lr(20,64,n),lr(20,66,n)]);q.head(-4,0,8);[p.expr({'calm':1}) for p in(h,q)];h.apply();q.apply();shotcam(c,(.18-.12*t,-2.1+.18*t,1.62),(0,2.5,1.50),t,48,(0,2,1.6),.6,0,7)
+        B.frame(t*1.5+2);h.reset();q.reset();h.stand();q.stand();n=sm((t-.5)/.4);h.head(-4,0,-6);w=h.fk('wrist.R')[1];h.arm('R',V(w).lerp(V((-.30,-.42,1.38)),n),pole=(-1,.3,-.7),fingers=V((0,-.1,-1)).lerp(V((-.155,-.953,.18)),n),palm=V((1,0,0)).lerp(V((.6,0,-.8)),n));h.curl('R',22,14,each=[lr(20,3,n),lr(20,9,n),lr(20,12,n),lr(20,15,n)]);q.head(-4,0,8);[p.expr({'calm':1}) for p in(h,q)];h.apply();q.apply();shotcam(c,(.18-.12*t,-2.1+.18*t,1.62),(0,2.5,1.50),t,48,(0,2,1.6),.6,0,7)
     return up,D
 def Aa():  # 12.8 seconds
     c,B=scene(44,20,8,k=1.75,off=(0,22),res=(1080,1920));k=plain((.03,.032,.036),.35,.4);P=[box(2.5,.30,1.15,k,(0,0,0),bev=.12,seg=5),box(2.28,.04,.93,plain((.008,.008,.009),.15,0,1),(0,-.145,0),bev=.03)];e=empty((0,0,-.35));par(P,e);S_=[]
@@ -240,7 +240,7 @@ def Ac():  # home, and a very long dotted line
         spacecam(c,(.0,-5.4+.3*t,.25),(.05,0,.10),46)
     return up,D
 def Ad():  # over 1,500 light-years
-    stars(2.0,galaxy(0,8,58));c=farcam((0,-6,0),(0,0,0),46);e_,sp,l=minihole(.20,(0,8,.9),(68,-14,0),1.7);r=np.random.default_rng(3);C_=[(1,.86,.70),(.75,.85,1),(1,1,1),(1,.7,.5)];S_=[(ball(r.uniform(.008,.022),glow(C_[i%4],r.choice([8,16,30]))),r.uniform(-4,4),r.uniform(-6,6),r.uniform(0,60)) for i in range(240)];ri=tube([(math.cos(a),0,math.sin(a)) for a in np.linspace(0,2*math.pi,97)],.022,glow((1,.55,.20),5));t1=label3('ly1.png','OVER 1,500',3.0,.55,(0,7.6,-.75));t2=label3('ly2.png','LIGHT-YEARS AWAY',3.0,.38,(0,7.6,-1.20),(255,190,120));D=2.8
+    stars(2.0,galaxy(0,8,58));c=farcam((0,-6,0),(0,0,0),46);e_,sp,l=minihole(.20,(0,8,.9),(68,-14,0),1.7);r=np.random.default_rng(3);C_=[(1,.86,.70),(.75,.85,1),(1,1,1),(1,.7,.5)];S_=[(ball(r.uniform(.004,.010),glow(C_[i%4],r.choice([8,16,30]))),r.uniform(-4,4),r.uniform(-6,6),r.uniform(0,60)) for i in range(240)];ri=tube([(math.cos(a),0,math.sin(a)) for a in np.linspace(0,2*math.pi,97)],.022,glow((1,.55,.20),5));t1=label3('ly1.png','OVER 1,500',3.0,.55,(0,7.6,-.75));t2=label3('ly2.png','LIGHT-YEARS AWAY',3.0,.38,(0,7.6,-1.20),(255,190,120));D=2.8
     def up(t):
         sp(t);v=math.exp(-t*1.7)
         for o,x,z,p in S_: y=((p-34*(1-v))%60)-5;o.location=(x*(1+.05*max(0,y)),y,z*(1+.05*max(0,y)));o.scale=(1,1+18*v,1);o.hide_render=6<y<9 and abs(x)<1.6 and -1.7<z<1.8
