@@ -83,7 +83,7 @@ def tighten(x):
     return np.concatenate(out + [y[pos:]])
 
 
-def animate(x):
+def animate(x, mid=None):
     import parselmouth
     from parselmouth.praat import call
     m = call(parselmouth.Sound(x, SR), "To Manipulation", .01, 75, 340)
@@ -92,7 +92,7 @@ def animate(x):
            for i in range(1, call(pt, "Get number of points") + 1)]
     v = np.array([q for _, q in pts])
     v = np.array([np.median(v[max(0, i - 2):i + 3]) for i in range(len(v))])
-    mid, end = np.median(v), len(x) / SR
+    mid, end = mid or np.median(v), len(x) / SR   # pass one mid for all lines of a film to keep them consistent
     centre = mid * np.clip(CENTRE[int(mid > 175)] / mid, .84, 1.22)   # never far enough to sound like someone else
     call(pt, "Remove points between", 0, end)
     for (t, _), q in zip(pts, v):

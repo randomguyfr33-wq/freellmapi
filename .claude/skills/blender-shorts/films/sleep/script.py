@@ -1,0 +1,33 @@
+# spoken text; caption chunks split by |  (spoken~shown)
+L=["What if you|never slept again?",
+"Day one.|You feel tired,|but okay.",
+"But after twenty-four hours~But after 24 hours|without sleep,|your body acts|like it's drunk.|Too drunk|to drive.",
+"Then you get clumsy.|And grumpy.|Everything|is annoying.",
+"Day three.|You feel sick,|and you start|forgetting things.",
+"Then your brain|begins to cheat.|It falls asleep|for a few seconds,|even while your eyes|are open.",
+"Keep going,|and you may see things|that aren't there.",
+"In nineteen sixty-four,~In 1964,|a seventeen-year-old~a 17-year-old|named Randy Gardner|tried it|for a science project.",
+"He stayed awake|for eleven days.~for 11 days.",
+"His friends|kept him awake|with basketball|and pinball.",
+"On day ten,~On day 10,|he even beat|a sleep scientist|at pinball.",
+"But by the end,|he could barely|think straight.",
+"When it was over,|he slept|for just over|fourteen hours.~14 hours.|But decades later,|he said he had|terrible insomnia.",
+"Today,|Guinness World Records|won't even track|this record.|It's too dangerous.",
+"So do your brain|a favor.|Finish this video,|and go to bed."]
+# the same words, directed for the ZACH D voice
+ACTED=[
+'[excited] What if you NEVER slept again?!',
+'[excited] Day ONE, you feel TIRED, but okay!',
+"[excited] But after twenty-four HOURS without SLEEP, your body acts like it's DRUNK, TOO drunk to DRIVE!",
+'[laughing] Then you get CLUMSY, and GRUMPY, EVERYTHING is annoying!',
+'[excited] Day THREE, you feel SICK, and you start FORGETTING things!',
+'[surprised] Then your BRAIN begins to CHEAT! It falls ASLEEP for a few SECONDS, even while your EYES are OPEN!',
+"[surprised] Keep GOING, and you may SEE things that aren't THERE!",
+'[excited] In nineteen sixty-FOUR, a SEVENTEEN-year-old named RANDY Gardner TRIED it for a SCIENCE project!',
+'[amazed] He stayed AWAKE for ELEVEN DAYS!',
+'[excited] His FRIENDS kept him awake with BASKETBALL and PINBALL!',
+'[amazed] On day TEN, he even BEAT a SLEEP scientist at PINBALL!',
+'[excited] But by the END, he could BARELY think STRAIGHT!',
+'[excited] When it was OVER, he slept for just over FOURTEEN hours! But DECADES later, he said he had TERRIBLE insomnia!',
+"[surprised] TODAY, Guinness World RECORDS won't even TRACK this record, it's too DANGEROUS!",
+'[happy] So do your BRAIN a FAVOR, FINISH this video, and go to BED!']
