@@ -148,7 +148,7 @@ def J():  # the fruit shelf starts to empty
     def up(t):
         n=int(len(al)*.86*cl((t-.35)/1.6)**1.1)
         for i,j in enumerate(od): hide(al[j],i<n)
-        s=sm((t-1.0)/.3);h.reset();h.stand();h.head(4,0,lr(-14,16,sm((t-.2)/1.6)));q=h.fk('wrist.R')[1];h.arm('R',V(q).lerp(V((-.12,.06,h.hgt+.045)),s),pole=(-1,-.1,.2),fingers=V((0,-.1,-1)).lerp(V((.75,.35,.45)),s),palm=V((1,0,0)).lerp(V((.35,.3,-.9)),s));h.curl('R',16,10);h.apply();shotcam(c,(.55-.10*t,-3.1+.12*t,1.62),(.05,.1,1.0),t,48,(0,.1,1.0),.7,0,11)
+        s=sm((t-1.0)/.3);h.reset();h.stand();h.head(4,0,lr(-14,16,sm((t-.2)/1.6)));q=h.fk('wrist.R')[1];h.arm('R',V(q).lerp(V((-.115,.115,h.hgt-.135+.010*math.sin(t*20))),s),pole=(-1,.1,.1),fingers=V((0,-.1,-1)).lerp(V((.62,.05,.78)),s),palm=V((1,0,0)).lerp(V((.35,-.9,-.1)),s));h.curl('R',16,10);h.apply();shotcam(c,(.55-.10*t,-3.1+.12*t,1.62),(.05,.1,1.0),t,48,(0,.1,1.0),.7,0,11)
     return up,D
 def K_(k):  # apples, melons, almonds: each disappears
     world((.30,.34,.4),.16);box(3,2,.05,wood((.22,.12,.06),(.12,.06,.03),1,.35),(0,.2,-.025));wall(5,2.7,paint((.10,.15,.13)),(0,1.5,-.5),0);area((-.6,-.7,.9),(0,0,.08),.4,15,(1,.88,.70));area((.8,.5,.7),(0,0,.08),.35,13,(.55,.76,1));crate((0,0,0),.40,.30,.10);S_=pile(apple(),17,.38,.28,.041,.01,3,1,.10) if k==0 else pile(melon(.068),6,.38,.28,.068,.01,2,1,.07) if k==1 else pile(almond(.030),520,.38,.28,.0095,.012,3,1,.06);S_.sort(key=lambda e:-e.location.z);c=cam((0,-.6,.4),(0,0,.08),36,.7,3.2);D=(.75,.90,.85)[k]
