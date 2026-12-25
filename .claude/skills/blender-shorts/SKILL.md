@@ -42,3 +42,6 @@ Do them separately, in order. **Open and look at every sheet**, zoom in on faces
 1. **Picture**: glitches, odd hands or faces, things passing through each other, clothes, props and rooms that change between shots, flicker, picture not matching the words.
 2. **Sound and captions**: every word against the script, caption spelling and timing (within .3 s), nothing cut off, about -14 LUFS, no gap over .6 s.
 3. **Final file**: watch it whole: over 60 s, 1080x1920, nothing black or frozen, every fact still right.
+
+## Space
+`from space import *` (instead of `kit`) gives `earth, moon, mars, sun_ball, glare, stars, sunlight, face(lon,lat)`: real public domain NASA maps, prepared by `engine/spacetex.py` (setup.sh runs it). See `films/_space/shots.py` for one test shot of each. To give credit in facts.md: NASA Visible Earth, NASA SVS / LRO, NASA/JPL/USGS.
