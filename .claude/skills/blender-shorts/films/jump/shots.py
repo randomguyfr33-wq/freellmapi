@@ -33,7 +33,7 @@ def A2():
 def B1():  # knock the planet out of its orbit?
     s=V((-1,-.15,.12)).normalized();SP_.stars(1.4,SP_.galaxy(20,25,50));e=SP_.earth(1,(0,0,0),s,seg=256);SP_.sunlight(s,4.8);c=cam((0,-1,1.4),(0,.3,1.1),40,3,22);S=SP_.sun_ball(2.6,(-13,16,1.2),2.2);SP_.glare(9,(-13,15.6,1.2),(1,.66,.32),1.4,.24,2.4);N=140;m=glow((.35,.65,1),3.2);O=[]
     R=V((-13,16,0));rr=R.length;a0=math.atan2(-R.y,-R.x);tube([(R.x+rr*math.cos(a0+q),R.y+rr*math.sin(a0+q),1.2*(1-math.cos(q))*.5) for q in np.linspace(-1.5,1.5,N)],.022,m);D=2.6
-    def up(t): k=sm((t-.75)/.25);d=k*(.9*(1-math.exp(-max(0,t-.8)*2.2)))+.05*math.sin(t*30)*math.exp(-abs(t-.9)*7);e.location=(d*.9,-d*.5,d*.55);e.rotation_euler=SP_.face(-70+24*t+30*d,15,12*d);u=t/D;shotcam(c,(lr(1.6,.4,u),lr(-6.4,-7.4,u),lr(1.5,1.9,u)),(lr(-.25,.0,u),0,.10),t,42,None,.4+3*math.exp(-abs(t-.85)*5),lr(-5,3,u),133)
+    def up(t): k=sm((t-.75)/.25);d=k*(.9*(1-math.exp(-max(0,t-.8)*2.2)))+.05*math.sin(t*30)*math.exp(-abs(t-.9)*7);e.location=(d*.50,-d*.5,d*.60);e.rotation_euler=SP_.face(-70+24*t+30*d,15,12*d);u=t/D;shotcam(c,(lr(1.6,.4,u),lr(-6.4,-7.4,u),lr(1.5,1.9,u)),(lr(-.25,.0,u),0,.10),t,42,None,.4+3*math.exp(-abs(t-.85)*5),lr(-5,3,u),133)
     return up,D
 # ---- one place
 @once
@@ -58,7 +58,7 @@ def usmap():
         slab(L,.030,M[(i*7)%4],None,0,.0022)
     ri=S['Rhode Island'];a=np.concatenate(ri);ct=a.mean(0);R=slab(ri,.030,plain((.72,.05,.035),.45,0,.3),None,0,.0008,ct);area((-2.6,-3.0,3.6),(1.5,.4,0),1.0,330,(1,.92,.80));area((3.6,1.6,2.4),(1.7,.5,0),.8,150,(.62,.78,1));return R,ct
 def C1():  # planes from everywhere
-    sky(30,-150,sun=3.6,clouds=0);N_.cloudsea(-40,14000,30,5,(.72,.82,.95),(300,2600),760,.05,3.0);J_=N_.jet();N_.merge(J_) if False else None;K=[q for q in bpy.data.objects if q.parent==J_];E_=[J_];r=np.random.default_rng(4)
+    sky(17,-118,sun=2.7,clouds=0);N_.cloudsea(-40,14000,30,5,(.72,.82,.95),(300,2600),760,.05,3.0);J_=N_.jet();N_.merge(J_) if False else None;K=[q for q in bpy.data.objects if q.parent==J_];bpy.context.view_layer.update();E_=[J_];r=np.random.default_rng(4)
     for i in range(11):
         e=empty();E_.append(e)
         for q in K: n=link(bpy.data.objects.new('j',q.data));n.matrix_local=q.matrix_local;n.parent=e;[n.modifiers.new(m.name,m.type) for m in []]
@@ -71,7 +71,7 @@ def C2():  # and on foot
     field(38,-138);r=np.random.default_rng(5);n=520;P=np.stack([r.uniform(-7,7,n),r.uniform(-3,58,n),np.zeros(n)],-1)
     for _ in range(12):  # keep a little distance
         d=P[:,None,:2]-P[None,:,:2];q=np.hypot(d[...,0],d[...,1])+1e-6;f=np.where(q<.85,(.85-q)/q*.5,0);P[:,:2]+=(d*f[...,None]).sum(1)
-    C=Crowd(P,r.normal(0,.10,n),5,WALK);ph=r.random(n);sp=r.normal(1.35,.10,n);c=cam((0,-1,1.4),(0,.3,1.1),40,3,5);D=1.8
+    C=Crowd(P,r.normal(0,.10,n),8,WALK);ph=r.random(n);sp=r.normal(1.35,.10,n);c=cam((0,-1,1.4),(0,.3,1.1),40,3,5);D=1.8
     def up(t): Q=P.copy();Q[:,1]-=sp*t;u_=(ph+t*sp/1.10);C((u_*6).astype(int)%6,0,Q);u=t/D;shotcam(c,(lr(.8,.3,u),-9.6,lr(1.5,2.3,u)),(0,0,lr(1.25,1.0,u)),t,46,(0,-4,1.3),1.4,lr(2,-1,u),135)
     return up,D
 def C3():  # one pin on the globe
@@ -80,7 +80,7 @@ def C3():  # one pin on the globe
     g=bpy.data.objects[e['ground']];A=[];b=ll(*T)
     for lo,la in((-122,38),(-99,19),(-58,-34),(-47,-23),(-74,5),(-90,30),(-3,40),(3,6),(18,-34),(-0,51),(12,42),(31,30),(37,55),(-114,51),(-157,21),(-80,9),(-17,15),(-68,10)):
         a=ll(lo,la);w=a.angle(b);pts=[(a.slerp(b,q))*(1.004+.30*w/1.6*math.sin(math.pi*q)) for q in np.linspace(0,1,40)];cu=tube(pts,.0045,m);cu.parent=e;d=cu.data;A.append(d)
-    pn=empty(b,parent=e);pn.rotation_euler=b.to_track_quat('Z','Y').to_euler();par([cyl(.007,.001,.16,plain((.7,.7,.72),.25,1),(0,0,.08)),ball(.052,plain((.75,.03,.02),.25,0,1),(0,0,.19))],pn);c=cam((0,-1,1.4),(0,.3,1.1),40,3,22);D=1.35
+    pn=empty(b);pn.parent=e;pn.rotation_euler=b.to_track_quat('Z','Y').to_euler();par([cyl(.007,.001,.16,plain((.7,.7,.72),.25,1),(0,0,.08)),ball(.052,plain((.75,.03,.02),.25,0,1),(0,0,.19))],pn);c=cam((0,-1,1.4),(0,.3,1.1),40,3,22);D=1.35
     def up(t):
         for i,d in enumerate(A): d.bevel_factor_end=sm((t+.25-.015*i)/.8)
         k=1-(1-cl((t-.45)/.25))**2;pn.scale=(k+1e-3,)*3;u=t/D;e.rotation_euler=SP_.face(lr(-52,-66,sm(u)),lr(24,34,u));shotcam(c,(0,lr(-4.9,-3.7,sm(u)),.12),(0,0,lr(.0,.05,u)),t,40,None,.3,lr(-3,1,u),136)

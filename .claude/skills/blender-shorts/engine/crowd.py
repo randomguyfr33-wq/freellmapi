@@ -40,9 +40,18 @@ def freeze(h,name):
     return c
 def cinst(n,col):  # like instances(), but shows a whole collection
     o=instances(np.zeros((n,3)),np.tile([1.,0,0,0],(n,1)),None);g=o.modifiers[0].node_group;N=g.nodes;L=g.links;a=[q for q in N if q.bl_idname=='GeometryNodeObjectInfo'][0];p=[q for q in N if q.bl_idname=='GeometryNodeInstanceOnPoints'][0];N.remove(a);k=N.new('GeometryNodeCollectionInfo');k.inputs['Collection'].default_value=col;L.new(k.outputs[0],p.inputs['Instance']);return o
+def unlike(P,m,rn):  # a kind for everyone so that near neighbours are different people
+    from scipy.spatial import cKDTree
+    n=len(P);k=np.full(n,-1);_,I=cKDTree(P[:,:2]).query(P[:,:2],k=min(n,m+5));I=np.atleast_2d(I.T).T
+    for i in rn.permutation(n):
+        w=np.zeros(m)
+        for r,j in enumerate(I[i][1:]):
+            if k[j]>=0: w[k[j]]+=1/(1+r)
+        k[i]=int(np.argmin(w+rn.random(m)*.05))
+    return k
 class Crowd:
     def __init__(s,P,rz=0,kinds=8,poses=JUMP,seed=0,looks=None,hair=6000):
-        P=np.asarray(P,float);n=len(P);s.P=P;s.n=n;rn=np.random.default_rng(seed);s.Q=yaw(np.broadcast_to(np.asarray(rz,float),(n,)).copy());s.sc=rn.normal(1,.025,n).clip(.93,1.07);L=(looks or LOOKS)[:kinds];s.k=rn.integers(len(L),size=n);s.I=[]
+        P=np.asarray(P,float);n=len(P);s.P=P;s.n=n;rn=np.random.default_rng(seed);s.Q=yaw(np.broadcast_to(np.asarray(rz,float),(n,)).copy());s.sc=rn.normal(1,.025,n).clip(.93,1.07);L=(looks or LOOKS)[:kinds];s.k=unlike(P,len(L),rn);s.I=[]
         for i,(who,kw) in enumerate(L):
             kw=dict(kw);st=dict(kw.get('st') or CAST[who].get('st') or {})
             if st: kw['st']={**st,'n':hair,'rad':.000165*(27000/hair)**.6}
@@ -55,7 +64,7 @@ class Crowd:
         for ix,row in s.I:
             for j,o in enumerate(row): p=P[ix].copy();p[:,2]+=dz[ix];on=pose[ix]==j;p[~on]=(0,0,-900);setpts(o,p,s.Q[ix],np.where(on,s.sc[ix],1e-4));o.hide_render=bool(not on.any())
 def jump(t,t0=0,up=.32,ready=.30):  # -> pose, height
-    t=np.asarray(t,float)-t0;v=math.sqrt(2*G_AIR*up);T=2*v/G_AIR;a=t;z=np.where((a>0)&(a<T),v*a-G_AIR*a*a/2,0);p=np.zeros(np.shape(t),int);p=np.where((t>-ready)&(t<=-.05),1,p);p=np.where((t>-ready*.72)&(t<=-.07),2,p);p=np.where((a>-.0)&(a<T),3,p);p=np.where((a>T*.28)&(a<T*.72),4,p);p=np.where((a>=T)&(a<T+.20),2,p);p=np.where((a>=T+.12)&(a<T+.30),1,p);return p,z
+    t=np.asarray(t,float)-t0;v=np.sqrt(2*G_AIR*np.asarray(up,float));T=2*v/G_AIR;a=t;z=np.where((a>0)&(a<T),v*a-G_AIR*a*a/2,0);p=np.zeros(np.shape(t),int);p=np.where((t>-ready)&(t<=-.05),1,p);p=np.where((t>-ready*.72)&(t<=-.07),2,p);p=np.where((a>-.0)&(a<T),3,p);p=np.where((a>T*.28)&(a<T*.72),4,p);p=np.where((a>=T)&(a<T+.20),2,p);p=np.where((a>=T+.12)&(a<T+.30),1,p);return p,z
 def packed(x0,x1,y0,y1,gap=.52,seed=0,keep=None):  # people shoulder to shoulder on the ground
     rn=np.random.default_rng(seed);X=[]
     for j,y in enumerate(np.arange(y0,y1,gap*.92)):
