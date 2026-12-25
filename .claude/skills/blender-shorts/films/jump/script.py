@@ -1,0 +1,36 @@
+# spoken text; caption phrases split by |  (spoken~shown)
+L=[
+'What if everyone on Earth|jumped|at the same time?',
+'Could we knock|the planet|out of its orbit?',
+"First, let's bring|all eight billion people~all 8 billion people|to one place.",
+"Standing shoulder|to shoulder,|we'd fit inside|Rhode Island,|the smallest state|in America.",
+'Ready?|Three.~3|Two.~2|One.~1|Jump!',
+'Did the Earth move?|Well, technically,|yes.',
+'By less than|the width|of a single atom.',
+"That's because|the Earth weighs|over ten trillion~over 10 trillion|times more|than all of us|put together.",
+"It's like a fly|landing on|a cruise ship.|The ship|doesn't care.",
+'But people|really tried it.',
+'In two thousand one,~In 2001,|about a million kids|in Britain|jumped|for a whole minute.',
+'Earthquake sensors|barely wiggled.',
+'But pack the jumpers|together,|and the ground|does shake.',
+'In twenty twenty-three,~In 2023,|Taylor Swift fans|in Seattle|shook the ground|like a magnitude|two point three|earthquake.~2.3 earthquake.',
+"So eight billion people~So 8 billion people|won't move|the planet.",
+'But the traffic|on the way home?|That would be|a disaster.']
+# the same words, directed for the voice
+ACTED=[
+'[excited] What if EVERYONE on EARTH JUMPED at the same TIME?!',
+'[surprised] Could we KNOCK the PLANET out of its ORBIT?!',
+"[excited] FIRST, let's bring ALL eight BILLION people to ONE place!",
+"[excited] Standing SHOULDER to SHOULDER, we'd FIT inside Rhode ISLAND, the SMALLEST state in AMERICA!",
+'[excited] READY? THREE! TWO! ONE! JUMP!',
+'[curious] Did the Earth MOVE? Well, TECHNICALLY, YES!',
+'[laughing] By LESS than the WIDTH of a SINGLE ATOM!',
+"[excited] That's because the EARTH weighs over TEN TRILLION times MORE than ALL of us put TOGETHER!",
+"[laughing] It's like a FLY landing on a CRUISE ship, the SHIP doesn't CARE!",
+'[excited] But people REALLY TRIED it!',
+'[excited] In two thousand ONE, about a MILLION KIDS in BRITAIN jumped for a WHOLE MINUTE!',
+'[laughing] EARTHQUAKE sensors BARELY wiggled!',
+'[surprised] But PACK the jumpers TOGETHER, and the ground DOES shake!',
+'[amazed] In twenty twenty-THREE, Taylor SWIFT fans in SEATTLE shook the GROUND like a MAGNITUDE two point THREE earthquake!',
+"[excited] So EIGHT billion people WON'T move the PLANET!",
+'[laughing] But the TRAFFIC on the way HOME? THAT would be a DISASTER!']
