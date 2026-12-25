@@ -11,4 +11,5 @@ P=sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8; M="$HERE/../../kit/models"
 for j in $(jobs -p); do wait "$j"; done
 venv/bin/python "$HERE/engine/art.py"
 venv/bin/python "$HERE/engine/spacetex.py"
+bash "$HERE/engine/earthtex.sh"
 venv/bin/python -c "import bpy,parselmouth,sherpa_onnx,scipy;print('ready: Blender',bpy.app.version_string)"

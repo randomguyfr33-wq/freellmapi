@@ -197,7 +197,7 @@ def make(n,**k):  # skin pores fade out unless it is a close-up (hi=1): in hard 
 def onhead(h,o,off=(0,0,0),rot=(0,0,0)):  # fix a prop to the head; off is measured from the point between the eyes
     b=h.rig.data.bones['head'];o.parent=h.rig;o.parent_type='BONE';o.parent_bone='head';o.matrix_parent_inverse=(b.matrix_local@Matrix.Translation((0,b.length,0))).inverted();o.location=h.eyeh+V(off);o.rotation_euler=[rad(q) for q in rot];return o
 def hardhat(h,c=(.75,.42,.03)):
-    m=plain(c,.35,0,.5);pr=[(.0,.128),(.045,.123),(.085,.100),(.108,.062),(.115,.02),(.116,0),(.150,-.008),(.150,-.012),(.114,-.006)];s=lathe(pr,m,n=40);s.scale=(.90,1.10,1);r=[box(.018,.17,.012,m,(x,0,.112),bev=.005) for x in(-.035,0,.035)];return onhead(h,par([s]+r,empty()),(0,.075,.058),(-6,0,0))
+    m=plain(c,.35,0,.5);pr=[(.0,.114),(.045,.109),(.085,.089),(.108,.056),(.115,.02),(.116,0),(.150,-.008),(.150,-.012),(.114,-.006)];s=lathe(pr,m,n=40);s.scale=(.90,1.10,1);r=[box(.018,.17,.012,m,(x,0,.099),bev=.005) for x in(-.035,0,.035)];return onhead(h,par([s]+r,empty()),(0,.075,.058),(-6,0,0))
 def fall(h,t,amp=1,seed=0):  # skydiver on his back or belly: limbs spread and flailing
     h.reset();h.spine(-14+5*math.sin(t*5+seed),4*math.sin(t*4.1),0);h.head(-6+6*math.sin(t*4.7),5*math.sin(t*3.9),0)
     for sd,s in(('L',1),('R',-1)):
@@ -273,3 +273,53 @@ def cabin(night=0):  # window seats of an airliner; passenger sits at x=0 facing
         for u in a: k=max(abs(math.cos(u)),abs(math.sin(u))/1.0);X=.56+0;L.append((X,y+max(-.43,min(.43,math.cos(u)/k*.43)),Z+(math.sin(u)/k)*(.75)))
         v+=L;f=[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[(n+i,n+(i+1)%n,2*n+(i+1)%n,2*n+i) for i in range(n)];P.append(mesh(v,f,wl,smooth=False))
     P+=[box(.35,3.4,.30,wl,(.36,-.2,1.86),(0,28,0),bev=.05,seg=4),box(2.6,3.4,.05,wl,(-.9,-.2,2.05)),box(2.6,3.4,.02,fabric((.09,.10,.13),300),(-.6,-.2,0))];return P
+def pool(rx,ry,loc,c=(1,.55,.22),s=.35):  # soft patch of lamp light on the ground
+    m=bpy.data.materials.new('pool');m.use_nodes=True;t=m.node_tree;t.nodes.remove(t.nodes['Principled BSDF']);ln=nd(t,'VectorMath',operation='LENGTH');t.links.new(nd(t,'TexCoord').outputs['Object'],ln.inputs[0]);e=nd(t,'Emission');e.inputs[0].default_value=(*c,1);t.links.new(mth(t,'MULTIPLY',ramp(t,ln.outputs['Value'],((0,(1,1,1)),(.35,(.42,.42,.42)),(1,(0,0,0))),'EASE'),s),e.inputs[1]);tr=nd(t,'BsdfTransparent');ad=nd(t,'AddShader');t.links.new(e.outputs[0],ad.inputs[0]);t.links.new(tr.outputs[0],ad.inputs[1]);t.links.new(ad.outputs[0],t.nodes['Material Output'].inputs[0]);n=32;o=mesh([(0,0,0)]+[(math.cos(6.28319*i/n),math.sin(6.28319*i/n),0) for i in range(n)],[(0,1+i,1+(i+1)%n) for i in range(n)],m,loc,False);o.scale=(rx,ry,1);o.visible_shadow=False;return o
+# ---- night cities, northern lights, power lines, spacecraft
+import space as SPC, land as LD
+def winmat(seed=0,lit=.45,s=4,wall=(.03,.033,.04),wx=2.1,wz=3.3,glass=0,day=0):  # office wall with random lit windows; node 'on' switches the power
+    m,t,b=newmat('win');tc=nd(t,'TexCoord').outputs['Object'];x=nd(t,'SeparateXYZ');t.links.new(tc,x.inputs[0]);u=mth(t,'DIVIDE',mth(t,'ADD',x.outputs[0],x.outputs[1]),wx);w=mth(t,'DIVIDE',x.outputs[2],wz);fu,fw=mth(t,'FRACT',u),mth(t,'FRACT',w);inn=mth(t,'MULTIPLY',mth(t,'MULTIPLY',mth(t,'GREATER_THAN',fu,.16),mth(t,'LESS_THAN',fu,.84)),mth(t,'MULTIPLY',mth(t,'GREATER_THAN',fw,.24),mth(t,'LESS_THAN',fw,.80)));g=nd(t,'NewGeometry');n=nd(t,'SeparateXYZ');t.links.new(g.outputs['Normal'],n.inputs[0]);inn=mth(t,'MULTIPLY',inn,mth(t,'LESS_THAN',mth(t,'ABSOLUTE',n.outputs[2]),.5))
+    c=nd(t,'CombineXYZ');t.links.new(mth(t,'FLOOR',u),c.inputs[0]);t.links.new(mth(t,'FLOOR',w),c.inputs[1]);oi=nd(t,'ObjectInfo');t.links.new(mth(t,'MULTIPLY',oi.outputs['Random'],97),c.inputs[2]);wn=nd(t,'TexWhiteNoise');t.links.new(c.outputs[0],wn.inputs[0]);on=nd(t,'Value');on.name='on';on.outputs[0].default_value=1
+    t.links.new(mixc(t,inn,wall,(.012,.018,.026) if not glass else (.03,.05,.07)),b.inputs['Base Color']);t.links.new(mth(t,'SUBTRACT',.75,mth(t,'MULTIPLY',inn,.68)),b.inputs['Roughness'])
+    e=mth(t,'MULTIPLY',mth(t,'MULTIPLY',inn,mth(t,'LESS_THAN',wn.outputs[0],lit)),mth(t,'MULTIPLY',on.outputs[0],s));t.links.new(ramp(t,wn.outputs[1],((0,(1,.55,.22)),(.55,(1,.74,.42)),(.8,(1,.92,.80)),(1,(.60,.80,1)))),b.inputs['Emission Color']);t.links.new(e,b.inputs['Emission Strength']);m['sw']=1;return m
+def setpower(m,v): m.node_tree.nodes['on'].outputs[0].default_value=v
+def aurora(pts,h=30,z=12,cols=((.10,1,.35),(.9,.10,.25)),s=2.2,seed=0,n=260,fold=2.0):
+    """a waving curtain of light along the path pts [(x,y)...]; move it by setting o['mv'] node 'mv' location"""
+    P=np.array(pts,float);d=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))];u=np.linspace(0,d[-1],n);X=np.interp(u,d,P[:,0]);Y=np.interp(u,d,P[:,1]);k=np.linspace(0,1,14);v=np.array([(X[i]+fold*(math.sin(u[i]*.31+seed)+.5*math.sin(u[i]*.83+seed*2)),Y[i]+fold*(math.cos(u[i]*.27+seed)+.5*math.sin(u[i]*.71)),z+h*q) for i in range(n) for q in k]);i=np.arange(n*14).reshape(n,14);f=np.stack([i[:-1,:-1],i[1:,:-1],i[1:,1:],i[:-1,1:]],-1).reshape(-1,4)
+    m=bpy.data.materials.new('aur');m.use_nodes=True;t=m.node_tree;t.nodes.remove(t.nodes['Principled BSDF']);uv=nd(t,'UVMap');mp=nd(t,'Mapping');mp.name='mv';t.links.new(uv.outputs[0],mp.inputs[0]);mp.inputs['Scale'].default_value=(d[-1]*.16,.10,1);a=fbm(t,mp.outputs[0],3.2,4,.6);b_=fbm(t,mp.outputs[0],.55,3,.5);x=nd(t,'SeparateXYZ');t.links.new(uv.outputs[0],x.inputs[0]);ve=ramp(t,x.outputs[1],((0,(0,0,0)),(.05,(1,1,1)),(.20,(.55,.55,.55)),(.6,(.14,.14,.14)),(1,(0,0,0))));en=ramp(t,x.outputs[0],((0,(0,0,0)),(.12,(1,1,1)),(.88,(1,1,1)),(1,(0,0,0))))
+    q=mth(t,'MULTIPLY',mth(t,'MULTIPLY',ramp(t,a,((.28,(.12,.12,.12)),(.72,(1,1,1)))),ramp(t,b_,((.30,(.05,.05,.05)),(.62,(1,1,1))))),mth(t,'MULTIPLY',ve,en));pw=nd(t,'Value');pw.name='on';pw.outputs[0].default_value=s;e=nd(t,'Emission');t.links.new(ramp(t,x.outputs[1],((0,cols[0]),(.18,cols[0]),(.55,cols[1]),(1,cols[1]))),e.inputs[0]);t.links.new(mth(t,'MULTIPLY',q,pw.outputs[0]),e.inputs[1]);tr=nd(t,'BsdfTransparent');ad=nd(t,'AddShader');t.links.new(e.outputs[0],ad.inputs[0]);t.links.new(tr.outputs[0],ad.inputs[1]);t.links.new(ad.outputs[0],t.nodes['Material Output'].inputs[0])
+    o=mesh(v,f,m);l=o.data.uv_layers.new();U=np.stack(np.meshgrid(u/d[-1],k,indexing='ij'),-1).reshape(-1,2)[f.ravel()];l.data.foreach_set('uv',U.astype(np.float32).ravel());o.visible_shadow=False;return o,mp
+def pylon(loc=(0,0,0),h=26,rz=0):
+    st=plain((.33,.34,.35),.5,.6);P=[];w=lambda z:2.6*(1-z/h)**1.1+.35
+    def seg(a,b,r=.07): P.append(tube([a,tuple((V(a)+V(b))/2),b],r,st))
+    zs=[h*(1-(1-i/7)**1.25) for i in range(8)]
+    for a,b in zip(zs,zs[1:]):
+        for s,q in((-1,-1),(1,-1),(1,1),(-1,1)): seg((s*w(a),q*w(a),a),(s*w(b),q*w(b),b),.10);u,v=-q,s;seg((s*w(a),q*w(a),a),(u*w(b),v*w(b),b),.045);seg((u*w(a),v*w(a),a),(s*w(b),q*w(b),b),.045)
+    for z,L in((h*.66,6.2),(h*.80,5.0),(h*.94,3.9)):
+        for s in(-1,1): seg((s*.4,-.4,z),(s*L,0,z+.2));seg((s*.4,.4,z),(s*L,0,z+.2));seg((0,0,z+1.7),(s*L,0,z+.2),.055);P.append(cyl(.11,.11,1.4,plain((.10,.06,.05),.2,0,1),(s*L,0,z-.5),n=10))
+    return par(P,empty(loc,(0,0,rz))),[(s*L,z-1.2) for z,L in((h*.66,6.2),(h*.80,5.0),(h*.94,3.9)) for s in(-1,1)]
+def solarpanel(w,h,nx,ny):
+    m,t,b=newmat('pv');v=nd(t,'TexCoord').outputs['Object'];k=nd(t,'TexBrick');k.offset=0;t.links.new(v,k.inputs['Vector'])
+    for a,q in(('Scale',1),('Brick Width',w/nx),('Row Height',h/ny),('Mortar Size',.012),('Bias',0)): k.inputs[a].default_value=q
+    k.inputs['Color1'].default_value=(.008,.018,.075,1);k.inputs['Color2'].default_value=(.014,.028,.11,1);k.inputs['Mortar'].default_value=(.35,.36,.38,1);t.links.new(k.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.18;b.inputs['Coat Weight'].default_value=1;return box(w,h,.03,m,bev=0)
+def satellite():  # body, two wings, dish; about 9 m across
+    gd=plain((.75,.48,.14),.28,1);wh=plain((.75,.75,.74),.4);dk=plain((.05,.05,.055),.5);P=[box(1.2,1.1,1.7,gd,(0,0,0),bev=.03),box(1.0,.9,.12,wh,(0,0,.9)),cyl(.28,.20,.30,dk,(0,0,-.98))]
+    for s in(-1,1):
+        P.append(cyl(.04,.04,.7,wh,(s*.9,0,0),(0,90,0),12))
+        for i in range(2): p=solarpanel(1.55,1.5,5,6);p.location=(s*(2.05+i*1.65),0,0);p.rotation_euler=(rad(62),0,0);P.append(p)
+    d=lathe([(0,0),(.20,.03),(.42,.13),(.60,.27),(.62,.28),(.42,.15),(0,.02)],wh);d.location=(0,-.62,.25);d.rotation_euler=(rad(78),0,0);P+=[d,cyl(.012,.012,.5,wh,(0,-.86,.30),(78,0,0),8),box(.09,.09,.09,dk,(0,-1.1,.34))];return par(P,empty())
+def sparks(n,seed=0,c=(1,.62,.25),s=22,r=(.0015,.004)):
+    """burst(t0-relative seconds, origin, speed) places n hot sparks"""
+    g=np.random.default_rng(seed);S=[]
+    for i in range(n): d=g.normal(0,1,3);d/=np.linalg.norm(d);d[2]=abs(d[2])*.9+.15;S.append((box(float(g.uniform(*r)),float(g.uniform(*r)),float(g.uniform(.012,.035)),glow(c if g.random()<.7 else (1,.85,.6),s),bev=0),d,g.uniform(.4,1.3),g.uniform(.18,.55)))
+    def burst(u,o,v=1.2,k=1.0):
+        for b,d,w,life in S:
+            ok=0<u<life
+            b.hide_render=not ok
+            if ok: q=V(d)*v*w;p=V(o)+q*u+V((0,0,-4.9*u*u));b.location=p;z=q+V((0,0,-9.8*u));b.rotation_euler=z.to_track_quat('Z','Y').to_euler();b.scale=(k,k,k*(1-u/life)+.05)
+    return burst
+def flame(loc=(0,0,0),h=.05,r=.012,s=6):  # candle or lamp flame; returns the object to flicker (scale z)
+    m=bpy.data.materials.new('fl');m.use_nodes=True;t=m.node_tree;t.nodes.remove(t.nodes['Principled BSDF']);x=nd(t,'SeparateXYZ');t.links.new(nd(t,'TexCoord').outputs['Object'],x.inputs[0]);lw=nd(t,'LayerWeight');lw.inputs[0].default_value=.45;k=mth(t,'DIVIDE',x.outputs[2],h);e=nd(t,'Emission');t.links.new(ramp(t,k,((0,(.10,.25,1)),(.14,(1,.45,.10)),(.45,(1,.72,.28)),(1,(1,.50,.12)))),e.inputs[0]);e.inputs[1].default_value=s;tr=nd(t,'BsdfTransparent');mx=nd(t,'MixShader');t.links.new(ramp(t,lw.outputs['Facing'],((0,(0,0,0)),(.55,(.15,.15,.15)),(1,(1,1,1)))),mx.inputs[0]);t.links.new(e.outputs[0],mx.inputs[1]);t.links.new(tr.outputs[0],mx.inputs[2]);t.links.new(mx.outputs[0],t.nodes['Material Output'].inputs[0]);o=lathe([(0,0),(r*.7,h*.08),(r,h*.24),(r*.82,h*.45),(r*.42,h*.72),(r*.12,h*.93),(0,h)],m,loc,24);o.visible_shadow=False;return o
+def candle(loc=(0,0,0),h=.12,r=.022):
+    m,t,b=newmat('wax');b.inputs['Base Color'].default_value=(.72,.62,.44,1);b.inputs['Roughness'].default_value=.45;b.inputs['Subsurface Weight'].default_value=.4;b.inputs['Subsurface Scale'].default_value=.02;b.inputs['Emission Color'].default_value=(1,.45,.12,1);b.inputs['Emission Strength'].default_value=.10
+    P=[lathe([(0,0),(r,0),(r,h*.97),(r*.9,h),(r*.6,h*.985),(0,h*.98)],m,n=32),cyl(.0012,.0012,.012,plain((.02,.015,.01),.9),(0,0,h+.004),n=8),cyl(.05,.045,.008,plain((.45,.32,.12),.3,1),(0,0,.004))];f=flame((0,0,h+.006));P.append(f);l=bpy.data.lights.new('l','POINT');l.energy=2.2;l.color=(1,.58,.24);l.shadow_soft_size=.02;o=link(bpy.data.objects.new('cl',l));o.location=(0,0,h+.045);P.append(o);e=par(P,empty(loc));return e,f,o
