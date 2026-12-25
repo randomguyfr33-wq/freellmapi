@@ -212,10 +212,15 @@ def H2():  # all of us put together
     def up(t): p,z=jump((t+ph)%.95,.32,.30);C(p,z*.030);u=t/D;shotcam(c,(q.x+lr(-.22,-.06,u),q.y-lr(.85,.66,u),q.z+lr(.26,.17,u)),(q.x,q.y,q.z+.045),t,38,(q.x,q.y-.1,q.z+.05),.25,lr(3,-1,u),149)
     return up,D
 # ---- a fly on a cruise ship
-def ocean(size=4000,sc=1.0,c=(.004,.030,.050)):
-    m,t,b=newmat('sea');T=SP_.NT(t);tc=T.n('TexCoord');h=None
-    for s,w in((.020,1.0),(.09,.42),(.36,.16),(1.4,.05)): n=T.n('TexNoise');T.L.new(tc.outputs['Object'],n.inputs[0]);n.inputs['Scale'].default_value=s/sc;n.inputs['Detail'].default_value=5;n.inputs['Distortion'].default_value=.6;q=T.m('MULTIPLY',T.m('ABSOLUTE',T.m('SUBTRACT',n.outputs[0],.5)),-w*2);h=q if h is None else T.m('ADD',h,q)
-    bp=T.n('Bump');bp.inputs['Strength'].default_value=1;bp.inputs['Distance'].default_value=2.6*sc;T.L.new(h,bp.inputs['Height']);T.L.new(bp.outputs[0],b.inputs['Normal']);b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=.08;b.inputs['IOR'].default_value=1.33;return box(size,size,.1,m,(0,0,-.05),bev=0)
+def ocean(size=40000,sc=1.0,c=(.004,.030,.050),wake=False):  # wake: white water along a 288 m hull that points toward -y
+    m,t,b=newmat('sea');T=SP_.NT(t);tc=T.n('TexCoord');h=None;far=T.m('DIVIDE',T.n('CameraData').outputs['View Distance'],170*sc);fd=T.m('DIVIDE',1.,T.m('ADD',1.,T.m('POWER',far,1.5)))
+    for s,w in((.020,1.0),(.09,.42),(.36,.16),(1.4,.05)): n=T.n('TexNoise');T.L.new(tc.outputs['Object'],n.inputs[0]);n.inputs['Scale'].default_value=s/sc;n.inputs['Detail'].default_value=3;n.inputs['Distortion'].default_value=.6;q=T.m('MULTIPLY',T.m('ABSOLUTE',T.m('SUBTRACT',n.outputs[0],.5)),-w*2);h=q if h is None else T.m('ADD',h,q)
+    bp=T.n('Bump');T.L.new(fd,bp.inputs['Strength']);bp.inputs['Distance'].default_value=2.6*sc;T.L.new(h,bp.inputs['Height']);T.L.new(bp.outputs[0],b.inputs['Normal']);col=(*c,1);ro=T.ss(far,.3,6.,.08,.42);b.inputs['IOR'].default_value=1.33
+    if wake:
+        g=T.n('SeparateXYZ');T.L.new(T.n('NewGeometry').outputs['Position'],g.inputs[0]);X=T.m('ABSOLUTE',g.outputs[0]);Y=T.m('ADD',g.outputs[1],144.);w=T.m('MULTIPLY',T.m('POWER',T.m('MULTIPLY',Y,1/70,clamp=True),.62),14.6);d=T.m('SUBTRACT',X,w);sp=T.m('ADD',2.2,T.m('MULTIPLY',T.m('MAXIMUM',Y,0.),.050));e=T.m('SUBTRACT',1.,T.m('DIVIDE',d,sp),clamp=True);N=[]
+        for k,dt in((.16,4),(.75,5)): n=T.n('TexNoise');T.L.new(tc.outputs['Object'],n.inputs[0]);n.inputs['Scale'].default_value=k;n.inputs['Detail'].default_value=dt;n.inputs['Distortion'].default_value=1.2;N.append(n.outputs[0])
+        f=T.m('ADD',T.m('MULTIPLY',e,1.05),T.m('ADD',T.m('MULTIPLY',T.m('SUBTRACT',N[0],.5),1.5),T.m('MULTIPLY',T.m('SUBTRACT',N[1],.5),1.3)));f=T.m('MULTIPLY',T.ss(f,.42,.78),T.m('MULTIPLY',T.ss(e,.0,.25),T.ss(Y,-1.5,1.5)));col=T.mix(f,col,(.80,.85,.88,1));ro=T.m('ADD',ro,T.m('MULTIPLY',f,.5))
+    T.put(b.inputs['Base Color'],col);T.put(b.inputs['Roughness'],ro);N_.haze(m,(.60,.70,.80),500*sc,9000*sc,.80);return box(size,size,.1,m,(0,0,-.05),bev=0)
 def ship():  # 300 m liner, bow toward -y, own design
     wt=plain((.82,.83,.84),.3,0,.4);bl=plain((.018,.045,.11),.3,0,.6);rd=plain((.55,.05,.03),.4);gl=plain((.02,.035,.055),.08,0,.5);tk=wood((.34,.20,.10),(.22,.12,.06),30,.6);P=[]
     def hull(z0,z1,w0,w1,mat,L0=150,L1=150,n=60):
@@ -237,22 +242,21 @@ def ship():  # 300 m liner, bow toward -y, own design
     P.append(cyl(.3,.1,16,wt,(0,-52,48)));[P.append(box(2.6,9.5,2.4,plain((.75,.28,.03),.4),(s*17.6,y,17.2),bev=.8)) for s in(-1,1) for y in range(-70,100,17)]
     return par(P,empty())
 def I2():
-    sky(30,-135,sun=4.0,clouds=.55);o=ocean();e=ship();fm=plain((.85,.88,.90),.9);W=[]
-    r=np.random.default_rng(2);X=np.array([(s*(14.6+max(0,(y+140))*.055+abs(r.normal(0,1.2))*(1+.02*(y+150))),y,0) for y in np.linspace(-150,330,1500) for s in(-1,1)]);foam=instances(X,yaw(r.uniform(0,6,len(X))),stash(ball(1.0,fm,(0,0,0),(1.6,1.6,.16),12)),r.uniform(.5,1.5,len(X)));c=cam((0,-1,1.4),(0,.3,1.1),40,20,22);c.data.clip_end=9000;D=1.65
-    def up(t): e.rotation_euler=(rad(.3*math.sin(t*1.1)),rad(.5*math.sin(t*.9)),0);Y=X.copy();Y[:,1]=(Y[:,1]+150+t*11)%480-150;setpts(foam,Y);u=t/D;shotcam(c,(lr(-120,-104,u),lr(-262,-268,u),lr(46,40,u)),(lr(0,2,u),lr(-20,-30,u),20),t,44,None,1.0,lr(-2,1,u),151)
+    sky(30,-135,sun=4.0,clouds=.55);o=ocean(wake=True);e=ship();c=cam((0,-1,1.4),(0,.3,1.1),40,20,22);c.data.clip_end=60000;D=1.65
+    def up(t): e.rotation_euler=(rad(.3*math.sin(t*1.1)),rad(.5*math.sin(t*.9)),0);o.location.y=t*11;u=t/D;shotcam(c,(lr(-120,-104,u),lr(-262,-268,u),lr(46,40,u)),(lr(0,2,u),lr(-20,-30,u),20),t,44,None,1.0,lr(-2,1,u),151)
     return up,D
 def fly(loc=(0,0,0),sc=1):  # house fly, about 8 mm, head toward -y
     gr=BG.shell((.030,.032,.036),(.070,.074,.080),2.0,.42,.35,30,.2);ab=BG.shell((.060,.045,.030),(.018,.016,.014),1.4,.40,.3,30,.25);ey=BG.eyemat((.24,.030,.016),(.40,.06,.03),20);dk=plain((.012,.012,.013),.35,0,.4);P=[]
     th=ball(1.45,gr,(0,0,2.5),(1,1.18,.98),64);a=ball(1.55,ab,(0,2.5,2.2),(1,1.35,.88),64);hd=ball(1.05,gr,(0,-2.25,2.35),(1.10,.72,.95),48);P+=[th,a,hd]
     for s in(-1,1): e=ball(.80,ey,(s*.66,-2.35,2.52),(.78,.80,1.12),64);e.rotation_euler=(0,rad(s*10),rad(s*-12));P.append(e)
-    P+=[ball(.33,dk,(0,-2.85,1.75),(1,1,1.5)),ball(.34,dk,(0,-3.0,1.0),(1.3,1.1,.45))]+[tube([(s*.16,-2.95,2.6),(s*.20,-3.18,2.35),(s*.22,-3.2,2.0)],.065,dk) for s in(-1,1)]
-    fm=BG.furmat((.012,.012,.013),.4,.3);[BG.fur(o,n,L,.016,fm,(0,1,.0),.35,i) for i,(o,n,L) in enumerate(((th,420,.75),(a,420,.6),(hd,130,.4)))];L_=[]
+    P+=[ball(.33,dk,(0,-2.85,1.75),(1,1,1.5)),ball(.34,dk,(0,-2.95,1.27),(1.3,1.1,.45))]+[tube([(s*.16,-2.95,2.6),(s*.20,-3.18,2.35),(s*.22,-3.2,2.0)],.065,dk) for s in(-1,1)]
+    fm=BG.furmat((.012,.012,.013),.4,.3);P+=[BG.fur(o,n,L,.016,fm,(0,1,.0),.35,i) for i,(o,n,L) in enumerate(((th,420,.75),(a,420,.6),(hd,130,.4)))]
     for s in(-1,1):
         for i,(y,fy,x) in enumerate(((-.8,-2.6,2.0),(.1,.3,3.0),(.9,3.0,2.6))):
             K=[(s*.9,y,1.8),(s*(x*.62),(y+fy)/2-.1,2.75),(s*x*.92,fy*.86,.55),(s*x,fy,.10),(s*(x+.25),fy*1.12+(-.2 if i==0 else .1),.05)];P.append(BG.limb(K,[.20,.17,.10,.07,.05],dk))
-    wf=TXT+'flywing.png'
+    wf=TXT+'flywing2.png'
     if not os.path.exists(wf):
-        im=Image.new('RGBA',(900,360),(180,186,196,46));d=ImageDraw.Draw(im);v=(52,40,30,235)
+        im=Image.new('RGBA',(900,360),(180,186,196,84));d=ImageDraw.Draw(im);v=(52,40,30,235)
         for k in(((0,120),(300,40),(700,30),(880,150)),((0,140),(300,90),(650,90),(895,170)),((0,160),(320,150),(640,160),(890,200)),((0,180),(300,210),(560,260),(760,330)),((0,200),(200,260),(380,340))): d.line(k,fill=v,width=9,joint='curve')
         for a_,b_ in(((420,92),(430,152)),((520,160),(500,245)),((640,92),(690,170))): d.line((a_,b_),fill=v,width=7)
         im.save(wf)
@@ -266,9 +270,9 @@ def fly(loc=(0,0,0),sc=1):  # house fly, about 8 mm, head toward -y
         for w,s in W: w.rotation_euler=(rad(4-8*open_),rad(s*(-8-22*open_+buzz)),rad(s*(-(10+62*open_))))
     return e,pose
 def I1():  # one unit = 1 mm
-    sky(34,-135,sun=4.0,clouds=.4);o=ocean(400000,1000);o.location.z=-34000;wt=plain((.80,.81,.82),.22,0,1);r=cyl(24,24,4000,wt,(0,0,-24),(0,90,0),128);[cyl(11,11,1100,wt,(x,0,-600)) for x in(-420,420)];box(4000,9000,40,wood((.34,.20,.10),(.22,.12,.06),200,.6),(0,-4600,-1120),bev=0);e,pose=fly((0,0,0));e.rotation_euler=(0,0,rad(24));area((-26,-34,40),(0,0,3),16,42000,(1,.93,.82));area((30,10,26),(0,0,3),12,26000,(.7,.84,1));c=cam((0,-1,1.4),(0,.3,1.1),40,30,9);c.data.clip_end=1e6;c.data.clip_start=1;D=2.6
+    sky(34,-135,sun=4.0,clouds=.4);o=ocean(4e7,1000);o.location.z=-34000;wt=plain((.80,.81,.82),.22,0,1);r=cyl(24,24,4000,wt,(0,0,-24),(0,90,0),128);[cyl(11,11,1100,wt,(x,0,-600)) for x in(-420,420)];box(4000,9000,40,wood((.34,.20,.10),(.22,.12,.06),200,.6),(0,-4600,-1120),bev=0);e,pose=fly((0,0,0));e.rotation_euler=(0,0,rad(24));area((-26,-34,40),(0,0,3),16,42000,(1,.93,.82));area((30,10,26),(0,0,3),12,26000,(.7,.84,1));c=cam((0,-1,1.4),(0,.3,1.1),40,30,9);c.data.clip_end=6e7;c.data.clip_start=1;D=2.6
     def up(t):
-        k=sm(t/.75);p=V((26,-10,24)).lerp(V((0,0,0)),k);a=1-sm((t-.72)/.16);e.location=(p.x,p.y,p.z+3*math.sin(math.pi*k));e.rotation_euler=(rad(-10*a),rad(8*a),rad(24+30*(1-k)));pose(a,45*math.sin(t*24*2.39*math.pi)*a);u=t/D;q=sm((t-1.3)/1.1);shotcam(c,(lr(-13,-4,u),lr(-26,-31,u),lr(9.5,11,u)),(lr(1,0,u),0,lr(3.2,2.6,u)),t,lr(36,32,u),(0,-1.5,2.6),1.0,lr(-3,2,u),150)
+        k=sm(t/.75);p=V((7,27,17)).lerp(V((0,0,0)),k);a=1-sm((t-.72)/.16);e.location=(p.x,p.y,p.z+3*math.sin(math.pi*k));e.rotation_euler=(rad(-10*a),rad(8*a),rad(24+30*(1-k)));pose(a,45*math.sin(t*24*2.39*math.pi)*a);u=t/D;q=sm((t-1.3)/1.1);shotcam(c,(lr(-13,-4,u),lr(-26,-31,u),lr(9.5,11,u)),(lr(1,0,u),0,lr(3.2,2.6,u)),t,lr(36,32,u),(0,-1.5,2.6),1.0,lr(-3,2,u),150)
     return up,D
 # ---- they really tried it
 def J():  # newspaper
@@ -278,7 +282,7 @@ def J():  # newspaper
     for c in range(3):
         for j in range(15): d.rectangle((60+c*385,1285+j*22,60+c*385+(350 if j%5 else 240),1295+j*22),fill=(104,100,94))
     im.save(f);o=note(f,.31,.41,bend=.004,n=24);[note(f,.31,.41,(.003*i,.002*i,.0015*i),(0,0,rad(1.5*i-2)),.003) for i in range(3)];area((-.5,-.5,.75),(0,0,0),.3,8,(1,.90,.74));area((.6,.3,.5),(0,0,0),.25,4,(.65,.8,1));c=cam((0,-1,1.4),(0,.3,1.1),40,.5,5);D=2.1
-    def up(t): k=1-(1-cl((t-.02)/.40))**3;o.location=(.0,-.35*(1-k),.0065+.30*(1-k));o.rotation_euler=(rad(-30*(1-k)),0,rad(-70*(1-k)-4));u=t/D;r_=sm((t-.4)/1.4);shotcam(c,V((-.05,-.34,.52)).lerp(V((.01,-.25,.43)),r_),V((0,.0,0)).lerp(V((0,.050,0)),r_),t,lr(46,42,u),(0,.03,.005),.3+.8*math.exp(-abs(t-.42)*12),lr(-4,2,u),152)
+    def up(t): k=1-(1-cl((t-.02)/.40))**3;o.location=(.0,-.35*(1-k),.0065+.30*(1-k));o.rotation_euler=(rad(-30*(1-k)),0,rad(-70*(1-k)-4));u=t/D;r_=sm((t-.4)/1.4);shotcam(c,V((-.05,-.34,.52)).lerp(V((.01,-.30,.485)),r_),V((0,.0,0)).lerp(V((0,.030,0)),r_),t,lr(46,42,u),(0,.03,.005),.3+.8*math.exp(-abs(t-.42)*12),lr(-4,2,u),152)
     return up,D
 def school():
     sky(38,-146,sun=3.5,clouds=.7);box(200,200,.1,asphalt(),(0,0,-.05),bev=0);b=bricks('sch',(.36,.15,.09),(.46,.21,.13),(.40,.37,.33),.23,.075,.010);box(46,8,7.2,b,(0,24,3.6),bev=0);box(47,9,.35,plain((.62,.61,.57),.6),(0,24,7.3),bev=.04);tr=plain((.78,.78,.74),.4)
