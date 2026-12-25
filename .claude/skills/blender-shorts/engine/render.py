@@ -18,10 +18,10 @@ def good(p):  # a finished PNG ends with IEND
     try:
         with open(p, 'rb') as f: f.seek(-12, 2); return b'IEND' in f.read()
     except OSError: return False
-SPP = 5                                     # light samples a pixel; a film can change single shots with SPP={'B':8} in shots.py
+SPP = 4                                     # light samples a pixel; a film can change single shots with SPP={'B':8} in shots.py
 def quality(S, spp):                        # the final look: full HD with the thorough denoiser. Measured with people in the picture: about 115 CPU seconds a frame
     from setup import cyc, bpy
-    cyc(1080, 1920, spp); C = S.cycles; C.use_adaptive_sampling = False; C.sampling_pattern = 'BLUE_NOISE'; C.max_bounces = 5; C.diffuse_bounces = 3; C.denoising_prefilter = 'FAST'; C.denoising_quality = 'BALANCED'   # ACCURATE + HIGH looks the same (mean difference under 1 of 255) and costs 80 cpu seconds more a frame
+    cyc(1080, 1920, spp); C = S.cycles; C.use_adaptive_sampling = False; C.sampling_pattern = 'BLUE_NOISE'; C.max_bounces = 4; C.diffuse_bounces = 2; C.denoising_prefilter = 'FAST'; C.denoising_quality = 'BALANCED'   # ACCURATE + HIGH looks the same (mean difference under 1 of 255) and costs 80 cpu seconds more a frame
     C.use_light_tree = sum(o.type == 'LIGHT' for o in bpy.data.objects) + sum(o.type == 'MESH' and any(m and m.name.startswith('g') for m in o.data.materials) for o in bpy.data.objects) > 12   # the light tree only pays off with many lights
 if __name__ != '__main__': pass
 elif mode == 'status':
