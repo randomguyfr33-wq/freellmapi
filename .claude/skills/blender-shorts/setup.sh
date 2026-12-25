@@ -10,4 +10,5 @@ P=sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8; M="$HERE/../../kit/models"
 (mkdir -p "$M"; cd "$M"; [ -d $P ] || curl -sfL "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$P.tar.bz2" | tar xj) &
 for j in $(jobs -p); do wait "$j"; done
 venv/bin/python "$HERE/engine/art.py"
+venv/bin/python "$HERE/engine/spacetex.py"
 venv/bin/python -c "import bpy,parselmouth,sherpa_onnx,scipy;print('ready: Blender',bpy.app.version_string)"
