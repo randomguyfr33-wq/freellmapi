@@ -188,27 +188,32 @@ def K3():  # no you
     return up,D
 def L1():  # here's the twist
     sets.livingroom(1);h=make('doc',hi=1);h.rig.location=(0,-.7,0);area((-1.3,-2.3,2.1),(0,-.7,1.5),.7,46,(1,.84,.64));area((1.4,.0,2.0),(0,-.7,1.5),.6,36,(.45,.68,1));c=cam_((0,-2.4,1.55),(0,-.7,1.5),38,1.6,2.4);D=1.4
-    def up(t): k=sm((t-.05)/.30);e=max(0,math.sin((t-.05)*2*math.pi/.36))*(t<1.15);h.reset();h.stand();h.spine(9*k,0,0);h.head(4,5*k,-6+3*math.sin(t*4));h.look(0,-3);a=h.fk('wrist.R')[1];h.arm('R',V(a).lerp(V((-.27,-.36,1.47)),k),pole=(-1,.3,-.7),fingers=V((0,-.1,-1)).lerp(V((.05,-.12,1)),k),palm=V((1,0,0)).lerp(V((.25,-1,0)),k));h.curl('R',0,0,each=[lr(16,2,k),lr(16,78,k),lr(16,82,k),lr(16,84,k)]);h.expr({'talk':.9*e,'grin':.45*k},eyebrows_up=.7*k,eye_closure=blink(t,.6));h.apply();shotcam(c,(.06,-2.26+.12*t,1.62),(-.02,-.7,1.60),t,40,face_at(h),.7,0,29)
+    def up(t): k=sm((t-.05)/.30);e=max(0,math.sin((t-.05)*2*math.pi/.36))*(t<1.15);h.reset();h.stand();h.spine(9*k,0,0);h.head(4,5*k,-6+3*math.sin(t*4));h.look(0,-3);a=h.fk('wrist.R')[1];h.arm('R',V(a).lerp(V((-.185,-.34,1.49)),k),pole=(-1,.3,-.7),fingers=V((0,-.1,-1)).lerp(V((.05,-.12,1)),k),palm=V((1,0,0)).lerp(V((.25,-1,0)),k));h.curl('R',0,0,each=[lr(16,2,k),lr(16,78,k),lr(16,82,k),lr(16,84,k)]);h.expr({'talk':.9*e,'grin':.45*k},eyebrows_up=.7*k,eye_closure=blink(t,.6));h.apply();shotcam(c,(.03,-2.30+.12*t,1.62),(-.035,-.7,1.585),t,46,face_at(h),.7,0,29)
     return up,D
 def L2():  # a dove, and the shadow it throws
-    world((.30,.30,.32),.10);wall(7,4,paint((.50,.44,.36),.9,.5,60),(0,1.0,-.8),0);box(3,.42,.10,land.ground((.36,.33,.29),(.27,.25,.22),6,.004),(0,.05,-.05),bev=.012);d,ms=scan('dove',.34,60000);d.rotation_euler=(0,0,rad(0));e,p=trex(.115);e.rotation_euler=(0,0,rad(-90));p(.2,.1,.1,.5,0,-2);[setattr(o,'visible_camera',False) for o in kids(e)];[setattr(o,'visible_glossy',False) for o in kids(e)];[setattr(o,'visible_diffuse',False) for o in kids(e)]
+    world((.30,.30,.32),.10);wall(7,4,paint((.50,.44,.36),.9,.5,60),(0,1.0,-.8),0);box(3,.42,.10,land.ground((.36,.33,.29),(.27,.25,.22),6,.004),(0,.05,-.05),bev=.012);d,ms=scan('dove',.34,60000);d.location=(-.03,0,-.034);e,p=trex(.046);e.rotation_euler=(0,0,rad(-90));p(.2,.1,.1,.5,0,-2);[setattr(o,'visible_camera',False) for o in kids(e)];[setattr(o,'visible_glossy',False) for o in kids(e)];[setattr(o,'visible_diffuse',False) for o in kids(e)]
     for o in ms: o.visible_shadow=False
     l=bpy.data.lights.new('l','SPOT');l.energy=330;l.color=(1,.84,.62);l.shadow_soft_size=.012;l.spot_size=rad(70);l.spot_blend=.6;o=link(bpy.data.objects.new('l',l));o.location=(0,-3.2,.42);o.rotation_euler=V((0,4.2,.26)).to_track_quat('-Z','Y').to_euler();area((-1.0,-.9,.9),(0,0,.15),.35,9,(1,.88,.70));area((.9,-.2,.8),(0,0,.15),.3,8,(.5,.7,1));c=cam_((0,-1.8,.34),(0,.3,.40),40,1.8,5.6);D=2.05
-    def up(t): p(t*1.4,.1,.06,.25+.55*max(0,math.sin(t*2.6)),0,-3+4*math.sin(t*2));e.location=(.05,-1.45,.06);shotcam(c,(.05-.03*t,-1.78+.10*t,.33),(.0,.4,.47),t,42,(0,-.02,.17),.4,0,30)
+    def up(t): p(t*1.4,.1,.06,.25+.55*max(0,math.sin(t*2.6)),0,-3+4*math.sin(t*2));e.location=(.16,-1.45,.262);shotcam(c,(.05-.03*t,-1.78+.10*t,.33),(.0,.4,.47),t,42,(0,-.02,.17),.4,0,30)
     return up,D
 def birdset(seed=0): land.daysky(34,140,.10,2.4,.5);land.far((.07,.10,.045),-1.2);[halo(2.4+.5*(i%3),(x,7+.6*i,z),(x*.3,-1,.3),cc,.45,1.2) for i,(x,z,cc) in enumerate(((-2.2,1.2,(.20,.32,.12)),(1.8,2.0,(.28,.36,.16)),(.2,.4,(.12,.22,.08)),(3.0,.2,(.24,.28,.12)),(-3.4,2.8,(.30,.40,.24))))]
 def M1():  # the face of a dinosaur
-    land.daysky(32,140,.08,2.2,.5);[halo(9+2*(i%3),(x,34+i,z),(0,-2,3),cc,.5,1.2) for i,(x,z,cc) in enumerate(((-9,4,(.10,.20,.07)),(7,7,(.18,.26,.10)),(0,1,(.07,.13,.05)),(12,2,(.16,.18,.08)),(-13,10,(.22,.30,.18))))];e,p=trex(1.0,hero=1);e.rotation_euler=(0,0,rad(-74));e.location=(-1.9,1.0,-.1);area((-1.8,-3.6,5.2),(1,0,3.6),1.4,300,(1,.88,.68));area((3.6,2.0,4.8),(1,0,3.6),1.3,300,(.55,.75,1));c=cam_((0,-4,3.5),(0,0,3.6),34,4,4);D=1.05
+    land.daysky(32,140,.08,2.2,.5);[halo(9+2*(i%3),(x,34+i,z),(0,-2,3),cc,.5,1.2) for i,(x,z,cc) in enumerate(((-9,4,(.10,.20,.07)),(7,7,(.18,.26,.10)),(0,1,(.07,.13,.05)),(12,2,(.16,.18,.08)),(-13,10,(.22,.30,.18))))];e,p=trex(1.0,hero=1);e.rotation_euler=(0,0,rad(-74));e.location=(3.05,1.0,-.1);area((-1.8,-3.6,5.2),(1,0,3.6),1.4,300,(1,.88,.68));area((3.6,2.0,4.8),(1,0,3.6),1.3,300,(.55,.75,1));c=cam_((0,-4,3.5),(0,0,3.6),34,4,4);D=1.05
     def up(t): p(t,.1,.05,.12,lr(-8,2,sm(t/.8)),0);shotcam(c,(.55,-3.5+.2*t,3.50),(.55,0,3.58),t,40,(.6,.4,3.7),.6,0,31)
     return up,D
 def M2():  # and of a living one
-    birdset(1);e,ms=scan('owl',.42,120000);e.rotation_euler=(0,0,0);box(.9,.16,.07,land.ground((.13,.085,.05),(.07,.045,.028),16,.01),(0,.0,-.034),(0,3,0),bev=.03);area((-.6,-1.0,.9),(0,0,.28),.4,15,(1,.88,.70));area((.7,.5,.7),(0,0,.28),.35,14,(.55,.75,1));c=cam_((0,-1.0,.30),(0,0,.28),30,1,4);D=1.65
+    birdset(1);e,ms=scan('starling',.42,120000);e.rotation_euler=(0,0,0);box(.9,.16,.07,land.ground((.13,.085,.05),(.07,.045,.028),16,.01),(0,.0,-.034),(0,3,0),bev=.03);area((-.6,-1.0,.9),(0,0,.28),.4,15,(1,.88,.70));area((.7,.5,.7),(0,0,.28),.35,14,(.55,.75,1));c=cam_((0,-1.0,.30),(0,0,.28),30,1,4);D=1.65
     def up(t): shotcam(c,(.06-.05*t,-.92+.09*t,.31),(0,0,.27),t,32,(0,-.07,.32),.25,0,32)
     return up,D
+def greyish(ms,c=(.30,.34,.41)):  # city-pigeon grey over a white dove
+    for m in {q for o in ms for q in o.data.materials if q}:
+        t=m.node_tree;b=[n for n in t.nodes if n.type=='BSDF_PRINCIPLED'][0];i=b.inputs['Base Color'];x=t.nodes.new('ShaderNodeMix');x.data_type='RGBA';x.blend_type='MULTIPLY';x.inputs['Factor'].default_value=1;x.inputs[7].default_value=(*c,1)
+        if i.links: t.links.new(i.links[0].from_socket,x.inputs[6])
+        t.links.new(x.outputs[2],i)
 def M3():  # every pigeon
-    land.daysky(40,150,.14,3.2,.5);avenue(0,0,9,4,cars=0);d,ms=scan('dove',.34,70000);D_=[d]
-    for x,y,r in((-.42,.75,140),(.50,1.05,-60),(.16,1.7,30),(-.75,1.9,-100)): k=empty((x,y,.162),(0,0,r));[setattr(link(bpy.data.objects.new('d',o.data)),'parent',k) for o in ms];D_.append(k)
-    d.location=(0,.1,.162);d.location.x=-8;[setattr(k.location,'x',k.location.x-8) for k in D_[1:]];area((-9,-1.0,1.3),(-8,.2,.3),.5,18,(1,.90,.74));c=cam_((-8,-1,.4),(-8,.1,.3),40,1,4);D=1.15
+    land.daysky(40,150,.14,3.2,.5);avenue(0,0,9,4,cars=0);d,ms=scan('dove',.34,70000);greyish(ms);D_=[d]
+    for x,y,r in((-.42,.75,140),(.50,1.05,-60),(.16,1.7,30),(-.75,1.9,-100)): k=empty((x,y,.128),(0,0,r));[setattr(link(bpy.data.objects.new('d',o.data)),'parent',k) for o in ms];D_.append(k)
+    d.location=(0,.1,.128);d.location.x=-8;[setattr(k.location,'x',k.location.x-8) for k in D_[1:]];area((-9,-1.0,1.3),(-8,.2,.3),.5,18,(1,.90,.74));c=cam_((-8,-1,.4),(-8,.1,.3),40,1,4);D=1.15
     def up(t):
         for i,k in enumerate(D_): k.rotation_euler=(rad(2.5*math.sin(t*7+i*2)),0,rad([0,140,-60,30,-100][i]+6*math.sin(t*3+i)))
         shotcam(c,(-7.92-.05*t,-.88+.05*t,.36),(-8.0,.3,.36),t,44,(-8,0,.34),.3,0,33)
@@ -220,7 +225,7 @@ def M4():  # every penguin
         shotcam(c,(.08-.05*t,-1.75+.12*t,.80),(0,.6,.66),t,48,(0,.45,.85),.5,0,34)
     return up,D
 def M5():  # every chicken
-    land.daysky(30,145,.13,3.0,.5);rn=np.random.default_rng(1);land.grid(-20,20,-2,50,70,90,lambda X,Y:.02*land.pnoise(X*2,Y*2),land.ground((.17,.115,.065),(.11,.075,.045),6,.01));land.blades(np.stack([rn.uniform(-2.5,2.5,5200),rn.uniform(.5,8,5200),np.zeros(5200)],1),.09,land.grassmat(),.003,.4,1,5);land.fence(-4,4,4.5,None,1.1);[land.tree((x,12,0),6,i,leaves=3000) for i,x in enumerate((-5,1,6))];H=[(hen(),0,0,0),(hen(1.0,(.42,.40,.36),(.62,.60,.55)),-.52,.95,40),(hen(.95,(.05,.045,.045),(.10,.09,.085)),.55,1.5,-50)];area((-.7,-1.0,1.0),(0,0,.3),.4,15,(1,.90,.72));c=cam_((0,-1,.4),(0,0,.28),36,1,4);D=1.2
+    land.daysky(30,145,.13,3.0,.5);rn=np.random.default_rng(1);land.grid(-20,20,-2,50,70,90,lambda X,Y:.02*land.pnoise(X*2,Y*2),land.ground((.17,.115,.065),(.11,.075,.045),6,.01));land.blades(np.stack([rn.uniform(-2.5,2.5,5200),rn.uniform(.5,8,5200),np.zeros(5200)],1),.09,land.grassmat(),.003,.4,1,5);land.fence(-4,4,4.5,None,1.1);[land.tree((x,12,0),6,i,leaves=3000) for i,x in enumerate((-5,1,6))];H=[(hen(),0,0,30),(hen(1.0,(.42,.40,.36),(.62,.60,.55)),-.52,.95,40),(hen(.95,(.05,.045,.045),(.10,.09,.085)),.55,1.5,-50)];area((-.7,-1.0,1.0),(0,0,.3),.4,15,(1,.90,.72));c=cam_((0,-1,.4),(0,0,.28),36,1,4);D=1.2
     def up(t):
         for i,((e,p),x,y,r) in enumerate(H): e.location=(x,y,0);e.rotation_euler=(0,0,rad(r));q=t+i*.7;p(t,[lr(38,-4,sm((t-.35)/.12)),20*math.sin(q*3),0][i],0 if i!=2 else sm((t-.3)/.2)*(1-sm((t-.8)/.2)),[0,-5,0][i])
         shotcam(c,(.05-.05*t,-.86+.07*t,.36),(0,.1,.285),t,42,(0,-.10,.36),.3,0,35)
@@ -229,13 +234,17 @@ def dinner():
     sets.kitchen();table((0,-.05,0),1.25,.75,.76,wood((.30,.17,.09),(.17,.085,.04),1,.32));h=make('guy',hi=1);h.rig.location=(0,.62,-.42);[box(.035,.035,.48,wood(),(x,.86,.72)) for x in(-.17,.17)];pl=lathe([(0,0),(.07,0),(.125,.014),(.122,.018),(.07,.006),(0,.006)],plain((.62,.62,.6),.2,0,.8),(0,-.06,.76),64)
     for i,(k,x,y,r) in enumerate((('sauro',-.045,-.045,20),('steg',.045,-.075,-30),('trex',.02,-.015,200),('steg',-.045,-.115,80))): o=nugget(k,seed=i);o.location=(x,y-.01,.776+.002*i);o.rotation_euler=(0,0,rad(r))
     area((.5,1.45,1.9),(0,.3,1.1),1.1,55,(.85,.93,1));area((-1.6,-1.0,1.9),(0,.5,1.1),1.0,42,(1,.90,.78));return h
-def eat(h,k):  # nugget in the right hand, k 0 plate .. 1 mouth
-    f=V(face_at(h));m=f+V((-.004,-.105,-.066));pt=V((-.10,.02,.84));w=pt.lerp(m,k)+V((0,-.05*math.sin(math.pi*k),0));return w
+def tip(h,f,sd='R'):  # fingertip in the world
+    b=f'finger{f}-3.{sd}';q,p=h.fk(b);return V(h.rig.location)+h.rig.rotation_euler.to_matrix()@(p+q@(h.T[b]-h.H[b]))
+def pinch(h,n,at,rz=0):  # nugget held between thumb and two fingers, its centre at the point `at`
+    w=V(at)+V((-.02,.01,-.11))
+    for _ in range(3):
+        hold(h,'R',w,pole=(-1,.25,-.8),fingers=(.25,.12,1),palm=(.9,.45,0));h.curl('R',0,0,each=[40,44,50,56]);g=(tip(h,1)+tip(h,2)*.6+tip(h,3)*.4)/2+V((.004,-.006,.012));w=w+V(at)-g
+    n.location=g;n.rotation_euler=(rad(84),rad(12),rad(rz))
 def N1():  # you've probably eaten
     h=dinner();n=nugget('trex',seed=8);c=cam_((0,-1.4,1.3),(0,.5,1.2),40,1.5,2.8);D=2.25
     def up(t):
-        k=sm((t-.15)/.55);b=max(0,math.sin((t-.95)*2*math.pi/.42))*(t>.95);h.reset();sit(h);h.spine(9,0,0);h.head(lr(12,2,k),0,2*math.sin(t*2));h.look(lr(14,2,k),0);h.apply();q=eat(h,k*(1-.55*sm((t-1.0)/.4)));w=q+V((-.030,-.012,-.110))
-        hold(h,'R',w,pole=(-1,.3,-.8),fingers=(.12,.02,1) if k>.5 else V((.1,-.3,-.9)).lerp(V((.12,.02,1)),min(1,k*2)),palm=(.35,1,.05));h.curl('R',0,0,each=[34,38,48,56]);hold(h,'L',(.25,.06,.80),pole=(1,.5,-.5),fingers=(-.35,-.95,0),palm=(0,0,-1));h.curl('L',14,8);h.expr({'smile':.5},mouth_open=max(.42*sm((t-.42)/.2)*(1-sm((t-.84)/.10)),.10*b),eye_closure=blink(t,1.5));h.apply();n.location=q+V((0,-.004,0));n.rotation_euler=(rad(90),rad(10),rad(0));shotcam(c,(.10-.04*t,-1.02+.03*t,1.30),(0,.35,1.12),t,40,face_at(h),.6,0,36)
+        k=sm((t-.15)/.55);b=max(0,math.sin((t-.95)*2*math.pi/.42))*(t>.95);h.reset();sit(h);h.spine(9,0,0);h.head(lr(12,2,k),0,2*math.sin(t*2));h.look(lr(14,2,k),0);h.apply();m=V(face_at(h))+V((0,-.112,-.070));g=k*(1-.55*sm((t-1.0)/.4));pinch(h,n,V((-.09,.03,.835)).lerp(m,g)+V((0,-.05*math.sin(math.pi*g),0)),14);hold(h,'L',(.25,.06,.80),pole=(1,.5,-.5),fingers=(-.35,-.95,0),palm=(0,0,-1));h.curl('L',14,8);h.expr({'smile':.5},mouth_open=max(.42*sm((t-.42)/.2)*(1-sm((t-.84)/.10)),.10*b),eye_closure=blink(t,1.5));h.apply();shotcam(c,(.10-.04*t,-1.02+.03*t,1.30),(0,.35,1.12),t,40,face_at(h),.6,0,36)
     return up,D
 def N2():  # dinosaur nuggets
     world((.42,.42,.44),.22);box(2,1.6,.05,wood((.30,.17,.09),(.17,.085,.04),1,.32),(0,.2,-.025));wall(4,2.7,paint((.20,.26,.24)),(0,1.3,-.4),0);lathe([(0,0),(.09,0),(.155,.016),(.152,.021),(.09,.007),(0,.007)],plain((.62,.62,.6),.2,0,.8),(0,0,0),72);kt=plain((.42,.012,.006),.12,0,1);lathe([(0,0),(.030,0),(.040,.026),(.0375,.027),(.030,.018),(0,.018)],plain((.70,.70,.68),.2,0,.8),(.070,.050,.007),56);cyl(.0345,.0345,.004,kt,(.070,.050,.027),n=56);N=[]
@@ -246,7 +255,7 @@ def N2():  # dinosaur nuggets
 def N3():  # real ones
     h=dinner();n=nugget('trex',seed=8);hn,p=hen();c=cam_((0,-1.4,1.3),(0,.5,1.2),44,1.5,3.2);D=2.9;hn.location=(.36,.02,.76);hn.rotation_euler=(0,0,rad(-108))
     def up(t):
-        k=sm((t-.55)/.28);b=max(0,math.sin(t*2*math.pi/.42))*(t<.50);h.reset();sit(h);h.spine(7,0,0);h.head(2,0,lr(0,34,k));h.look(lr(0,5,k),lr(0,16,k));h.apply();q=V((-.10,.12,1.02));hold(h,'R',q+V((-.030,-.012,-.110)),pole=(-1,.3,-.8),fingers=(.12,.02,1),palm=(.35,1,.05));h.curl('R',0,0,each=[34,38,48,56]);hold(h,'L',(.17,.16,.80),pole=(1,.5,-.5),fingers=(-.35,-.95,0),palm=(0,0,-1));h.curl('L',14,8);h.expr({'smile':.45*(1-k),'shock':.9*k},mouth_open=.10*b+.10*k,eyebrows_up=.8*k,eye_closure=blink(t,.45,1.75));h.apply();n.location=q+V((0,-.004,0));n.rotation_euler=(rad(90),rad(10),0);p(t,lr(0,10,sm((t-1.5)/.1))-24*sm((t-2.1)/.10),0,14*sm((t-1.5)/.1));shotcam(c,(.10,-1.16+.05*t,1.26),(.10,.32,1.10),t,44,face_at(h),.6,0,38)
+        k=sm((t-.55)/.28);b=max(0,math.sin(t*2*math.pi/.42))*(t<.50);h.reset();sit(h);h.spine(7,0,0);h.head(2,0,lr(0,34,k));h.look(lr(0,5,k),lr(0,16,k));h.apply();pinch(h,n,V((-.10,.12,1.03)),10);hold(h,'L',(.17,.16,.80),pole=(1,.5,-.5),fingers=(-.35,-.95,0),palm=(0,0,-1));h.curl('L',14,8);h.expr({'smile':.45*(1-k),'shock':.9*k},mouth_open=.10*b+.10*k,eyebrows_up=.8*k,eye_closure=blink(t,.45,1.75));h.apply();p(t,lr(0,10,sm((t-1.5)/.1))-24*sm((t-2.1)/.10),0,14*sm((t-1.5)/.1));shotcam(c,(.10,-1.16+.05*t,1.26),(.10,.32,1.10),t,44,face_at(h),.6,0,38)
     return up,D
 FN=dict(A=A,B1=B1,B2=B2,B3=B3,C1=C1,C2=C2,C3=C3,C4=C4,D1=D1,E1=E1,E2=E2,F1=F1,F2=F2,F3=F3,G1=G1,G2=G2,G3=G3,H1=H1,H2=H2,H3=H3,I1=I1,I2=I2,I3=I3,J1=J1,J2=J2,K1=K1,K2=K2,K3=K3,L1=L1,L2=L2,M1=M1,M2=M2,M3=M3,M4=M4,M5=M5,N1=N1,N2=N2,N3=N3)
 SPEED=1.0
