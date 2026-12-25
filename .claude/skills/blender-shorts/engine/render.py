@@ -18,7 +18,7 @@ def good(p):  # a finished PNG ends with IEND
     try:
         with open(p, 'rb') as f: f.seek(-12, 2); return b'IEND' in f.read()
     except OSError: return False
-SPP = 4                                     # light samples a pixel; a film can change single shots with SPP={'B':8} in shots.py
+SPP = int(os.environ.get('SPP', 4))                                     # light samples a pixel; a film can change single shots with SPP={'B':8} in shots.py
 def quality(S, spp, hi=False):                        # the final look: full HD with the thorough denoiser. Measured: about 24 s a frame, 11 h a film
     from setup import cyc, bpy
     cyc(1080, 1920, spp); C = S.cycles; C.use_adaptive_sampling = False; C.sampling_pattern = 'BLUE_NOISE'; C.max_bounces = 5 if hi else 4; C.diffuse_bounces = 3 if hi else 2; C.denoising_prefilter = 'FAST'; C.denoising_quality = 'HIGH' if hi else 'BALANCED'
