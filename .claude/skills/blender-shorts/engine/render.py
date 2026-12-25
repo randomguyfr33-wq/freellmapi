@@ -21,7 +21,7 @@ def good(p):  # a finished PNG ends with IEND
 SPP = 6                                     # light samples a pixel; a film can change single shots with SPP={'B':8} in shots.py
 def quality(S, spp):                        # the final look: full HD with the thorough denoiser. Measured: about 24 s a frame, 11 h a film
     from setup import cyc, bpy
-    cyc(1080, 1920, spp); C = S.cycles; C.use_adaptive_sampling = False; C.sampling_pattern = 'BLUE_NOISE'; C.max_bounces = 5; C.diffuse_bounces = 3; C.denoising_prefilter = 'ACCURATE'; C.denoising_quality = 'HIGH'
+    cyc(1080, 1920, spp); C = S.cycles; C.use_adaptive_sampling = False; C.sampling_pattern = 'BLUE_NOISE'; C.max_bounces = 5; C.diffuse_bounces = 3; C.denoising_prefilter = 'FAST'; C.denoising_quality = 'HIGH'
     C.use_light_tree = sum(o.type == 'LIGHT' for o in bpy.data.objects) + sum(o.type == 'MESH' and any(m and m.name.startswith('g') for m in o.data.materials) for o in bpy.data.objects) > 12   # the light tree only pays off with many lights
 if __name__ != '__main__': pass
 elif mode == 'status':
@@ -44,7 +44,7 @@ elif mode in ('one', 'still', 'rough', 'hdone'):
             if time.time() > float(os.environ.get('UNTIL', 9e12)): sys.exit(3)
             up(f / 24 * M.SPEED); shot(o)
 else:
-    try: open('/proc/self/autogroup', 'w').write('-10' if mode == 'all' else '19')   # the final render goes first, tests only get what it leaves over (plain `nice` does nothing between two background commands)
+    try: open('/proc/self/autogroup', 'w').write('-4' if mode == 'all' else '3')   # the final render goes first, tests only get what it leaves over (plain `nice` does nothing between two background commands)
     except OSError: pass
     os.makedirs(W + '/st', exist_ok=True); os.makedirs(W + '/fr', exist_ok=True); os.makedirs(W + '/log', exist_ok=True); os.makedirs(W + '/draft', exist_ok=True); os.makedirs(W + '/hd', exist_ok=True); hd = mode == 'hd'; st = mode in ('st', 'hd'); dr = mode == 'draft'; env = {**os.environ, 'UNTIL': str(time.time() + 60 * float(os.environ.get('MINUTES', 115)))}
     A = [a.split() for a in sys.argv[3:]] if st else [[n] for n in jobs()]; P = 1 if hd else 2 if st else int(sys.argv[3]) if len(sys.argv) > 3 else 3 if dr else 2; late = []; run = []; bad = []; old = time.time()

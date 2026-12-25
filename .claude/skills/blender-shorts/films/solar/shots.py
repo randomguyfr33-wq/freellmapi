@@ -15,10 +15,10 @@ def A():  # the Sun lets go
     world((0,0,0),0);stars(500,300,4);c=cam((0,-4,0),(0,0,0),40,4,8);o=SPC.sun_ball(1,power=1.5);SPC.glare(2.6,(0,.4,0),(1,.34,.07),.42,.36);P=[plasma(.5,(1,.22,.03),2.0,i) for i in range(2)];D=2.6
     lp=[tube([(.0+.93*math.cos(a+w),-.25,.93*math.sin(a+w)),(1.35*k*math.cos(a+w*.8),-.30,1.35*k*math.sin(a+w*.8)),(1.6*k*math.cos(a),-.3,1.6*k*math.sin(a)),(1.35*k*math.cos(a-w*.8),-.30,1.35*k*math.sin(a-w*.8)),(.93*math.cos(a-w),-.25,.93*math.sin(a-w))],.008,glow((1,.22,.03),2.2)) for a,w,k in((.62,.20,.78),(.70,.16,.72),(.55,.13,.70),(2.6,.12,.68),(-.8,.10,.67))]
     def up(t):
-        SPC.sun_time(o,t*.05);g=sm((t-.35)/2.3);d=V((.80,-.25,.60)).normalized()
+        SPC.sun_time(o,t*.05);g=sm((t-.35)/2.3);d=V((.42,-.30,.86)).normalized()
         for i,(p,mp,on) in enumerate(P): R=.12+(1.15+.35*i)*g;p.scale=(R,R*.8,R);p.location=d*(.86+R*.80+.55*g*(1+.3*i));mp.inputs['Location'].default_value=(0,0,-t*.35-i*3);on.default_value=(2.2-1.1*g)*sm((t-.3)/.25);p.rotation_euler=(0,rad(35),t*.1)
         for i,q in enumerate(lp): q.scale=[1+.03*math.sin(t*2+i)]*3 if i>2 else [1+.55*sm((t-.2)/1.0)]*3;q.hide_render=i<3 and t>1.1
-        k=t/D;shotcam(c,(lr(.35,.55,k),lr(-4.1,-4.7,k),.25),(lr(.12,.48,k),0,lr(.05,.25,k)),t,42,(0,-1,0),.4,lr(0,-3,k),1)
+        k=t/D;shotcam(c,(lr(.35,.55,k),lr(-4.1,-4.7,k),.25),(lr(.12,.30,k),0,lr(.10,.72,k)),t,44,(0,-1,0),.4,lr(0,-3,k),1)
     return up,D
 def B(D=1.65,view=0):  # it reaches Earth
     world((0,0,0),0);stars(900,300,2);S=(-1,-.35,.12);e=SPC.earth(1,sun=S,lights=2.6);e.rotation_euler=SPC.face(-20 if not view else -75,28);SPC.sunlight(S,4.5);f=particles(900,3,(6,3.4,2.6));P=[plasma(1.35,(1,.32,.06),1.3,i) for i in range(2)];au=[aurora([(q*math.cos(a),q*math.sin(a)) for a in np.linspace(0,6.283,60)],.075,math.sqrt(1.02**2-q*q),((.10,1,.35),(1,.08,.2)),2.5,i,300,.012) for i,q in enumerate((.36,.42))];c=cam((0,-4,0),(0,0,0),40,4,8)
@@ -57,7 +57,7 @@ def C2():  # sparks
     def up(t):
         fz=0
         for b,t0 in S: b(t-t0,(.02+.1*math.sin(t0*9),-.20,.835),1.3);fz=max(fz,max(0,1-abs(t-t0-.05)/.10))
-        i=int(t*24);[setattr(z,'hide_render',not(fz>.05 and j==i%12)) for j,z in enumerate(Z)];lg.energy=2.6*fz;q['key'].rotation_euler=(0,rad(3*math.sin(t*50)*(fz>0)),0);q['reel'].rotation_euler=(0,-t*2,0);k=t/D;shotcam(c,(lr(-.22,-.12,k),lr(-.92,-.76,k),1.10),(.03,-.17,.835),t,34,(.02,-.2,.83),.6+2*fz,0,4)
+        i=int(t*24);[setattr(z,'hide_render',not(fz>.05 and j==i%12)) for j,z in enumerate(Z)];lg.energy=2.6*fz;q['key'].rotation_euler=(0,rad(3*math.sin(t*50)*(fz>0)),0);q['reel'].rotation_euler=(0,-t*2,0);k=t/D;shotcam(c,(lr(-.18,-.08,k),lr(-.92,-.78,k),1.10),(.075,-.17,.835),t,34,(.02,-.2,.83),.6+2*fz,0,4)
     return up,D
 def C3():  # paper on fire
     q=office59();h=make('op');h.rig.location=(-.02,.66,-.42);F_=[flame((0,0,0),.09,.017,3) for _ in range(7)];lf=bpy.data.lights.new('l','POINT');lf.color=(1,.50,.16);lf.shadow_soft_size=.04;L=link(bpy.data.objects.new('fire',lf));area((1.4,1.0,2.0),(0,.4,1.1),.9,26,(.45,.62,1));area((-1.2,-1.3,1.6),(0,.3,1.05),.7,9,(1,.68,.36));c=cam((0,-1.4,1.3),(0,.5,1.2),30,1.5,2.0);D=2.45
@@ -261,7 +261,7 @@ def K3():  # under two minutes
         for sd,s in(('L',1),('R',-1)): q,p=h.fk('upperarm01.'+sd);hh=h.eyeh+V((s*.105,.03,.115));a=(p+V((s*.08,-.05,-.50))).lerp(hh,m);h.arm(sd,a,pole=(s,-.2,.1),fingers=V((0,-.1,-1)).lerp(V((-s*.7,.45,.5)),m),palm=V((-s,0,0)).lerp(V((-s*.6,.5,-.6)),m));h.curl(sd,18,10)
         h.apply();k=t/D;shotcam(c,(lr(.45,.25,k),lr(-2.5,-2.2,k),1.62),(.02,.4,1.55),t,50,(0,.5,1.5),1.0,0,22)
     return up,D
-def L1():  # nine cold hours
+def L1(v=0):  # nine cold hours
     SL.livingroom(1);S=bpy.context.scene;S.world.node_tree.nodes['Background'].inputs[1].default_value=.09;a=make('dad');b=make('woman');a.rig.location=(-.31,.42,-.40);b.rig.location=(.33,.36,-.255);a.rig.rotation_euler=(0,0,rad(8));b.rig.rotation_euler=(0,0,rad(-10));table((.02,-.55,0),1.0,.5,.44,wood());cs=[candle((-.16,-.55,.44),.17),candle((.10,-.50,.44),.11),candle((.24,-.62,.44),.14)];area((1.8,-1.0,1.9),(0,.3,1.0),1,13,(.42,.60,1));area((0,-.75,.75),(0,.35,1.0),.4,9,(1,.56,.24))
     def posed(t):
         for h,s0 in((a,1),(b,-1)):
@@ -271,7 +271,7 @@ def L1():  # nine cold hours
     c=cam((0,-2.3,1.2),(0,.4,.9),44,2.4,2.0);D=4.2
     def up(t):
         for i,(e,f,l) in enumerate(cs): w=1+.12*math.sin(t*13+i*2)+.08*math.sin(t*23+i);f.scale=(1,1,w);l.data.energy=2.6*w
-        posed(t);n=sm((t-2.0)/.5);b.head(4,-3,lr(-10,22,n));b.look(4,lr(0,10,n));a.expr({'worry':.7,'tired':.4},eye_closure=blink(t,1.2,3.1));b.expr({'worry':.8,'tired':.25},eye_closure=blink(t,.7,2.5));a.apply();b.apply();k=t/D;shotcam(c,(lr(.35,.05,k),lr(-2.45,-2.05,k),lr(1.25,1.15,k)),(.0,.25,.90),t,46,face_at(a),.6,0,23)
+        posed(t);n=sm((t-2.0)/.5);b.head(4,-3,lr(-10,22,n));b.look(4,lr(0,10,n));a.expr({'worry':.7,'tired':.4},eye_closure=blink(t,1.2,3.1));b.expr({'worry':.8,'tired':.25},eye_closure=blink(t,.7,2.5));a.apply();b.apply();k=t/D;shotcam(c,(lr(.35,.05,k),lr(-2.45,-2.05,k),lr(1.25,1.15,k)),(.0,.25,.90),t,46,face_at(a),.6,0,23) if not v else shotcam(c,(lr(.62,.52,k),lr(-1.25,-1.05,k),1.20),(.30,.3,1.03),t,38,face_at(b),.6,0,23)
     return up,D
 def M1():  # the monster of 2012
     world((0,0,0),0);stars(700,300,8);c=cam((0,-4,0),(0,0,0),40,4,8);o=SPC.sun_ball(1,(-1.25,1.5,-.2),power=1.5);SPC.glare(2.8,(-1.25,1.9,-.2),(1,.40,.10),1.0,.28);P=[plasma(1,(1,.28,.05),2.0,i) for i in range(3)];f=particles(500,11,(6,3,3));D=3.3
@@ -281,11 +281,10 @@ def M1():  # the monster of 2012
         k=t/D;shotcam(c,(lr(.6,1.0,k),lr(-4.4,-5.0,k),.55),(lr(-.35,.25,k),0,0),t,48,(0,0,0),.6+1.2*g,lr(-3,3,k),24)
     return up,D
 def M2():  # it crosses the orbit where Earth was a week before
-    world((0,0,0),0);stars(900,300,8);c=cam((0,-8,6),(0,0,0),44,8,16);su=SPC.sun_ball(.42,power=1.8);SPC.glare(1.7,(0,0,0),(1,.45,.12),.6,.26);R=3.0;ob=tube([(R*math.cos(a),R*math.sin(a),0) for a in np.linspace(0,6.2832,90)],.010,glow((.55,.75,1),1.3));a0=rad(-52);S=(0,0,0);l=bpy.data.lights.new('l','POINT');l.energy=900;l.color=(1,.95,.85);l.shadow_soft_size=.3;link(bpy.data.objects.new('l',l));er=SPC.earth(.21,(0,0,0),(-1,.5,0),lights=2,seg=128);P=[plasma(1,(1,.28,.05),2.2,i) for i in range(2)];tr=[ball(.014,glow((.6,.8,1),4)) for i in range(7)];rg=tube([(.36*math.cos(a),.36*math.sin(a),0) for a in np.linspace(0,6.2832,40)],.008,glow((1,.25,.12),6));D=2.9;ah=rad(-88)
+    world((0,0,0),0);stars(900,300,8);c=cam((0,-8,6),(0,0,0),44,8,16);su=SPC.sun_ball(.42,power=1.8);SPC.glare(1.7,(0,0,0),(1,.45,.12),.6,.26);R=3.0;ob=tube([(R*math.cos(a),R*math.sin(a),0) for a in np.linspace(0,6.2832,90)],.010,glow((.55,.75,1),1.3));a0=rad(-52);S=(0,0,0);l=bpy.data.lights.new('l','POINT');l.energy=900;l.color=(1,.95,.85);l.shadow_soft_size=.3;link(bpy.data.objects.new('l',l));er=SPC.earth(.21,(0,0,0),(-math.cos(rad(-72)),-math.sin(rad(-72)),0),lights=2,seg=128);P=[plasma(1,(1,.28,.05),2.2,i) for i in range(2)];tr=[ball(.014,glow((.6,.8,1),4)) for i in range(7)];rg=tube([(.36*math.cos(a),.36*math.sin(a),0) for a in np.linspace(0,6.2832,40)],.008,glow((1,.25,.12),6));D=2.9;ah=rad(-88)
     ae=ah+rad(16)
     def up(t):
         th=ae+rad(1.4)*t;er.location=(R*math.cos(th),R*math.sin(th),0);d=V((math.cos(ah),math.sin(ah),0));g=sm(t/2.4)
-        SPC.setsun([n for m in bpy.data.materials if m.use_nodes for n in m.node_tree.nodes if n.name.startswith('sun')],-V(er.location)) if t==0 else None
         for i,o in enumerate(tr): q=lr(ah,ae,i/7);o.location=(R*math.cos(q),R*math.sin(q),0)
         rg.location=(R*math.cos(ah),R*math.sin(ah),0);rg.scale=[1+.12*math.sin(t*9)]*3
         for i,(p,mp,on) in enumerate(P): w=.25+.40*g;p.scale=(w*.95,w*1.25,w);p.location=d*lr(.6,3.7+.25*i,g);p.rotation_euler=(0,0,ah+math.pi/2);mp.inputs['Location'].default_value=(0,t*.3,i*2);on.default_value=2.4
@@ -309,6 +308,11 @@ def O1():
     def up(t):
         h.reset();h.stand();n=sm((t-1.7)/.6)*(1-sm((t-3.4)/.5));h.spine(0,0,0);h.head(-3,0,lr(18,64,n));h.look(-2,lr(0,8,n));M=h.rig.rotation_euler.to_matrix();p=V(h.rig.location)+M@V((-.13,-.27,1.10));cp.location=p-V((0,0,.05));cp.rotation_euler=(0,0,rad(150+115));hold(h,'R',p+M@V((-.055,.072,-.005)),pole=(-1,.5,-.7),fingers=(.42,-.9,.02),palm=(.9,.42,0));h.curl('R',46,24);h.expr({'calm':1,'smile':.55*n},eye_closure=blink(t,.9,2.4,3.6));h.apply();k=t/D;shotcam(c,(lr(.55,.30,k),lr(-2.15,-1.85,k),1.52),(lr(.0,-.05,k),.5,1.55),t,48,face_at(h),.6,0,27)
     return up,D
+def O1b():  # lit by the Sun on the screen
+    world((.05,.07,.12),.3);wall(7,3.2,plain((.05,.06,.08),.7),(0,3.0,0),0);h=make('sci',hi=1);h.rig.location=(0,0,0);bokeh(16,4,(-2,2),(2.2,2.8),(.8,2.4),(.02,.05));ss=area((.1,-1.5,1.75),(0,0,1.5),1.5,46,(1,.50,.20));area((-1.4,.4,1.9),(0,0,1.5),.5,30,(.45,.62,1));cp=mug(plain((.08,.16,.22),.25,0,.6));c=cam((0,-1.4,1.5),(0,0,1.5),40,1.4,2.2);D=1.9
+    def up(t):
+        h.reset();h.stand();h.spine(0,0,0);h.head(-5,0,5);h.look(-3,3*math.sin(t*1.7));g=kf(t,(0,0),(.35,1),(.9,1),(1.3,0),(3,0));f=face_at(h);p=V((-.13,-.27,1.18)).lerp(f+V((-.012,-.085,-.115)),g);cp.location=p-V((0,0,.05));cp.rotation_euler=(rad(-24*g),0,rad(200));hold(h,'R',p+V((-.066,.070,-.010)),pole=(-1,.4,-.7),fingers=(.42,-.90,.05),palm=(.90,.42,0));h.curl('R',44,14);h.expr({'calm':1,'smile':.7*(1-g)},eye_closure=blink(t,1.5));h.apply();ss.data.energy=46*(1+.10*math.sin(t*3));shotcam(c,(.24-.04*t,-1.28,1.50),(0,0,1.42),t,38,f,.6,0,30)
+    return up,D
 def O2():  # the warning
     S=screens();h=make('sci',hi=1);h.rig.location=(0,-1.05,0);al=area((0,.6,2.0),(0,-1,1.5),1.4,20,(1,.10,.06));area((-1.0,-2.3,1.9),(0,-1,1.5),.6,40,(1,.86,.72));area((1.3,-1.4,1.7),(0,-1,1.5),.5,12,(.5,.68,1));c=cam((0,-2.2,1.5),(0,-1,1.5),42,1.2,2.6);D=1.55
     def up(t):
@@ -322,6 +326,6 @@ def P1():  # plug it in
         hold(h,'R',p+V((-.072,.078,-.045)),pole=(-1,.5,-.6),fingers=(.48,-.55,.62),palm=(.75,.10,-.45));h.curl('R',34,20);q=sm((t-.85)/.4);hold(h,'L',(e+V((.050,.095,-.075))).lerp(V((.20,.0,.66)),q),pole=(1,.5,-.6),fingers=V((-.42,-.80,.42)).lerp(V((-.25,-1,-.1)),q),palm=V((-.75,.2,.3)).lerp(V((0,0,-1)),q));h.curl('L',lr(44,16,q),lr(26,8,q))
         h.expr({'calm':1-n,'smile':1.1*n},eyebrows_up=.3*n,eye_closure=blink(t,.6,1.9,3.0));h.apply();k=t/D;shotcam(c,(lr(.16,.06,k),lr(-1.34,-1.12,k),1.24),(-.0,.25,lr(1.0,1.07,n)),t,42,p if t<1.1 else face_at(h),.6,0,29)
     return up,D
-FN=dict(A=A,B=B,C1=C1,C2=C2,C3=C3,D1=D1,D2=D2,E1=E1,E2=E2,F1=F1,F2=F2,G1=lambda:E2(3.95,1,1),H1=H1,H2=H2,H3=H3,I=I,J1=J1,J2=J2,J2b=J2b,J3=J3,K1=K1,K2=K2,K3=K3,L1=L1,M1=M1,M2=M2,N1=N1,N2=lambda:B(2.2,1),O1=O1,O2=O2,P1=P1)
+FN=dict(A=A,B=B,C1=C1,C2=C2,C3=C3,D1=D1,D2=D2,E1=E1,E2=E2,F1=F1,F2=F2,G1=lambda:E2(3.95,1,1),H1=H1,H2=H2,H3=H3,I=I,J1=J1,J2=J2,J2b=J2b,J3=J3,K1=K1,K2=K2,K3=K3,L1=L1,L1b=lambda:L1(1),M1=M1,M2=M2,N1=N1,N2=lambda:B(2.2,1),O1=O1,O1b=O1b,O2=O2,P1=P1)
 SPEED=1.0
-CUTS=[('A',0,0),('B',2.52,0),('C1',4.14,0),('C2',7.31,0),('C3',9.64,0),('D1',12.07,0),('D2',14.91,0),('E1',18.42,0),('E2',21.8,0),('F1',23.79,0),('F2',27.48,0),('G1',30.48,0),('H1',34.38,0),('H2',35.4,0),('H3',36.44,0),('I',37.86,0),('J1',39.94,0),('J2b',41.48,0),('J2',42.3,0),('J3',43.16,0),('K1',44.79,0),('K2',48.12,0),('K3',50.65,0),('L1',52.92,0),('M1',57.16,0),('M2',60.36,0),('N1',63.19,0),('N2',66.6,0),('O1',68.68,0),('O2',72.68,0),('P1',74.09,0)]
+CUTS=[('A',0,0),('B',2.52,0),('C1',4.14,0),('C2',7.31,0),('C3',9.64,0),('D1',12.07,0),('D2',14.91,0),('E1',18.42,0),('E2',21.8,0),('F1',23.79,0),('F2',27.48,0),('G1',30.48,0),('H1',34.38,0),('H2',35.4,0),('H3',36.44,0),('I',37.86,0),('J1',39.94,0),('J2b',41.48,0),('J2',42.3,0),('J3',43.16,0),('K1',44.79,0),('K2',48.12,0),('K3',50.65,0),('L1',52.92,0),('L1b',55.32,58),('M1',57.16,0),('M2',60.36,0),('N1',63.19,0),('N2',66.6,0),('O1',68.68,0),('O1b',70.9,0),('O2',72.68,0),('P1',74.09,0)]

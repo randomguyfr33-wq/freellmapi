@@ -167,7 +167,7 @@ def I3(D=2.95):  # a house comes apart
     for o in list(hs.children_recursive):
         if o.type!='MESH' and o.type!='EMPTY': continue
         if o.parent!=hs: continue
-        if o.type=='MESH' and o.dimensions.z<.5 and min(o.dimensions.x,o.dimensions.y)>1: continue
+        if o.type=='MESH' and o.location.z<1 and o.dimensions.z<.5 and min(o.dimensions.x,o.dimensions.y)>1: continue
         P.append(o)
     big=[o for o in P if o.type=='MESH' and max(o.dimensions)>9.5 and o.dimensions.y>5 and o.dimensions.z>2]
     for o in big:  # the solid body becomes separate wall panels
@@ -177,7 +177,7 @@ def I3(D=2.95):  # a house comes apart
         for i in range(3):
             for s in(-1,1): q=box(.12,2.3,2.9,sd,(s*4.94,1.17+i*2.33,1.45),bev=0);q.parent=hs;P.append(q)
     inn=[sofa((-1.5,11.5,.1),0,(.35,.07,.05)),table((1.6,12,.1)),stand((3.2,14,.1))];g=np.random.default_rng(3);A_=[]
-    for o in P: L=o.location.copy();hgt=L.z;A_.append((o,L,o.rotation_euler.copy(),1.35-.22*min(4.5,hgt)+.08*(L.x+5)/1+g.uniform(0,.45),V((g.uniform(5,10),g.uniform(-3.5,2),g.uniform(3,7.5)*(1.2 if hgt>2.5 else .8))),V(g.normal(0,2.4,3))))
+    for o in P: L=o.location.copy();hgt=L.z;A_.append((o,L,o.rotation_euler.copy(),1.15-.22*min(4.5,hgt)+.08*(L.x+5)/1+g.uniform(0,.45),V((g.uniform(5,10),g.uniform(-3.5,2),g.uniform(3,7.5)*(1.2 if hgt>2.5 else .8))),V(g.normal(0,2.4,3))))
     bits=[box(float(g.uniform(.1,1.2)),.02,float(g.uniform(.05,.16)),(sd,shingle((.10,.055,.045)),wood())[i%3],bev=0) for i in range(90)];Bk=[(g.uniform(-5,5),g.uniform(0,6),g.uniform(.3,4.6),g.uniform(.3,2.4),g.uniform(6,12),g.uniform(-2,3),g.uniform(1,7),g.normal(0,6,3)) for _ in bits];W=windbits(130,(16,7,5),6);DW=dustwall(12,(30,10,2.5),2);tr=tree((-9,16,0),7,3,n=6000);c=cam((0,-6,1.6),(0,9,2.4),52,15,4)
     def up(t):
         W(t+1,28,(0,4,0));DW(t+1,17,(0,24,0));[setattr(q,'rotation_euler',(0,rad(48+7*math.sin(t*12)),0)) for q in tr]
@@ -189,7 +189,7 @@ def I3(D=2.95):  # a house comes apart
 def I4():  # everything flies
     storm(18,8);DW=dustwall(14,(26,9,5),4);W=windbits(170,(13,5,6),8);LD.far((.10,.09,.05),-3);h=make(LEAD);O=[sofa((0,0,0),0,(.35,.07,.05)),carbody((0,0,0),0,(.42,.42,.44)),chair((0,0,0)),table((0,0,0)),chair((0,0,0)),par([box(.38,.24,.56,plain((.42,.06,.04),.35,0,.4),bev=.05,seg=4)],empty())];K=[(-4.0,3.0,2.7,5.6,1.8,(.4,0,.2)),(-9,10,3.8,9,2.2,(0,.4,.5)),(-1.6,2.2,.9,5.0,3.6,(1,0,0)),(-7,5,1.4,7,2.6,(0,1,.3)),(-5.6,3.4,3.9,6.4,3.9,(0,0,1)),(-3.0,1.6,3.0,5.8,4.5,(1,1,0))];lk=None;c=cam((0,-3.6,1.8),(0,3,2),54,5,3);D=1.3
     def up(t):
-        W(t,24,(0,2,.2));DW(t,17,(0,16,0))
+        t=t+.22;W(t,24,(0,2,.2));DW(t,17,(0,16,0))
         for o,(x,y,z,v,w,r) in zip(O,K): o.location=(x+v*t,y,z+.35*math.sin(t*3+x));o.rotation_euler=(r[0]+w*t*.7,r[1]+w*t,r[2]+.5*t)
         flyman(h,t,3);place(h,(10,64+14*t,10),(-1.9+2.5*t,1.2,1.75+.25*math.sin(t*4)));h.expr({'shock':1});h.apply();shotcam(c,(0,-2.9,1.7),(.1,3,2.0),t,58,face_at(h),3.2,-5+5*t,19)
     return up,D
@@ -313,7 +313,7 @@ def P1():  # so relax
 def P2():  # and hold on to something
     sky(34,-62,.16,.45,.50,3.9);R=street_(3,seed=3,blades=24000);h=make(LEAD);X=.0;lp=lamppost((X,.0,0),5.6,0,1);W=windbits(10,(9,4,2),2);c=cam((0,-2.4,1.4),(0,0,1.3),44,2.3,2.4);D=3.95
     def up(t):
-        W(t,2.2,(0,2,.3));n=sm((t-.15)/.5);h.rig.location=(-.05*n,lr(.60,.235,n),0);h.reset();h.stand();h.spine(lr(0,6,n),0,0);l=sm((t-1.5)/.35)*(1-sm((t-2.3)/.3));q_=sm((t-2.55)/.3);h.head(-2,lr(0,-9,n),lr(0,14,n)-32*l-38*q_);h.look(0,-14*l-10*q_)
+        W(t,2.2,(0,2,.3));n=1;h.rig.location=(-.05*n,lr(.60,.235,n),0);h.reset();h.stand();h.spine(lr(0,6,n),0,0);l=sm((t-1.5)/.35)*(1-sm((t-2.3)/.3));q_=sm((t-2.55)/.3);h.head(-2,lr(0,-9,n),lr(0,14,n)-32*l-38*q_);h.look(0,-14*l-10*q_)
         for sd,s in(('L',1),('R',-1)):
             _,p=h.fk('upperarm01.'+sd);a=V((s*.09,-.05,-.50))+p;b=V((-s*.085,-.360,(1.30 if s>0 else 1.10)));h.arm(sd,a.lerp(b,n),pole=(s,.25,-.45),fingers=V((0,-.1,-1)).lerp(V((-s*.95,.05,.05)),n),palm=V((-s,.1,0)).lerp(V((0,1,0)),n));h.curl(sd,lr(14,36,n),12);f=h.H['foot.'+sd];h.leg(sd,(s*lr(.095,.15,n),f.y-.07*n,f.z),pole=(s*.4,-1,0),foot=(0,0,s*18))
         h.expr({'worry':.55*(1-q_)*n,'smile':1.0*q_,'calm':1-n},eye_opened_up=.4*l,eye_closure=blink(t,.9,2.45,3.4));h.apply();k=t/D;shotcam(c,(lr(-1.45,-1.25,k),lr(-1.75,-1.40,k),1.50),(-.03,.12,lr(1.20,1.29,k)),t,48,face_at(h),.7,0,36)
