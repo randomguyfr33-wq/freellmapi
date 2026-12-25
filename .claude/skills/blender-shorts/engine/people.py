@@ -97,10 +97,10 @@ class Human:
         for kind,ids in(('outfits',c.get('outfit',[])),('shoes',c.get('shoes',[]))):
             for it in ([ids] if isinstance(ids,(str,tuple)) else ids):
                 i,t=(it if isinstance(it,tuple) else (it,None));q=find(kind,i);M,A=pack(q['file']);d=A['deleteVerts'];hide[d[d<19158]]=False;q={**q,'material':{**q['material'],**({'diffuse':c['tex'][i]} if i in c.get('tex',{}) else {})}};prox.append((q,M,A,'cloth',t))
-        H_=p[:13380,1].max()
+        H_=p[:13380,1].max();hem=9e9
         for q,M,A,k,t in prox:  # no leg under long trousers: it pokes through the cloth when the knee bends
             v=fit(M,A,p);b=v[:,1].min()
-            if 'suit' in q['id'] and b<.12*H_: hide[:13380][(p[:13380,1]>b+.025*H_)&(p[:13380,1]<.40*H_)&(np.abs(p[:13380,0])<.16*H_)]=False
+            if 'suit' in q['id'] and b<.12*H_: hide[:13380][(p[:13380,1]>b+.025*H_)&(p[:13380,1]<.40*H_)&(np.abs(p[:13380,0])<.16*H_)]=False;hem=min(hem,b)
         E=[(u,)+target('expression/units/caucasian/'+u) for u in UN]
         sk=c.get('skin','young_caucasian_male');mat=texmat(name+'_skin',find('skins',sk)['material'],'skin',c.get('tone'))
         if c.get('bare'): 
@@ -112,7 +112,7 @@ class Human:
             M,A=pack(f);o,u=mkmesh(f'{name}_{n}',yz(fit(M,A,p)),A,texmat(f'{name}_{n}',d,k,t,.35 if k=='teeth' else None));s._bind(o,s._pw(A)[u],1);setattr(s,n,o);s._keys(o,E,u,(M,A))
             if n=='teeth': s._closegaps(o)
         for q,M,A,k,t in prox:
-            o,u=mkmesh(f"{name}_{q['id']}",yz(fit(M,A,p)),A,texmat(f"{name}_{q['id']}",q['material'],k,t));s._bind(o,s._pw(A)[u],1);s.parts.append(o)
+            v=fit(M,A,p);o,u=mkmesh(f"{name}_{q['id']}",yz(v),A,texmat(f"{name}_{q['id']}",q['material'],k,t),(v[:,1]<hem+.018*H_) if 'shoe' in q['id'] else None);s._bind(o,s._pw(A)[u],1);s.parts.append(o)
         if c.get('hair'):
             i,t=(c['hair'] if isinstance(c['hair'],tuple) else (c['hair'],None));q=find('hair',i);M,A=pack(q['file']);o,u=mkmesh(name+'_hair',yz(fit(M,A,p)),A,texmat(name+'_hair',q['material'],'hair',t,.5));s._bind(o,s._pw(A)[u],0);s.hair=o
     def _pw(s,A):
