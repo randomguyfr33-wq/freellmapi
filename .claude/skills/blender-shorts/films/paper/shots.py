@@ -215,7 +215,7 @@ def N2():  # twelve folds
     return up,D
 def O(): # four thousand feet of paper, right down the street and out of town
     sky(38,-150,sun=3.6);y=street(1600);[house((-120+i*15.5,y+6,0),0,((.62,.64,.62),(.55,.42,.28),(.30,.38,.42))[i%3],((.10,.10,.11),(.16,.08,.06))[i%2],((.30,.05,.04),(.06,.12,.20))[i%2],flip=(-1)**i,garage=False) for i in range(26)] if False else None
-    H0=house((0,y+6,0));H1=house((15.5,y+6,0),0,(.55,.42,.28),(.16,.08,.06),(.06,.12,.20),flip=-1);H2=house((31,y+6,0),0,(.30,.38,.42));X=[H0,H1,H2];ch=lambda e:[q for q in bpy.data.objects if q.parent==e]
+    H0=house((0,y+6,0));H1=house((15.5,y+6,0),0,(.55,.42,.28),(.16,.08,.06),(.06,.12,.20),flip=-1);H2=house((31,y+6,0),0,(.30,.38,.42));X=[H0,H1,H2];bpy.context.view_layer.update();ch=lambda e:[q for q in bpy.data.objects if q.parent==e]
     for k in range(3,30):
         s=X[k%3];p=empty((k*15.5,y+6,0));[setattr(link(bpy.data.objects.new('c',q.data)),'name','c') for q in []]
         for q in ch(s): n=link(bpy.data.objects.new('hc',q.data));n.matrix_local=q.matrix_local;n.parent=p
