@@ -52,11 +52,11 @@ def slab(L,h,mat,side,z=0,shrink=.0,ctr=None):  # raised piece from outlines
         for p,(x,y) in zip(s.points,q): p.co=(x-(ctr[0] if ctr is not None else 0),y-(ctr[1] if ctr is not None else 0),0,1)
     o=obj(cu,mat);o.location=((ctr[0] if ctr is not None else 0),(ctr[1] if ctr is not None else 0),z+h/2);return o
 def usmap():
-    world((.45,.52,.62),.25);box(14,10,.05,plain((.025,.075,.12),.22,0,.3),(0,0,-.03),bev=0);S=states();P=[(.62,.60,.54),(.55,.56,.52),(.66,.62,.52),(.52,.55,.55)];M=[plain(c,.7) for c in P]
+    world((.45,.52,.62),.25);box(14,10,.05,plain((.025,.075,.12),.22,0,.3),(0,0,-.03),bev=0);S=states();P=[(.50,.36,.20),(.24,.36,.25),(.58,.47,.24),(.27,.31,.42)];M=[plain(c,.7) for c in P]
     for i,(n,L) in enumerate(sorted(S.items())):
         if n in('Alaska','Hawaii','Rhode Island'): continue
         slab(L,.030,M[(i*7)%4],None,0,.0022)
-    ri=S['Rhode Island'];a=np.concatenate(ri);ct=a.mean(0);R=slab(ri,.030,plain((.72,.05,.035),.45,0,.3),None,0,.0008,ct);area((-2.6,-3.0,3.6),(1.5,.4,0),1.0,330,(1,.92,.80));area((3.6,1.6,2.4),(1.7,.5,0),.8,150,(.62,.78,1));return R,ct
+    ri=S['Rhode Island'];a=np.concatenate(ri);ct=a.mean(0);R=slab(ri,.030,plain((.72,.05,.035),.45,0,.3),None,0,.0008,ct);area((-2.6,-3.0,3.6),(1.5,.4,0),1.0,230,(1,.92,.80));area((3.6,1.6,2.4),(1.7,.5,0),.8,150,(.62,.78,1));return R,ct
 def C1():  # planes from everywhere
     sky(17,-118,sun=2.7,clouds=0);N_.cloudsea(-40,14000,30,5,(.72,.82,.95),(300,2600),760,.05,3.0);J_=N_.jet();N_.merge(J_) if False else None;K=[q for q in bpy.data.objects if q.parent==J_];bpy.context.view_layer.update();E_=[J_];r=np.random.default_rng(4)
     for i in range(11):
@@ -127,7 +127,7 @@ def D2():
     return up,D
 def D3():  # the smallest state
     R,ct=usmap();O=ripeople(ct,.056);x,y=ct;c=cam((0,-1,1.4),(0,.3,1.1),40,2,8);D=2.1
-    def up(t): u=sm((t-.05)/1.7);R.location.z=.041;shotcam(c,V((x+.02,y-.46,.40)).lerp(V((.10,-3.4,6.3)),u),V((x,y,.045)).lerp(V((.05,.02,0)),u),t,lr(40,47,u),None,.3,lr(1,-2,u),139)
+    def up(t): u=sm((t-.05)/1.7);R.location.z=.041;shotcam(c,V((x+.02,y-.46,.40)).lerp(V((x-.34,y-2.1,3.6)),u),V((x,y,.045)).lerp(V((x-.42,y-.22,0)),u),t,lr(40,47,u),None,.3,lr(1,-2,u),139)
     return up,D
 # ---- ready
 def crowdset(gap=.62,y0=.8,kinds=6,poses=JUMP,x=8,y1=26): field(42,-146);P=packed(-x,x,y0,y1,gap,1);return P,Crowd(P,np.random.default_rng(2).normal(0,.12,len(P)),kinds,poses)
