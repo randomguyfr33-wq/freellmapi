@@ -85,7 +85,7 @@ class Rig(Human):
 def hairmat(n,c,rough=.38):
     m,t,b=newmat(n);N=t.nodes;L=t.links;i=N.new('ShaderNodeHairInfo');r=N.new('ShaderNodeValToRGB');e=r.color_ramp.elements;e[0].color=(*[x*.55 for x in c],1);e[1].color=(*[min(1,x*1.35) for x in c],1);L.new(i.outputs['Random'],r.inputs[0]);L.new(r.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.42;b.inputs['Specular IOR Level'].default_value=.45;b.inputs['Anisotropic'].default_value=.5;return m
 LINE=[(0,.066),(25,.069),(42,.064),(55,.045),(66,.018),(76,-.004),(84,.012),(92,.040),(108,.028),(120,-.012),(140,-.045),(180,-.058)]
-def strands(h,style='side',color=(.09,.04,.018),n=15000,line=LINE,seed=1,scale=1.0,rad=.00024,lift=1.0,stub=0):
+def strands(h,style='side',color=(.09,.04,.018),n=27000,line=LINE,seed=1,scale=1.0,rad=.000165,lift=1.0,stub=0):
     rn=np.random.default_rng(seed);v=yz(h.p)[:13380];A=pack('base.pack')[1];F=A['faceVerts'].reshape(-1,4).astype(int);F=F[(F<13380).all(1)];E=np.array(h.eyeh);C=np.array([0,E[1]+.098,E[2]+.03]);k=(h.hgt-E[2])/.125
     hw=h.W[:13380,h.bn.index('head')];F=F[(v[F].mean(1)[:,2]>E[2]-.11)];bv=BVHTree.FromPolygons(v.tolist(),F.tolist());P=v[F];ce=P.mean(1);nn=np.cross(P[:,2]-P[:,0],P[:,3]-P[:,1]);ar=np.linalg.norm(nn,axis=1)/2;nn/=np.maximum(ar[:,None]*2,1e-9);r=ce-C;az=np.degrees(np.arctan2(np.abs(r[:,0]),-r[:,1]));lim=np.interp(az,*zip(*line))*k
     ell=np.sqrt((r[:,0]/.077)**2+(r[:,1]/.10)**2+(r[:,2]/.10)**2);ear=(az>70)&(az<125)&(ce[:,2]<E[2]+.045)&(np.abs(ce[:,0])>.0755*k);dl=(ce[:,2]-E[2]-lim);ok=(dl>-.004)&~ear&((nn*r).sum(1)>0);ix=np.nonzero(ok)[0];ar=ar*np.clip((dl+.004)/.014,.12,1)

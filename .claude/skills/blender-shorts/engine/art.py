@@ -61,7 +61,7 @@ def tee(src,out,col,ymax,mask=()):
     im=np.asarray(Image.open('data/package/assets/textures/'+src).convert('RGB')).astype(float).copy();h,w=im.shape[:2];top=np.zeros((h,w),bool);top[:int(ymax*h)]=1
     for x0,y0,x1,y1 in mask: top[int(y0*h):int(y1*h),int(x0*w):int(x1*w)]=1
     f=np.asarray(Image.fromarray(((rn.normal(0,20,(h,w))+128).clip(0,255)).astype('uint8')).filter(ImageFilter.GaussianBlur(.8))).astype(float)-128
-    c=np.array(col,float)[None,None]*(1+f[...,None]*.006);im[top]=np.broadcast_to(c,im.shape)[top];Image.fromarray(im.clip(0,255).astype('uint8')).save('tex/'+out,quality=93)
+    c=np.array(col,float)[None,None]*(1+f[...,None]*.0018);im[top]=np.broadcast_to(c,im.shape)[top];Image.fromarray(im.clip(0,255).astype('uint8')).save('tex/'+out,quality=93)
 tee('outfit_male_casualsuit06.jpg','tee_white.jpg',(212,211,206),.425)
 tee('outfit_male_casualsuit04.jpg','tee_red.jpg',(120,34,30),.40)
 tee('outfit_male_casualsuit02.jpg','tee_green.jpg',(52,82,64),.40)
