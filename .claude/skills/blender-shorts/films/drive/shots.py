@@ -147,7 +147,7 @@ def E():  # snacks ready
 def J1():  # spit starts to boil: his face
     e,wh=inside('sky');k=make('friend',hi=1);seat(k,-.78,None,.24,-.53);c=cam((0,-1,1.2),(0,0,1.1),40,1,2.0);D=1.4
     def up(t):
-        n=sm((t-.05)/.3);sidepose(k,(2-4*n,0,8),(2,3));hd=face_at(k);sw=math.sin(t*32)*.004;k.head(2-4*n,0,8);hold(k,'R',face_at(k)+V((-.075,-.075+sw,-.21)),pole=(-1,.2,-.8),fingers=(.45,.25,.85),palm=(.5,.8,-.2));k.curl('R',16,14);k.expr({'shock':.95*n,'worry':.5*n},mouth_open=.18*n,eye_closure=blink(t,1.1));k.apply();f=face_at(k);shotcam(c,(f.x+.24,f.y-.84+.10*t,f.z-.02),(f.x+.01,f.y,f.z-.05),t,34,f,.9,0,12)
+        n=sm((t-.05)/.3);sidepose(k,(2-4*n,0,8),(2,3));hd=face_at(k);sw=math.sin(t*32)*.004;k.head(2-4*n,0,8);hold(k,'R',face_at(k)+V((-.075,-.075+sw,-.235)),pole=(-1,.2,-.8),fingers=(.45,.25,.85),palm=(.5,.8,-.2));k.curl('R',16,14);k.expr({'shock':.95*n},mouth_open=.10*n,mouth_parling=.7*n,mouth_retraction=.35*n,eyebrows_inner_up=.45*n,eye_closure=blink(t,1.1));k.apply();f=face_at(k);shotcam(c,(f.x+.24,f.y-.84+.10*t,f.z-.02),(f.x+.01,f.y,f.z-.05),t,34,f,.9,0,12)
     return up,D
 def J2():  # water boiling cold in the cup holder
     hdri('sky',.8,0);bk=plain((.02,.021,.024),.5);box(1.2,.8,.2,bk,(0,0,-.10),bev=.03,seg=4);tube([(.048*math.cos(a),.048*math.sin(a),.004) for a in [i*2*math.pi/40 for i in range(41)]],.006,plain((.5,.51,.53),.25,1));g=thinglass((.93,.97,.97));G=lathe([(.030,.0),(.032,.004),(.040,.13),(.0385,.13),(.031,.008),(0,.008)],g);W_=lathe([(0,.010),(.0305,.010),(.0375,.098),(0,.099)],thinglass((.80,.90,.95),1.33));rn=np.random.default_rng(1);bm_=thinglass((.99,1,1),1.6);Bb=[(ball(1,bm_),rn.uniform(0,6.28),rn.random()**.5*.028,rn.random(),rn.uniform(.0015,.0052),rn.uniform(.9,1.7)) for i in range(150)];wt=plain((.85,.9,.93),.3);Fz=[(ball(1,bm_),rn.uniform(0,6.28),rn.random()**.5*.035,rn.random(),rn.uniform(.003,.0075)) for i in range(46)];Dr=[(ball(1,bm_),rn.uniform(0,6.28),rn.uniform(.05,.35),rn.random(),rn.uniform(.0012,.0026)) for i in range(26)]
@@ -217,7 +217,7 @@ def Q_():  # keep driving
 def R1():  # day and night
     space_world(1,60);e,wh=cabin();h=make('guy',hi=1);seat(h,0,None,.24);k1=area((1.5,-1.3,1.6),(0,.15,1.15),.5,22,(1,.9,.75));k2=area((-1.2,-.6,1.5),(0,.15,1.15),.5,9,(.35,.5,1));area((0,1.3,1.6),(0,.2,1.2),.5,8,(.5,.7,1));c=cam((0,-1,1.2),(0,0,1.1),40,1,2.0);D=1.4
     def up(t):
-        q=(t*2.35)%1;d=max(0,math.sin(q*math.pi*2));k1.location=(2*math.cos(q*math.pi*2),-1.3,1.0+1.3*d);k1.data.energy=34*d**.6;k2.data.energy=38+26*(1-d);y=kf(t,(0,0),(.35,0),(.75,1),(1.1,1),(1.35,.2));drivepose(h,WC,t,0,(4,0),(3-12*y,3*y,4),3);h.expr({'tired':.75*(1-y),'yawn':y*.95});h.apply();f=face_at(h);shotcam(c,(f.x-.22,f.y-.92+.05*t,f.z-.02),(f.x-.01,f.y,f.z-.10),t,37,f,.7,0,22)
+        q=(t*2.35)%1;d=max(0,math.sin(q*math.pi*2));k1.location=(2*math.cos(q*math.pi*2),-1.3,1.0+1.3*d);k1.data.energy=34*d**.6;k2.data.energy=38+26*(1-d);y=kf(t,(0,0),(.35,0),(.75,1),(1.1,1),(1.35,.2));drivepose(h,WC,t,0,(4,0),(3-12*y,3*y,4),3);h.expr({'tired':.75*(1-y),'yawn':y*.70},eye_closure=.22*y);h.apply();f=face_at(h);shotcam(c,(f.x-.22,f.y-.92+.05*t,f.z-.02),(f.x-.01,f.y,f.z-.10),t,37,f,.7,0,22)
     return up,D
 def R2():  # no breaks: the friend is out cold
     e,wh=inside('space');k=make('friend');seat(k,-.78,None,.24,-.53);h=make('guy');seat(h,0,None,.24);c=cam((0,-1,1.2),(0,0,1.1),40,1,2.0);D=1.05
@@ -252,7 +252,7 @@ def U1():  # the Sun
     def up(t): R.location=(0,(t*26.8)%12,0);roll(D,t*80);nz_.inputs['W'].default_value=t*.12;shotcam(c,(7-.4*t,3.8,-5.2+.3*t),(0,.4,2.6),t,56,(0,.8,0),.8,0,28)
     return up,T_
 def U2():  # 177 years later
-    e,wh=inside('space');h=make('old',hi=1);seat(h,0,None,.24);c=cam((0,-1,1.2),(0,0,1.1),40,1,2.0);area((1.2,-1.6,1.1),(0,.2,1.1),.5,10,(1,.55,.2));D=2.4
+    e,wh=inside('space');h=make('old',hi=1);seat(h,0,None,.24);o=bpy.data.objects['old_male_casualsuit06'];m=o.modifiers.new('p','DISPLACE');m.strength=.009;m.mid_level=0;c=cam((0,-1,1.2),(0,0,1.1),40,1,2.0);area((1.2,-1.6,1.1),(0,.2,1.1),.5,10,(1,.55,.2));D=2.4
     def up(t):
         q=sm((t-1.0)/.5);sh=.6*math.sin(t*17);drivepose(h,WC,t,.1*math.sin(t*11),(4,lr(0,-5,q)),(8-5*q+sh*.4,2,lr(3,-9,q)),12);h.expr({'tired':.35,'smile':.6*q},eye_closure=blink(t,.6)*.7,eyebrows_up=.5*q);h.apply();f=face_at(h);shotcam(c,(f.x-.24+.03*t,f.y-.98+.06*t,f.z-.03),(f.x-.01,f.y,f.z-.10),t,38,f,.7,0,29)
     return up,D
@@ -286,7 +286,7 @@ def X():  # no bathroom stops
     e,wh=inside('space');k=make('friend');seat(k,-.78,None,.24,-.53);h=make('guy');seat(h,0,None,.24);c=cam((0,-1,1.2),(0,0,1.1),40,1,2.4);D=2.1
     def up(t):
         w=math.sin(t*15);sidepose(k,(-2+3*w*.3,4*w*.4,8),(-4,6*(t>.9)),(15,2.5*w,3*w))
-        for sd,s in(('L',1),('R',-1)): a=k.H['foot.'+sd];k.leg(sd,(s*.045,-.50,a.z+.46+.02*w*s),pole=(-s*.35,-1,.25),foot=(-10,0,-s*10));hold(k,sd,V((-.78+s*.075,-.135,.60)),pole=(s,.3,-.4),fingers=(-s*.5,-.75,-.45),palm=(-s*.35,.1,-1));k.curl(sd,26,12)
+        for sd,s in(('L',1),('R',-1)): a=k.H['foot.'+sd];k.leg(sd,(s*.045,-.50,a.z+.46+.02*w*s),pole=(-s*.35,-1,.25),foot=(-10,0,-s*10));hold(k,sd,V((-.78+s*.075,-.125,.665)),pole=(s,.3,-.4),fingers=(-s*.5,-.75,-.45),palm=(-s*.35,.1,-1));k.curl(sd,26,12)
         k.expr({'worry':.6},mouth_retraction=.9,mouth_parling=.95,mouth_open=.10,eye_closure=.25+.3*(math.sin(t*4)>.3),eyebrows_inner_up=1.0,eyebrows_up=.3);drivepose(h,WC,t,0,(3,-9),(2,0,-15),3);h.expr({'worry':.35,'confused':.5});h.apply();k.apply();f=face_at(k);shotcam(c,(-.50,-1.12+.03*t,1.26),(-.70,.12,.97),t,52,f,1.0,0,34)
     return up,D
 def Y1():  # home: space isn't far away
