@@ -288,7 +288,7 @@ def spoonset(k):
     ho=honeymat();dr=ball(1,ho,(0,0,.9),(4.1,3.9,1.5));return dr,ho
 def S1():  # one bee, one life
     dr,ho=spoonset(0);b,D=bee(1,1.2,pose='sit',pollen=0);D['wings'].still(52,14,0);b.location=(-7,-24,3.1);b.rotation_euler=(0,0,rad(-150+62));c=cam((0,-90,40),(0,0,5),36,100,12);T_=2.2
-    def up(t): D['head'].rotation_euler=(rad(-6+5*math.sin(t*8)),0,rad(10*math.sin(t*3)));k=sm(t/T_);dr.scale=[1e-3]*3;p=V((lr(-22,-9,k),-24,3.1+.12*math.sin(t*30)));b.location=p;b.rotation_euler=(0,0,rad(90));shotcam(c,(p.x+24,-66,24),(p.x+9,-12,5),t,46,p+V((3,0,2)),10,0,29)
+    def up(t): D['head'].rotation_euler=(rad(-6+5*math.sin(t*8)),0,rad(10*math.sin(t*3)));k=sm(t/T_);dr.scale=[1e-3]*3;p=V((lr(-22,-9,k),-24,3.1+.12*math.sin(t*30)));b.location=p;b.rotation_euler=(0,0,rad(90));shotcam(c,(p.x+15,-68,24),(p.x+5,-12,5),t,48,p+V((3,0,2)),10,0,29)
     return up,T_
 def S2():  # a twelfth of a teaspoon
     dr,ho=spoonset(1);b,D=bee(1,1.1,pose='sit',pollen=0);D['wings'].still(52,14,0);b.location=(-27,-13,3.1);b.rotation_euler=(0,0,rad(118));f=ball(1,ho,(0,0,40),(1.5,1.5,1.9));c=cam((0,-90,40),(0,0,5),36,100,14);T_=3.1

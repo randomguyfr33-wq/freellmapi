@@ -113,7 +113,7 @@ def cob(L_=.19,husk=1):
         for i in range(6):
             a=i*math.pi/3+.3;v=[];F=[]
             for u in range(13):
-                q=u/12;w=.030*math.sin(math.pi*min(1,.18+q*.84))**.8;r=.024+.075*q**2.2;z=-.012+q*L_*.95
+                q=u/12;w=.030*math.sin(math.pi*min(1,.18+q*.84))**.8;r=.024+.050*q**1.9;z=-.014+L_*(.46*q-.06*q*q)
                 for s in(-1,0,1): v.append(((r+.004*abs(s))*math.cos(a)-s*w*math.sin(a),(r+.004*abs(s))*math.sin(a)+s*w*math.cos(a),z))
             for u in range(12): F+=[(u*3,u*3+1,u*3+4,u*3+3),(u*3+1,u*3+2,u*3+5,u*3+4)]
             me=bpy.data.meshes.new('h');me.from_pydata(v,[],F);P.append(obj(me,gm,smooth=True))
