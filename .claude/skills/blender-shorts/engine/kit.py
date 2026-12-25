@@ -42,8 +42,8 @@ def cyl(r1,r2,h,mat,loc=(0,0,0),rot=(0,0,0),n=40,caps=True):
     me=bpy.data.meshes.new('c');bm=bmesh.new();bmesh.ops.create_cone(bm,cap_ends=caps,segments=n,radius1=r1,radius2=r2,depth=h);bm.to_mesh(me);bm.free();o=obj(me,mat,loc,rot);
     for p in me.polygons: p.use_smooth=len(p.vertices)<5
     return o
-def ball(r,mat,loc=(0,0,0),sc=(1,1,1)):
-    me=bpy.data.meshes.new('s');bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=48,v_segments=64 if .03<r<.05 else 24,radius=r);bm.to_mesh(me);bm.free();o=obj(me,mat,loc,smooth=True);o.scale=sc;return o
+def ball(r,mat,loc=(0,0,0),sc=(1,1,1),n=48):
+    me=bpy.data.meshes.new('s');bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=n,v_segments=64 if .03<r<.05 else n//2,radius=r);bm.to_mesh(me);bm.free();o=obj(me,mat,loc,smooth=True);o.scale=sc;return o
 def lathe(pr,mat,loc=(0,0,0),n=48):
     v=[(r*math.cos(a),r*math.sin(a),z) for r,z in pr for a in [2*math.pi*i/n for i in range(n)]];f=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(len(pr)-1) for j in range(n)];me=bpy.data.meshes.new('l');me.from_pydata(v,[],f);return obj(me,mat,loc,smooth=True)
 def tube(pts,r,mat,loc=(0,0,0)):
