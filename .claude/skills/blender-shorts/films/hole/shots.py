@@ -31,8 +31,8 @@ def A():  # digging in the garden
     def up(t):
         h.reset();k=.5-.5*math.cos(t*2*math.pi/1.6);dn=1-k;M=h.rig.rotation_euler.to_matrix();o=V(h.rig.location);h.loc=V((0,-.02,-.13*dn-.04));h.rot('root',10,0,0);h.spine(12+26*dn,0,6*dn);h.head(4+10*dn,0,0);h.look(6,0)
         for sd,s,y in(('L',1,-.20),('R',-1,.16)): a=h.H['foot.'+sd];h.leg(sd,(s*.16,a.y+y,a.z),pole=(s*.3,-1,0),foot=(0,0,s*14))
-        tip=V((.02,-.62-.10*k,-.32+.62*k));top=V((-.10,-.12-.16*k,.92+.16*k));d=(top-tip).normalized();sv.location=o+M@tip;q=basis(M@d,M@V((0,-1,0)));sv.rotation_mode='QUATERNION';sv.rotation_quaternion=Matrix((q.col[2],q.col[1]*-1,q.col[0])).transposed().to_quaternion()
-        hold(h,'R',o+M@(tip+d*1.0)+M@V((-.02,.05,.05)),pole=(-1,.5,.1),fingers=M.inverted()@(M@V((.35,-.75,-.5))),palm=(.2,-.3,-1));hold(h,'L',o+M@(tip+d*.45)+M@V((.05,.05,.0)),pole=(1,.3,-.3),fingers=(-.75,-.55,-.2),palm=(-.25,-.2,1));h.curl('L',62,40);h.curl('R',62,40)
+        tip=V((.02,-.62-.10*k,-.18+.48*k));top=V((-.05,-.12-.16*k,1.05+.03*k));d=(top-tip).normalized();sv.location=o+M@tip;q=basis(M@d,M@V((0,-1,0)));sv.rotation_mode='QUATERNION';sv.rotation_quaternion=Matrix((q.col[2],q.col[1]*-1,q.col[0])).transposed().to_quaternion()
+        hold(h,'R',o+M@(tip+d*1.0)+M@V((-.02,.05,.05)),pole=(-1,.5,.1),fingers=M.inverted()@(M@V((.35,-.75,-.5))),palm=(.2,-.3,-1));hold(h,'L',o+M@(tip+d*(.74+.15*dn))+M@V((.035,.06,.0)),pole=(1,.3,-.3),fingers=(-.25,-.90,.30),palm=(-1,.1,-.1));h.curl('L',62,40);h.curl('R',62,40)
         h.expr({'tired':.25,'smile':.35},mouth_open=.1);h.apply()
         for b,(x,y,s,r) in zip(cl,C): b.location=o+M@(tip+V((x,y*1.0-.02,.02))-d*.12);b.scale=(s,s,s*.8);b.rotation_euler=r*6
         z=t/D;shotcam(c,(1.55-.25*z,-2.75+.2*z,.95),(-.35,.25,.74),t,46,(-.9,.4,1.1),.8,0,1)
@@ -106,7 +106,7 @@ def E2():  # slowing down, past the glow, on the way up
         h.expr({'shock':.45,'smile':.3},eyebrows_up=.4);h.rig.rotation_euler=(rad(8),rad(5*math.sin(t*1.8)),rad(-14+10*t));h.rig.location=(0,.1,-1.35+.12*math.sin(t*1.2));h.apply();shotcam(c,(.22,-1.75,1.15),(0,0,.0),t,56,face_at(h),1.8,4*math.sin(t*1.6),9)
     return up,D
 def sheep(loc,rz=0,seed=0):
-    w=puffmat((.62,.59,.52),(.36,.33,.28),sc=9);k=plain((.03,.026,.024),.7);b=puff(w,seed,5,.20);b.scale=(.31,.50,.30);b.location=(0,0,.62);t_=puff(w,seed+1,4,.2);t_.scale=(.14,.14,.12);t_.location=(0,-.44,.93);hd=ball(.11,k,(0,-.56,.84),(.8,1.5,.95));hd.rotation_euler=(rad(28),0,0);P=[b,t_,hd]+[cyl(.034,.026,.60,k,(x,y,.30),n=12) for x in(-.13,.13) for y in(-.27,.27)]+[ball(.05,k,(s*.12,-.47,.90),(1.5,.5,.6)) for s in(-1,1)]+[ball(.013,plain((.9,.75,.2),.1,0,1),(s*.062,-.655,.875)) for s in(-1,1)];return par(P,empty(loc,(0,0,rz)))
+    w=puffmat((.62,.59,.52),(.36,.33,.28),sc=9);k=plain((.03,.026,.024),.7);b=puff(w,seed,5,.20);b.scale=(.31,.50,.30);b.location=(0,0,.62);t_=puff(w,seed+1,4,.2);t_.scale=(.14,.14,.12);t_.location=(0,-.44,.93);hd=ball(.11,k,(0,-.56,.84),(.8,1.5,.95));hd.rotation_euler=(rad(28),0,0);nk=puff(w,seed+2,4,.12);nk.scale=(.16,.25,.17);nk.location=(0,-.40,.76);nk.rotation_euler=(rad(-38),0,0);P=[b,t_,nk,hd]+[cyl(.034,.026,.60,k,(x,y,.30),n=12) for x in(-.13,.13) for y in(-.27,.27)]+[ball(.05,k,(s*.12,-.47,.90),(1.5,.5,.6)) for s in(-1,1)]+[ball(.013,plain((.9,.75,.2),.1,0,1),(s*.062,-.655,.875)) for s in(-1,1)];return par(P,empty(loc,(0,0,rz)))
 def hillside(blades=60000,sunaz=-50,el=22):
     sky(el,sunaz,.16,.45,.52,4.0,seed=4);g2=((.11,.15,.035),(.045,.075,.018));holeground(g2);hm=lawn((.085,.13,.035),(.045,.075,.02),.12);grid(np.linspace(-260,260,300),np.linspace(26,420,240),lambda X,Y:-3+np.clip((Y-26)/200,0,1)**1.1*(24+22*fb(X*.011+2,Y*.010,5)*2.2)+3*fb(X*.03,Y*.03,3),hm)
     def wh(g,n): x=g.uniform(-3.6,3.6,n);y=g.uniform(-4.2,4,n);r=np.hypot(x,y);k=r+.5*fb(x*1.2,y*1.2,3)>1.95;return x[k],y[k]
@@ -133,11 +133,11 @@ def G1():  # pumping the air out
     garden(42000);ch=plain((.55,.56,.58),.35,.9);yl=plain((.62,.34,.02),.4,.0,.4);bk=plain((.02,.02,.022),.6);cyl(.86,.90,.07,ch,(0,0,.18),n=64);cyl(.20,.20,.16,ch,(0,0,.27),n=40);[cyl(.028,.028,.03,bk,(.76*math.cos(a),.76*math.sin(a),.23),n=6) for a in np.linspace(0,6.283,13)[:-1]]
     ho=tube([(0,0,.30),(0,0,.95),(.15,.45,1.30),(.42,1.1,1.25),(.55,1.6,.95)],.105,plain((.10,.10,.105),.5));rb=[]
     pm=empty((1.05,2.0,0),(0,0,-16));P=[box(1.5,.8,.75,yl,(0,0,.66),bev=.05,seg=4),box(1.6,.9,.10,bk,(0,0,.24)),cyl(.27,.27,.06,bk,(-.32,-.42,.66),(90,0,0),48),box(.42,.02,.30,plain((.16,.17,.18),.4,.6),(.40,-.41,.72),bev=.01),cyl(.05,.05,.5,ch,(.5,.15,1.25)),box(.3,.02,.05,glow((.2,1,.3),2),(.40,-.425,.92),bev=.01)]+[box(.42,.012,.02,bk,(.40,-.425,.62+.06*i)) for i in range(5)]
-    fan=empty((-.32,-.455,.66));F_=[box(.05,.01,.22,ch,(.11*math.sin(a),0,.11*math.cos(a)),(0,math.degrees(a),0)) for a in np.linspace(0,6.283,7)[:-1]]+[cyl(.045,.045,.03,ch,(0,-.005,0),(90,0,0),24)];par(F_,fan);wh=[cyl(.19,.19,.12,bk,(x,y,.19),(90,0,0),32) for x in(-.55,.55) for y in(-.42,.42)];par(P+wh+[fan],pm);gd=disc(.155,TEX+'vac.png',(0,-.4725,.385),(68,0,0),em=.15);nd_=box(.008,.004,.11,plain((.7,.04,.02),.4),(0,0,.045),bev=.001);ne=par([nd_],empty((0,-.482,.389),(-22,0,0)));cyl(.17,.17,.05,bk,(0,-.445,.375),(68,0,0),48)
+    fan=empty((-.32,-.455,.66));F_=[box(.05,.01,.22,ch,(.11*math.sin(a),0,.11*math.cos(a)),(0,math.degrees(a),0)) for a in np.linspace(0,6.283,7)[:-1]]+[cyl(.045,.045,.03,ch,(0,-.005,0),(90,0,0),24)];par(F_,fan);wh=[cyl(.19,.19,.12,bk,(x,y,.19),(90,0,0),32) for x in(-.55,.55) for y in(-.42,.42)];par(P+wh+[fan],pm);gd=disc(.155,TEX+'vac.png',(0,-.4725,.385),(68,0,0),em=.15);nd_=box(.008,.004,.11,plain((.7,.04,.02),.4),(0,0,.045),bev=.001);ne=par([nd_],empty((0,-.482,.389),(-22,0,0)));ne.rotation_mode='YXZ';cyl(.17,.17,.05,bk,(0,-.445,.375),(68,0,0),48)
     h=make('guy');h.rig.location=(-.86,1.12,.04);h.rig.rotation_euler=(0,0,rad(22));c=cam((0,-4,1),(0,0,1),45,4,3.0);D=3.1
     def up(t):
         j=.006*math.sin(t*70);pm.location=(1.05+j,2.0,.004*math.sin(t*83));fan.rotation_euler=(0,-t*21,0);ne.rotation_euler=(rad(-22),rad(lr(120,-128,sm((t-.4)/2.0))+2*math.sin(t*31)),0);h.reset();h.stand();h.spine(6,0,0);w=sm((t-1.9)/.35);h.head(lr(12,-2,w),0,lr(-16,-14,w));h.look(lr(8,0,w),lr(-6,2,w))
-        q,p=h.fk('upperarm01.R');h.arm('R',V((-.18,-.12,1.0)).lerp(p+V((-.06,-.36,-.10)),w),pole=(-1,.4,-.6),fingers=V((.3,-.6,-.7)).lerp(V((.75,-.65,.05)),w),palm=V((.8,.2,-.3)).lerp(V((.65,.75,0)),w));h.curl('R',lr(20,74,w),lr(8,-22,w));h.arm('L',(.27,.02,.93),pole=(1,.6,0),fingers=(-.8,-.45,-.35),palm=(-.55,.8,0));h.curl('L',30,14)
+        q,p=h.fk('upperarm01.R');h.arm('R',V((-.27,.02,.93)).lerp(p+V((-.06,-.36,-.10)),w),pole=(-1,.4,-.6),fingers=V((.8,-.45,-.35)).lerp(V((.75,-.65,.05)),w),palm=V((.55,.8,0)).lerp(V((.65,.75,0)),w));h.curl('R',lr(30,74,w),lr(8,-22,w));h.arm('L',(.27,.02,.93),pole=(1,.6,0),fingers=(-.8,-.45,-.35),palm=(-.55,.8,0));h.curl('L',30,14)
         h.expr({'calm':1-w,'smile':.8*w},eye_closure=blink(t,1.1,2.4));h.apply();k=t/D;shotcam(c,(lr(-.45,-.20,k),lr(-3.9,-3.55,k),lr(1.55,1.45,k)),(lr(-.04,.02,k),.55,.86),t,50,(-.7,1.0,1.1),.7,0,12)
     return up,D
 def G2():  # stuck in the middle
@@ -152,7 +152,7 @@ def clouds(z=-9,seed=0,ext=420,amp=9,c=(.86,.87,.90)):
     def H(X,Y): q=fb(X*.012+seed,Y*.012,6,.55);bl=1-np.abs(pn(X*.06,Y*.06));b2=1-np.abs(pn(X*.15+9,Y*.15));return z+amp*(1.6*q+.62*bl**2+.28*b2**2)-amp*.7
     return grid(np.linspace(-ext,ext,420),np.linspace(-70,ext*2.2,460),H,m)
 def H1():
-    sky(9,200,.13,.40,.56,5.2,cs=.8,soft=1);clouds(-20);p=plane_();c=cam((30,-40,6),(0,0,0),30,50,20);D=1.75
+    sky(9,200,.13,.40,.56,5.2,cs=.8,soft=9);clouds(-20);p=plane_();c=cam((30,-40,6),(0,0,0),30,50,20);D=1.75
     def up(t): p.location=(0,-6*t,0);p.rotation_euler=(rad(-1.5),rad(3+math.sin(t)),rad(0));k=t/D;shotcam(c,(lr(-15,-17,k),lr(-52,-58,k),lr(7,6,k)),(-1,lr(-3.5,-11,k),-1.5),t,43,(0,0,0),3,-3,14)
     return up,D
 def seat(h,f=-.40): h.rig.location=(0,.10,-.40);h.reset();sit(h,.11,f,.40,-6)
@@ -248,7 +248,7 @@ def flakes(n,seed=1,y=(-3,6)):
     return f
 CAST['worker']=dict(male=1,age=42,muscle=.6,weight=.58,height=.55,skin='middleage_caucasian_male',eyes='blue',brow='eyebrow001',outfit='male_worksuit01',shoes='shoes02',st=dict(style='crop',color=(.05,.03,.02),seed=5,scale=.8),d={'head/head-square':.4,'eyes/*-eye-scale-incr':.35,'chin/chin-width-incr':.25})
 def L1():  # people really tried it
-    tundra();rig_((1.2,9.5,0),15);fl=flakes(150);h=make('worker');hardhat(h);h.rig.location=(-.12,.06,.02);h.rig.rotation_euler=(0,0,rad(14));p=plain((.33,.10,.05),.45,.4);cyl(.11,.11,1.0,p,(.30,-.42,.5),n=32);cyl(.17,.17,.05,p,(.30,-.42,1.0),n=32);wh=empty((.30,-.42,1.13));par([tube([(.19*math.cos(a),.19*math.sin(a),0) for a in np.linspace(0,6.2832,33)],.016,plain((.60,.05,.03),.4))]+[box(.36,.022,.016,plain((.60,.05,.03),.4),(0,0,0),(0,0,a)) for a in(0,60,120)]+[cyl(.02,.02,.16,p,(0,0,-.06))],wh);area((-1.5,-1.8,2.2),(0,0,1.3),.9,80,(1,.80,.55));area((1.6,.8,1.9),(0,0,1.3),.7,30,(.5,.68,1));c=cam((0,-2.8,1.5),(0,0,1.2),45,2.8,2.2);D=2.8
+    tundra();rig_((1.2,9.5,0),15);fl=flakes(150,y=(.7,8));h=make('worker');hardhat(h);h.rig.location=(-.12,.06,.02);h.rig.rotation_euler=(0,0,rad(14));p=plain((.33,.10,.05),.45,.4);cyl(.11,.11,1.0,p,(.30,-.42,.5),n=32);cyl(.17,.17,.05,p,(.30,-.42,1.0),n=32);wh=empty((.30,-.42,1.13));par([tube([(.19*math.cos(a),.19*math.sin(a),0) for a in np.linspace(0,6.2832,33)],.016,plain((.60,.05,.03),.4))]+[box(.36,.022,.016,plain((.60,.05,.03),.4),(0,0,0),(0,0,a)) for a in(0,60,120)]+[cyl(.02,.02,.16,p,(0,0,-.06))],wh);area((-1.5,-1.8,2.2),(0,0,1.3),.9,80,(1,.80,.55));area((1.6,.8,1.9),(0,0,1.3),.7,30,(.5,.68,1));c=cam((0,-2.8,1.5),(0,0,1.2),45,2.8,2.2);D=2.8
     def up(t):
         fl(t);a=.55*math.sin(t*2.2);wh.rotation_euler=(0,0,a);h.reset();h.stand();h.spine(13,0,5*math.sin(t*2.2));h.head(8-10*sm((t-1.6)/.4),0,2);h.look(6*(1-sm((t-1.6)/.4)),0)
         for sd,b in(('L',.15),('R',math.pi-.15)): q=V((.30+.19*math.cos(a+b),-.42+.19*math.sin(a+b),1.13));x=1 if sd=='L' else -1;hold(h,sd,q+V((x*.02,.095,.012)),pole=(x,.5,-.5),fingers=(-x*.15,-.95,-.22),palm=(0,-.2,-1));h.curl(sd,54,30)
