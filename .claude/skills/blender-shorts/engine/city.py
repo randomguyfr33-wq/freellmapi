@@ -89,7 +89,7 @@ def avenue(age=0,lit=0,seed=0,n=6,w=6.2,far=1,cars=1,gr=1.0,hmul=1.0,skip=()):
     if cars:
         C=[(.50,.022,.012),(.06,.10,.17),(.45,.46,.47),(.02,.02,.022),(.10,.20,.14),(.55,.42,.10)]
         for i in range(cars*3):
-            for s in(-1,1): e,d=autocar(C[(i*2+(s>0)+seed)%6],'NY %d'%(410+i*7+s) if 0 else 'UP 62',lights=0,seats=i<2);e.location=(s*(w-1.3),2+i*7.5+(2.5 if s>0 else 0),0);e.rotation_euler=(0,0,0 if s>0 else math.pi);D['cars'].append((e,d))
+            for s in(-1,1): e,d=autocar(C[(i*2+(s>0)+seed)%6],'KD %d'%(620+(i*2+(s>0)+seed)%6),lights=0,seats=i<2);e.location=(s*(w-1.3),2+i*7.5+(2.5 if s>0 else 0),0);e.rotation_euler=(0,0,0 if s>0 else math.pi);D['cars'].append((e,d))
     if age: crackgrass(int(5200*gr),(-w,w),(-6,34),seed,.30 if age<2 else .6);crackgrass(int(3600*gr),(-w-4,-w),(-6,34),seed+1,.45);crackgrass(int(3600*gr),(w,w+4),(-6,34),seed+2,.45)
     if far:  # hazy towers closing the view
         hz=plain((.30,.34,.38) if not lit else (.012,.014,.022),1);[box(rn.uniform(9,16),6,rn.uniform(30,85)*(1 if age<2 else .45),hz,(x,L_+30+rn.uniform(0,30),20),bev=0) for x in np.arange(-60,61,13)]

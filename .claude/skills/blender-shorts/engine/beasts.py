@@ -63,7 +63,7 @@ def trex(H=1.0,c1=(.075,.055,.030),c2=(.19,.135,.07),st=(.028,.020,.013),be=(.34
     rows=[(-2.25,3.62,.20,.24),(-1.95,3.55,.42,.52),(-1.45,3.28,.62,.86,2.2),(-.80,3.02,.80,1.12,2.2),(0,2.96,.90,1.20,2.2),(.75,3.02,.82,1.08,2.2),(1.35,3.10,.56,.80),(2.2,3.12,.40,.56),(3.4,3.10,.27,.38),(4.8,3.10,.155,.22),(6.1,3.16,.07,.10),(6.9,3.22,.018,.025)]
     def dents(v,s):  # backbone ridge and ribs
         n,m=v.shape[:2];up_=np.clip(np.sin(s.a),0,1)**14;v[:,:,2]+=.055*up_[None]*np.abs(np.sin(s.P[:,0]*15))[:,None]*(s.P[:,2:3]>.1);rb=np.sin(s.P[:,0]*13)[:,None]*np.clip(np.abs(np.cos(s.a))[None]-.45,0,1)*.030*((s.P[:,0]>-1.6)&(s.P[:,0]<.2))[:,None];v[:,:,0]+=np.sign(np.cos(s.a))[None]*-rb;return v
-    B=Sweep(rows,sk,e,44,150,dents);HD=empty();HD.parent=e
+    B=Sweep(rows,sk,e,44,150,dents);HD=empty();HD.parent=e;HD.name="trexhead"
     # head in its own space: neck joint at the origin, nose to -y
     def loft(R,mat,p,m=36,n=70,fx=None): s=Sweep(R,mat,p,m,n,fx);return s
     def headfx(v,s):
