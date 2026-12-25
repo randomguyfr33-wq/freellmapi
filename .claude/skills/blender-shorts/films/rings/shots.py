@@ -79,7 +79,7 @@ def G():  # from school
     return up,D
 def H():  # from your own bedroom
     stars(.8,galaxy(150,40,50),.05);skyring(27,1.25,k=.52);box(5,4,.1,plain((.3,.3,.3)),(0,0,2.72),bev=0);wl=paint((.12,.15,.20));wall(4.2,2.7,wl,(0,1.6,0),0,(.15,1.55,1.9,1.55),plain((.62,.61,.57),.5));wall(4,2.7,wl,(-1.9,0,0),90);wall(4,2.7,wl,(2.1,0,0),-90);floor(5,5,wood((.16,.08,.04),(.08,.035,.017),1,.38,'X',.13));cu=fabric((.20,.24,.34));curtain(.5,2.2,cu,(-1.10,1.42,.30),(0,0,0),1);curtain(.5,2.2,cu,(1.40,1.42,.30),(0,0,0),2);e=bed((0,-.15,-.02),1.5,2.0);e.rotation_euler=(0,0,rad(180));soft(1.52,1.5,.20,fabric((.10,.16,.30),600),(0,.15,.56),wr=.02,seed=3);stand((-1.25,1.05,0));lamp((-1.25,1.05,.6),.5);h=make('guy');h.rig.location=(.02,.55,-.24);h.rig.rotation_euler=(0,0,rad(180));area((.2,2.6,2.6),(0,.4,1.0),1.4,70,RINGL);area((-1.5,-1.2,2.2),(0,.5,1.1),.8,9,(1,.72,.45));c=farcam((0,-1.8,1.5),(0,1.6,1.6),50);D=1.75
-    grid(-60,60,3,300,60,60,lambda X,Y:-3+fbm(X*.03,Y*.03,4,2)*12*np.clip((Y-40)/60,0,1),ground((.03,.045,.02),(.03,.03,.02),1,.05))
+    grid(-60,60,3,300,60,60,lambda X,Y:-3+fbm(X*.03,Y*.03,4,2)*12*np.clip((Y-40)/60,0,1),ground((.07,.10,.045),(.07,.07,.045),1,.05));sunlight((-.35,-.25,.9),1.1,RINGL,6)
     def up(t): h.reset();sit(h,.14,-.42,.36,2);rest(h,.24,-.30,.62);h.spine(2,0,0);h.head(-9,0,4*math.sin(t*1.3));h.expr({'smile':1});h.apply();shotcam(c,(.35-.2*t,-1.75+.18*t,1.42),(.10,1.6,1.62),t,49,(0,.5,1.1),.5,0,6);c.data.dof.use_dof=False
     return up,D
 def I():  # the sun comes and goes, the arch stays
@@ -116,7 +116,7 @@ def P():  # selfie
     meadow(38,-60,cloud=.3,lat=27,power=1.15,seed=6,fill=60);h=make('woman');k=make('friend');h.rig.location=(-.06,.0,0);k.rig.location=(.36,.28,-.06);h.rig.rotation_euler=(0,0,rad(8));k.rig.rotation_euler=(0,0,rad(-14));c=farcam((0,-.8,1.6),(0,0,1.6),54,.8,9);D=1.55
     def up(t):
         n=sm((t-.2)/.3)
-        for q,s in((h,1),(k,-1)): q.reset();q.stand();q.spine(-2,s*2,0);q.head(-7,s*lr(2,9,n),s*5);q.look(-3,0);q.expr({'grin':.6+.4*n},mouth_open=.10*n,eye_closure=blink(t,.6 if s>0 else .35));q.apply()
+        for q,s in((h,1),(k,-1)): q.reset();q.stand();q.spine(-2,s*2,0);q.head(-7,s*lr(2,9,n),s*5);q.look(-3,0);q.expr({'smile':.7+.3*n},mouth_open=.0,eye_closure=blink(t,.6 if s>0 else .35));q.apply()
         sd=face_at(h);hold(h,'L',(-.10+.44,-.62,1.20),pole=(1,.3,-.7),fingers=(-.3,-1,.4),palm=(0,0,-1));fl=max(0,1-abs(t-1.05)/.06);shotcam(c,(.30+.01*math.sin(t*3),-.98,1.23),(.07,.2,1.60),t,58,sd,1.6,-5+2*math.sin(t*2),11);c.data.dof.aperture_fstop=11
     return up,D
 def telescope(loc=(0,0,0),el=48,az=0):
@@ -209,7 +209,7 @@ def Ys():  # two scientists over the map
     study();h=make('doc');k=make('woman',outfit='toigo_female_suit',tex={});bd=par([box(1.42,.03,.86,wood((.22,.11,.05),(.12,.055,.02),1,.4),(0,.018,0)),pic(1.36,.79,mapboard(),(0,0,0))],empty((.0,.72,1.40),(-4,0,0)));box(1.6,.5,.05,wood((.24,.13,.06),(.13,.065,.03),1,.35),(0,.70,.92));h.rig.location=(-.52,.10,0);h.rig.rotation_euler=(0,0,rad(142));k.rig.location=(.55,.02,.0);k.rig.rotation_euler=(0,0,rad(-128));area((-1.4,-1.5,2.2),(0,.4,1.4),.9,46,(1,.88,.70));area((1.5,-.6,2.0),(0,.4,1.4),.6,20,COLD);c=cam((0,-1.9,1.5),(0,.6,1.35),46,2.4,4);D=3.0
     def up(t):
         for q,s in((h,1),(k,-1)): q.reset();q.stand();q.spine(3,0,0);q.head(4,0,s*lr(4,26,sm((t-1.5)/.4))*(1 if s>0 else .7));q.look(2,0);q.expr({'smile':.55} if s<0 else {'calm':1},eyebrows_up=.5*sm((t-1.5)/.4),mouth_open=(.08+.10*max(0,math.sin(t*12)))*(s>0),eye_closure=blink(t,.9 if s>0 else 1.8))
-        x=lr(-.12,.22,sm((t-.6)/1.6));q=h.fk('wrist.R')[1];hold(h,'R',(x-.10,.50,1.36+.01*math.sin(t*3)),pole=(-.6,.4,-1),fingers=(.45,.80,.22),palm=(.2,.1,-1));h.curl('R',30,20,each=[0,58,62,64]);h.apply();k.apply();shotcam(c,(.12-.08*t,-1.95+.08*t,1.52),(0,.6,1.37),t,46,(0,.6,1.4),.6,0,16)
+        x=lr(-.12,.22,sm((t-.6)/1.6));q=h.fk('wrist.R')[1];hold(h,'R',(x-.13,.44,1.39+.01*math.sin(t*3)),pole=(.27,.47,-1),fingers=(-.456,-.814,.02),palm=(.843,-.509,-.1));h.curl('R',30,20,each=[0,58,62,64]);h.apply();k.apply();shotcam(c,(.12-.08*t,-1.95+.08*t,1.52),(0,.6,1.37),t,46,(0,.6,1.4),.6,0,16)
     return up,D
 def trilobite(s=1,seed=0):
     m=ground((.20,.13,.07),(.10,.065,.04),40,.003,fine=240);m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.38;e=empty();P=[meta([(0,-.050,.010,.034,1.25,.78,.42),(0,-.052,.018,.016,1,1.2,.8),(.030,-.036,.008,.014,1,1.6,.5),(-.030,-.036,.008,.014,1,1.6,.5)],m,.003)]
@@ -328,4 +328,4 @@ def Aj():  # what a view
     return up,D
 FN=dict(A=A,B=B,C=C,D=D_,E=E,F=F,G=G,H=H,I=I,J=J,K=K,L=L,N=N,O=O,P=P,Q=Q,R=R,S=Ss,T=T_,U=Us,V=Vs,W=Ws,X=X_,Y=Ys,Oa=Oa,Aa=Aa,Ab=Ab,Ac=Ac,Ad=Ad,Ae=Ae,Af=Af,Ag=Ag,Ah=Ah,Ai=Ai,Aj=Aj)
 SPEED=1.0
-CUTS=[('A',0,0),('B',1.70,0),('C',2.76,0),('D',4.20,0),('E',6.48,0),('F',8.36,0),('G',10.04,0),('H',11.06,0),('I',12.72,0),('J',15.96,0),('K',17.68,0),('L',19.22,0),('N',22.10,0),('O',24.28,0),('P',26.04,0),('Q',27.54,0),('R',29.32,0),('S',31.96,0),('T',32.84,0),('U',34.66,0),('V',35.96,0),('W',37.60,0),('X',38.98,0),('Y',40.68,0),('Oa',43.64,0),('Aa',46.58,0),('Ab',48.44,0),('Ac',50.36,0),('Ad',51.62,0),('Ae',52.60,0),('Af',54.60,0),('Ag',56.66,0),('Ah',59.22,0),('Ai',61.82,0),('Aj',63.22,0)]
+CUTS=[('A',0,0),('B',1.70,0),('C',2.76,0),('D',4.20,0),('E',6.48,0),('F',8.36,0),('G',10.04,0),('H',11.06,0),('I',12.72,0),('J',15.96,0),('K',17.68,0),('L',19.22,0),('N',22.10,0),('O',24.28,0),('P',26.04,0),('Q',27.54,0),('R',29.32,0),('S',31.96,0),('T',32.84,0),('U',34.66,0),('V',35.96,0),('W',37.60,0),('X',38.98,0),('Y',40.68,0),('Oa',43.64,0),('Aa',46.58,0),('Ab',48.44,0),('Ac',50.36,0),('Ad',51.62,0),('Ae',52.60,0),('Af',54.60,0),('Ag',56.66,8),('Ah',59.22,0),('Ai',61.82,0),('Aj',63.22,0)]
