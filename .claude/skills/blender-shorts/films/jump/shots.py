@@ -178,7 +178,7 @@ def F2():  # technically, yes
     f=MY+'board.png';im=Image.new('RGB',(1600,800),(20,38,33));d=ImageDraw.Draw(im);W=(206,214,206);d.ellipse((160,190,560,590),outline=W,width=7);d.arc((230,190,490,590),0,360,fill=W,width=4);d.line((160,390,560,390),fill=W,width=4);d.arc((190,250,530,350),0,180,fill=W,width=4);d.arc((190,430,530,530),180,360,fill=W,width=4);[d.line((300+i*40,150,300+i*40,120),fill=(230,190,90),width=6) for i in range(4)];d.line((620,390,800,390),fill=(230,190,90),width=8);d.polygon([(800,370),(840,390),(800,410)],fill=(230,190,90));d.text((900,250),'m v = M V',font=FT(110,'DejaVuSerif-Italic') if os.path.exists('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf') else FT(110),fill=W);d.text((900,430),'V = tiny',font=FT(110),fill=W);im.save(f);pic(2.9,1.42,f,(0,1.512,1.55),(90,0,0),r=.8)
     h=make('doc',outfit='toigo_suit_with_dinner_jacket') if False else make('doc');h.rig.location=(.05,.35,0);area((-1.4,-1.4,2.3),(0,.4,1.4),.9,52,(1,.90,.78));area((1.6,.9,2.1),(0,.4,1.5),.6,40,(.6,.78,1));c=cam((0,-1,1.4),(0,.3,1.1),40,.9,2.6);D=2.25
     def up(t):
-        k=sm((t-.10)/.35);n=sm((t-1.36)/.15)*math.sin(max(0,t-1.36)*13)*math.exp(-max(0,t-1.36)*2.2);h.reset();h.stand();h.spine(3,0,-4);h.head(-2+8*n,5*k,4);h.look(0,0);hold(h,'R',V(h.rig.location)+V((-.20,-.34,1.30+.10*k+.01*math.sin(t*6))),pole=(-1,.2,-.9),fingers=(.10,-.12,1),palm=(.25,-1,-.1));h.curl('R',74,40,0,{2:4} if False else None)
+        k=sm((t-.10)/.35);n=sm((t-1.36)/.15)*math.sin(max(0,t-1.36)*13)*math.exp(-max(0,t-1.36)*2.2);h.reset();h.stand();h.spine(3,0,-4);h.head(-2+8*n,5*k,4);h.look(0,0);hold(h,'R',V(h.rig.location)+V((-.20,-.34,1.30+.10*k+.01*math.sin(t*6))),pole=(-1,.2,-.9),fingers=(.10,-.12,1),palm=(.25,-1,-.1));h.curl('R',74,40,0,(4,76,80,80))
         h.expr({'smile':.55},eyebrows_up=.6*k,mouth_open=.12*max(0,math.sin(t*12)),eye_closure=blink(t,1.0));h.apply();u=t/D;f_=face_at(h);shotcam(c,(lr(-.10,.05,u),lr(-1.25,-1.1,u),1.52),(.0,.3,1.45),t,42,f_,.6,lr(-1.5,1,u),146)
     return up,D
 def G():  # less than one atom
@@ -205,7 +205,7 @@ def scaleset():
     C.sc[:]=.030;[setattr(o,'parent',P[1]) for _,row in C.I for o in row];return pose,P,e,C,X
 def H1():  # the Earth outweighs us
     pose,P,e,C,X=scaleset();c=cam((0,-1,1.4),(0,.3,1.1),40,2,5);D=3.75
-    def up(t): k=sm((t-.10)/.55);w=math.exp(-max(0,t-.5)*2.6)*math.cos(max(0,t-.5)*8)*(t>.5);a=-(17*k+4*w*(t>.5));pose(a);C(0);e.rotation_euler=SP_.face(-90+16*t,22);u=t/D;r=sm((t-1.6)/1.6);shotcam(c,V((lr(-.7,-.2,u),lr(-3.9,-3.6,u),1.25)).lerp(V((-.35,-3.1,1.55)),r),V((0,0,1.12)).lerp(V((.02,0,1.15)),r),t,lr(46,50,r),(0,-.3,1.1),.8+1.5*math.exp(-abs(t-.62)*8),lr(-2,1,u),148)
+    def up(t): k=sm((t-.10)/.55);w=math.exp(-max(0,t-.5)*2.6)*math.cos(max(0,t-.5)*8)*(t>.5);a=-(17*k+4*w*(t>.5));pose(a);C(0);e.rotation_euler=SP_.face(-90+16*t,22);u=t/D;r=sm((t-1.6)/1.6);shotcam(c,V((lr(-.7,-.2,u),lr(-5.7,-5.4,u),1.30)).lerp(V((-.35,-5.1,1.70)),r),V((0,0,1.12)).lerp(V((.02,0,1.15)),r),t,lr(46,50,r),(0,-.3,1.1),.8+1.5*math.exp(-abs(t-.62)*8),lr(-2,1,u),148)
     return up,D
 def H2():  # all of us put together
     pose,P,e,C,X=scaleset();pose(-17);r=np.random.default_rng(7);n=len(X);ph=r.random(n)*.5;c=cam((0,-1,1.4),(0,.3,1.1),40,.6,4);c.data.clip_start=.005;D=1.9;q=P[1].location.copy()

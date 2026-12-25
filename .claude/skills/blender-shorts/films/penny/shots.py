@@ -257,7 +257,7 @@ def N1():  # one more day
     O=board(31);c=cam((0,-1,1.4),(0,0,1.4),40,1.6,4);D=2.55;hit=1.28
     def up(t):
         for i,e in enumerate(O[:30]): e.rotation_euler=(rad(4*math.exp(-max(0,t-hit)*7)*math.sin((t-hit)*40+i) if t>hit else 0),0,0)
-        k=cl((t-hit+.26)/.26);O[30].location=(0,lr(-.75,-.062,k*k),lr(1.02,.813,k));O[30].rotation_euler=(rad(lr(-35,0,k)),0,rad(lr(-24,0,k)));[setattr(q,'hide_render',t<hit-.26) for q in O[30].children];s=sm((t-.25)/.95);shotcam(c,(lr(.10,.0,s),lr(-1.76,-1.02,s),lr(1.45,1.02,s)),(0,0,lr(1.45,.94,s)),t,lr(48,44,s),(0,-.06,1),.6+3.2*math.exp(-max(0,t-hit)*8)*(t>hit),lr(2,-1,s),25)
+        k=cl((t-hit+.26)/.26);O[30].location=(0,lr(-.75,-.062,k*k),lr(1.02,.813,k));O[30].rotation_euler=(rad(lr(-35,0,k)),0,rad(lr(-24,0,k)));[setattr(q,'hide_render',t<hit-.26) for q in O[30].children];s=sm((t-.25)/.95);shotcam(c,(lr(.10,.0,s),lr(-2.00,-1.02,s),lr(1.45,1.02,s)),(0,0,lr(1.45,.94,s)),t,lr(48,44,s),(0,-.06,1),.6+3.2*math.exp(-max(0,t-hit)*8)*(t>hit),lr(2,-1,s),25)
     return up,D
 def N2():  # ten million: a wave of pennies comes down the street
     hy=yard();cb=cluster(46,.042,1);T=tide(5.2,120000,cb,3,16,.16,1.35,1.15);e=empty((0,0,0),(0,0,-90));par(T.objs,e);h=make('guy');S=spray(1500,cb,lambda r,n:np.stack([r.uniform(4,10,n),r.uniform(-5,6,n),r.uniform(1.5,3.2,n)],-1),lambda r,n:np.stack([-r.uniform(5,9.5,n),r.normal(0,1.2,n),r.uniform(1,4.8,n)],-1),4,(-.3,1.9),.05,sc=np.full(1500,.45));c=cam((0,-1,1.4),(0,.3,1.1),40,2,4);D=1.95
