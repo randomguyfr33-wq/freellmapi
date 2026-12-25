@@ -108,7 +108,7 @@ def inside(P,L):
 def ripeople(ct,z,n=2600,s=.0045):  # tiny people standing all over the state
     L=states()['Rhode Island'];a=np.concatenate(L);r=np.random.default_rng(3);P=r.uniform(a.min(0),a.max(0),(n*3,2));k=inside(P,L);k&=inside(P+[.003,0],L)&inside(P-[.003,0],L);P=P[k][:n];C_=[(.70,.12,.08),(.08,.20,.45),(.80,.78,.72),(.75,.50,.10),(.08,.35,.20),(.03,.03,.04)];sk=[(.55,.32,.22),(.16,.075,.04),(.42,.24,.14)];O=[]
     for i,c in enumerate(C_):
-        q=P[i::len(C_)];b=par([cyl(.30,.24,1.0,plain((.04,.07,.15),.7),(0,0,.5),n=8),cyl(.34,.36,.85,plain(c,.7),(0,0,1.35),n=8),ball(.27,plain(sk[i%3],.6),(0,0,2.05),(1,1,1.15))]);me=[]
+        q=P[i::len(C_)];b=par([cyl(.30,.24,1.0,plain((.04,.07,.15),.7),(0,0,.5),n=8),cyl(.34,.36,.85,plain(c,.7),(0,0,1.35),n=8),ball(.27,plain(sk[i%3],.6),(0,0,2.05),(1,1,1.15))],empty());me=[]
         o=stash(joined(b));O.append((instances(np.concatenate([q,np.full((len(q),1),z)],1),yaw(r.uniform(0,6,len(q))),o,np.full(len(q),s)),q))
     return O
 def joined(e):  # one mesh from the parts under an empty
@@ -120,7 +120,7 @@ def joined(e):  # one mesh from the parts under an empty
         bm.from_mesh(me);bpy.data.objects.remove(o)
     me=bpy.data.meshes.new('jn');bm.to_mesh(me);bm.free();[me.materials.append(m) for m in mats]
     for p in me.polygons: p.use_smooth=True
-    bpy.data.objects.remove(e);return obj(me)
+    bpy.data.objects.remove(e);return obj(me,None)
 def D2():
     R,ct=usmap();O=ripeople(ct,.056);c=cam((0,-1,1.4),(0,.3,1.1),40,.6,3.4);D=1.95;x,y=ct;c.data.clip_start=.002
     def up(t): k=1-(1-cl((t-.0)/.4))**3;R.location.z=.015+.026*k;[setattr(o,'location',(0,0,.026*(k-1))) for o,_ in O];u=sm(t/D);shotcam(c,(x+lr(-.05,.02,u),y-lr(.20,.42,u),lr(.17,.36,u)),(x,y,.045),t,40,(x,y,.055),.05,lr(-4,1,u),138)
