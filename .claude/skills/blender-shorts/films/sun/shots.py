@@ -6,8 +6,8 @@ def _load(n): q=importlib.util.spec_from_file_location(n+'sets',os.path.join(os.
 MO=_load('moon');Z=MO.Z;shotcam,hold,sit,rest,livingroom,spacecam,beanie,onhead,scarf,onneck,lawn,bigmoon,night=MO.shotcam,MO.hold,MO.sit,MO.rest,MO.livingroom,MO.spacecam,MO.beanie,MO.onhead,MO.scarf,MO.onneck,MO.lawn,MO.bigmoon,MO.night
 FB='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf';COLD=(.50,.66,1.0)
 TREES=((-5,12),(4.6,13),(0.6,19),(-9,18),(9,17),(-2.6,24),(6,26))
-def park(el=38,az=-55,cloud=.55,seed=4,n=70000,power=4.4,trees=TREES,s=.115):
-    far();l,b=daysky(el,az,s=s,power=power,cloud=cloud,seed=seed);grid(-70,70,-14,120,70,70,lambda X,Y:0*X,ground((.055,.095,.03),(.05,.06,.02),.8,.05));r=np.random.default_rng(3);P=np.stack([r.uniform(-7,7,n),-3+17*r.random(n)**1.6,np.zeros(n)],1);blades(P,.085,grassmat((.05,.13,.02),(.17,.26,.06)),.0035,.5,1);[tree((x,y,0),6.2,i,leaves=5200) for i,(x,y) in enumerate(trees)];return l,b
+def park(el=38,az=-55,cloud=.55,seed=4,n=70000,power=4.4,trees=TREES,s=.115,clear=None,fill=55):
+    far();l,b=daysky(el,az,s=s,power=power,cloud=cloud,seed=seed);grid(-70,70,-14,120,70,70,lambda X,Y:0*X,ground((.055,.095,.03),(.05,.06,.02),.8,.05));r=np.random.default_rng(3);P=np.stack([r.uniform(-7,7,n),-3+17*r.random(n)**1.6,np.zeros(n)],1);P=P if not clear else P[~((P[:,0]>clear[0])&(P[:,0]<clear[1])&(P[:,1]>clear[2])&(P[:,1]<clear[3]))];blades(P,.085,grassmat((.05,.13,.02),(.17,.26,.06)),.0035,.5,1);[tree((x,y,0),6.2,i,leaves=5200) for i,(x,y) in enumerate(trees)];k=area((.9,-2.4,2.3),(0,.2,1.3),1.4,fill,(1,.95,.88));k.name='fill';return l,b
 def bench(loc=(0,0,0),rz=0):
     wd=wood((.24,.13,.06),(.13,.065,.03),1,.5);k=plain((.03,.035,.04),.45,.6);P=[box(1.6,.095,.035,wd,(0,-.20+i*.108,.445)) for i in range(4)]+[box(1.6,.03,.095,wd,(0,.21+i*.022,.60+i*.125),(-10,0,0)) for i in range(3)]
     for x in(-.62,.62): P+=[box(.045,.46,.04,k,(x,-.02,.41)),box(.045,.04,.42,k,(x,-.20,.21)),box(.045,.04,.92,k,(x,.215,.46),(-8,0,0))]
@@ -16,12 +16,12 @@ def cone():
     w=plain((.60,.36,.13),.8);c=plain((.80,.62,.48),.45);return par([lathe([(0,0),(.008,.004),(.026,.105),(.028,.112),(.024,.112),(0,.10)],w),meta([(0,0,.130,.034),(.010,.004,.160,.027),(-.004,-.002,.184,.017),(.016,0,.114,.016),(-.018,.004,.114,.015)],c,.004)],empty())
 def A():  # the sun itself
     stars(.8);c=cam((0,-5,0),(0,0,0),46);o=sun_ball();glare(2.5,(0,.3,0),(1,.36,.08),1.25,.37,3.0,rays=.14);r=np.random.default_rng(2);fl=[]
-    for i in range(5): a=[.5,1.7,2.9,4.2,5.4][i];k=tube([(1.0*math.cos(a+q*.10),0,1.0*math.sin(a+q*.10)) if abs(q)==1 else ((1+.17*(1-q*q))*math.cos(a+q*.11),0,(1+.17*(1-q*q))*math.sin(a+q*.11)) for q in np.linspace(-1,1,9)],.012,glow((1,.20,.03),6));fl.append(k)
+    for i in range(0): a=[.5,1.7,2.9,4.2,5.4][i];k=tube([(1.0*math.cos(a+q*.10),0,1.0*math.sin(a+q*.10)) if abs(q)==1 else ((1+.17*(1-q*q))*math.cos(a+q*.11),0,(1+.17*(1-q*q))*math.sin(a+q*.11)) for q in np.linspace(-1,1,9)],.012,glow((1,.20,.03),6));fl.append(k)
     D=1.35
     def up(t): sun_time(o,t*.16);spacecam(c,(.0,-4.7+.35*t,0),(0,0,0),lr(44,40,t/D))
     return up,D
 def B():  # it winks out behind the Earth
-    S=(.25,1,.10);stars(1.2);c=cam((0,-3.4,.2),(0,0,0),44);sl=sunlight(S,6);rim=sunlight((-.7,-.8,.5),.10,COLD,10);e=earth(sun=S,atm=1.6);e.rotation_euler=face(-85,25);a=bpy.data.objects[e['air']];p=V((.55,14,3.5));g=glare(6.5,p,(1,.80,.52),2.2,0,4.5,rays=.3);g2=glare(1.6,p-V((0,.2,0)),(1,.96,.88),14,0,3);k=ball(.55,glow((1,.94,.80),30),p);k.visible_shadow=False;D=2.0;em=[n for m in a.data.materials for n in m.node_tree.nodes if n.type=='EMISSION'];L=em[0].inputs[1].links[0].from_socket;T=NT(a.data.materials[0].node_tree);v=T.n('Value');v.name='on';T.L.new(T.m('MULTIPLY',L,v.outputs[0]),em[0].inputs[1])
+    S=(.25,1,.10);stars(1.2);c=cam((0,-3.4,.2),(0,0,0),44);sl=sunlight(S,6);rim=sunlight((-.7,-.8,.5),.45,COLD,10);e=earth(sun=S,atm=1.6);e.rotation_euler=face(-85,25);a=bpy.data.objects[e['air']];p=V((.55,14,3.5));g=glare(6.5,p,(1,.80,.52),2.2,0,4.5,rays=.3);g2=glare(1.6,p-V((0,.2,0)),(1,.96,.88),14,0,3);k=ball(.55,glow((1,.94,.80),30),p);k.visible_shadow=False;D=2.0;em=[n for m in a.data.materials for n in m.node_tree.nodes if n.type=='EMISSION'];L=em[0].inputs[1].links[0].from_socket;T=NT(a.data.materials[0].node_tree);v=T.n('Value');v.name='on';T.L.new(T.m('MULTIPLY',L,v.outputs[0]),em[0].inputs[1])
     def up(t):
         f=1-sm((t-.62)/.14);fl=1+1.6*math.exp(-((t-.60)/.07)**2);glare_power(g,2.2*f*fl);glare_power(g2,14*f*fl);k.scale=[max(.001,f)]*3;k.hide_render=f<.02;sl.data.energy=6*f;v.outputs[0].default_value=max(.0,f);setval(bpy.data.objects[e['ground']].data.materials[0],'ice',0);e.rotation_euler=face(-85-3*t,25);spacecam(c,(-.05*t,-3.9+.12*t,.35),(.05,0,.42),46)
     return up,D
@@ -42,10 +42,10 @@ def D_():  # eight minutes on the clock
     def up(t):
         n=0 if t<.28 else min(13,1+int((t-.28)/1.45*13))
         for i,o in enumerate(Q): o.hide_render=i!=n
-        shotcam(c,(.06-.05*t,-.62+.05*t,.86),(.012,0,.795),t,31,(0,-.05,.79),.4,0,2)
+        shotcam(c,(.06-.05*t,-.62+.05*t,.86),(.012,0,.795),t,46,(0,-.05,.79),.4,0,2)
     return up,D
 def E():  # friends laughing at a picnic
-    park(seed=6);bl=box(1.9,1.5,.012,fabric((.42,.06,.05),300),(0,.3,.012));[box(.10,1.5,.013,fabric((.62,.58,.52),300),(-.75+.3*i,.3,.0135),bev=0) for i in range(6)];h=make('woman');k=make('friend');D=1.15;c=cam((0,-1.8,1),(0,.3,.8),36,2,2.8)
+    park(seed=6,clear=(-1.0,1.0,-.5,1.1),fill=90);bl=box(1.9,1.5,.012,fabric((.42,.06,.05),300),(0,.3,.012));[box(.10,1.5,.013,fabric((.62,.58,.52),300),(-.75+.3*i,.3,.0135),bev=0) for i in range(6)];h=make('woman');k=make('friend');D=1.15;c=cam((0,-1.8,1),(0,.3,.8),36,2,2.8)
     for q,x,a in((h,-.33,14),(k,.36,-16)): q.rig.location=(x,.35,-.80);q.rig.rotation_euler=(0,0,rad(a))
     ap=meta([(0,0,0,.036,1,1,.92)],plain((.45,.03,.02),.25,0,.4),.005)
     def up(t):
@@ -57,7 +57,7 @@ def E():  # friends laughing at a picnic
         for q,s in((h,1),(k,-1)):
             for sd,x in(('L',1),('R',-1)): q.arm(sd,V((x*.17,-.40,.93+.80-.42)),pole=(x,.5,-.5),fingers=(-x*.4,-1,-.2),palm=(0,0,-1));q.curl(sd,24,12)
             q.apply()
-        ap.location=(.02,-.1,.05);shotcam(c,(.05-.06*t,-2.15+.08*t,1.02),(.01,.3,.66),t,38,(0,.3,.8),.9,0,3)
+        ap.location=(.02,-.1,.05);shotcam(c,(.05-.06*t,-2.5+.08*t,1.08),(.02,.3,.58),t,42,(0,.3,.8),.9,0,3)
     return up,D
 def F():  # a perfect blue sky
     park(44,-22,cloud=.75,seed=9);h=make('woman');h.rig.location=(-.34,1.4,0);h.rig.rotation_euler=(0,0,rad(168));k=make('friend');k.rig.location=(.42,1.6,0);k.rig.rotation_euler=(0,0,rad(194));c=cam((0,-2,1.1),(0,8,3),54,4,8);d=V((math.sin(rad(-14))*math.cos(rad(34)),math.cos(rad(-14))*math.cos(rad(34)),math.sin(rad(34))));g=glare(16,d*80,(1,.95,.85),1.6,0,4,rays=.12);g2=glare(4.0,d*79,(1,1,.96),12,0,3);D=1.75
@@ -66,7 +66,7 @@ def F():  # a perfect blue sky
         shotcam(c,(.1-.1*t,-2.1+.15*t,1.15),(0,8,3.5),t,56,(0,1.5,1.3),.6,0,4)
     return up,D
 def G():  # robin on a branch
-    park(cloud=.4,n=8000);bk=ground((.10,.065,.04),(.055,.036,.024),30,.004,fine=220);tube([(-.6,.03,1.95),(-.2,.0,1.985),(.05,.0,2.0),(.35,-.02,1.99),(.7,.05,2.06)],.011,bk);tube([(.18,0,1.995),(.26,.04,2.07),(.30,.10,2.17)],.005,bk);r=np.random.default_rng(2);n=60;x=r.uniform(-.55,.6,n);x=x[(x<-.10)|(x>.13)];n=len(x);leafmesh(np.stack([x,r.normal(.02,.03,n),1.985+r.normal(0,.03,n)],1),r.normal(size=(n,3)),.045,leafmat((.06,.15,.02),(.16,.28,.05)),2,.6);e,p=songbird();e.location=(0,0,2.010);c=cam((0,-.6,2.05),(0,0,2.06),26,.6,2.8);D=1.4
+    park(cloud=.4,n=8000);bk=ground((.10,.065,.04),(.055,.036,.024),30,.004,fine=220);tube([(-.6,.03,1.95),(-.2,.0,1.985),(.05,.0,2.0),(.35,-.02,1.99),(.7,.05,2.06)],.011,bk);tube([(.18,0,1.995),(.26,.04,2.07),(.30,.10,2.17)],.005,bk);r=np.random.default_rng(2);n=60;x=r.uniform(-.55,.6,n);x=x[(x<-.10)|(x>.13)];n=len(x);leafmesh(np.stack([x,r.normal(.02,.03,n),1.985+r.normal(0,.03,n)],1),r.normal(size=(n,3)),.045,leafmat((.06,.15,.02),(.16,.28,.05)),2,.6);e,p=songbird();e.location=(0,0,1.990);c=cam((0,-.6,2.05),(0,0,2.06),26,.6,2.8);D=1.4
     def up(t): p(t,1 if (t%.7)<.52 else .15);shotcam(c,(-.10+.04*t,-.58,2.06),(-.006,0,2.062),t,25,(0,-.02,2.065),.4,0,5)
     return up,D
 def H():  # nobody has a clue
@@ -75,30 +75,29 @@ def H():  # nobody has a clue
         y=.35-t*.75;h.rig.location=(0,y,0);walk(h,t*.8+.1,step=.27,arms=.16,lean=0);h.head(-3,2*math.sin(t*5),6*math.sin(t*2.6));h.look(0,8*math.sin(t*2.6));p=V((-.15,y-.30,1.32+.01*math.sin(t*10)));cn.location=p;cn.rotation_euler=(rad(8),rad(5),0);hold(h,'R',p+V((-.058,.070,.012)),pole=(-1,.35,-.8),fingers=(.55,-.80,.22),palm=(.80,.55,-.05));h.curl('R',58,30);h.expr({'smile':.55},mouth_pursing=.8,eyebrows_up=.5,eye_closure=blink(t,.7));h.apply();f=face_at(h);shotcam(c,(.12,y-1.62,1.50),(-.02,y,1.42),t,37,f,1.0,0,6)
     return up,D
 def I1():  # light sets off across space
-    stars(1);c=cam((0,-9,0),(0,0,0),50);S=(-1,-.5,-.35);o=sun_ball(1.5,(-2.3,1.0,-3.6));glare(4.4,(-2.3,1.4,-3.6),(1,.36,.08),1.1,.32,3,rays=.12);sunlight(S,5);e=earth(.34,(1.35,0,2.55),sun=S,seg=160);e.rotation_euler=face(10,20);n=26;W_=[]
-    for i in range(n): g=glow((1,.80,.42),4+8*(i%3));k=ball(.012+.012*(i%4)/3,g);k.visible_shadow=False;W_.append(k)
+    stars(1);c=cam((0,-9,0),(0,0,0),50);S=(-1,-.5,-.35);o=sun_ball(1.5,(-2.3,1.0,-3.6));glare(4.4,(-2.3,1.4,-3.6),(1,.36,.08),1.1,.32,3,rays=.12);sunlight(S,5);e=earth(.34,(1.35,0,2.55),sun=S,seg=160);e.rotation_euler=face(10,20);n=80;W_=[]
+    for i in range(n): g=glow((1,.80,.42),4+8*(i%3));k=ball(.007+.012*(i%4)/3,g);k.visible_shadow=False;W_.append(k)
     hd=glare(.55,(0,0,0),(1,.82,.45),3.0,0,3);a=V((-1.35,.3,-2.3));b=V((1.12,-.1,2.12));d=(b-a);s=d.normalized().cross(V((0,1,0)));D=1.75
     def up(t):
         sun_time(o,t*.12);u=lr(.02,.86,t/D);p=a.lerp(b,u);hd.location=p;r=np.random.default_rng(4)
-        for k in W_: q=r.random();w=r.normal(0,.07)*(1-.4*q);k.location=p-d*(.20*q)+s*w;k.scale=(1,1,1);k.hide_render=u-.20*q<0
+        for k in W_: q=r.random()**1.4;w=r.normal(0,.075)*(1-.3*q);k.location=p-d*(.55*q)+s*w;k.scale=(1,1,1);k.hide_render=u-.55*q<0
         e.rotation_euler=face(10-4*t,20);spacecam(c,(0,-9,0),(0,0,-.35),50)
     return up,D
 def I2():  # the last light arrives, then the dark edge sweeps over
-    S=V((-1,-.55,.25)).normalized();stars(1.1);c=cam((0,-3.4,0),(0,0,0),42);l=sunlight(S,5);fi=sunlight((.5,-1,.3),.05,COLD,10);e=earth(sun=S,lights=3.2);e.rotation_euler=face(-70,25);A=bpy.data.objects[e['air']].data.materials[0];pl=box(40,40,.01,plain((0,0,0),1),(0,0,0),bev=0);pl.visible_camera=False;pl.visible_diffuse=False;pl.visible_glossy=False;pl.rotation_euler=S.to_track_quat('Z','Y').to_euler();up_=V((0,0,1));side=S.cross(up_).normalized();D=1.6
-    T=NT(A.node_tree);em=[n for n in T.N if n.type=='EMISSION'][0];L=em.inputs[1].links[0].from_socket;v=T.n('Value');v.name='on';T.L.new(T.m('MULTIPLY',L,v.outputs[0]),em.inputs[1])
-    def up(t): k=sm((t-.65)/.65);pl.location=S*3+side*0+V((0,0,-21.4+2.9*k));l.data.energy=5;v.outputs[0].default_value=1-sm((t-.75)/.5);e.rotation_euler=face(-70-4*t,25);spacecam(c,(0,-3.5,0),(0,0,-.1),42)
+    S=V((-.75,-1,.25)).normalized();stars(1.1);c=cam((0,-3.4,0),(0,0,0),42);l=sunlight(S,5);fi=sunlight((.5,-1,.3),.06,COLD,10);e=earth(sun=S,lights=3.2);e.rotation_euler=face(-70,25);P=[bpy.data.objects[e['ground']],bpy.data.objects[e['air']]];D=1.6
+    def up(t): k=sm((t-.45)/.85);d=Matrix.Rotation(rad(-158*k),3,'Z')@S;l.rotation_euler=d.to_track_quat('Z','Y').to_euler();setsun(P,d);e.rotation_euler=face(-70-4*t,25);spacecam(c,(0,-3.7,0),(0,0,-.1),42)
     return up,D
 def J():  # day becomes night in a blink
     l,b=park(38,-55,cloud=.5);W1=bpy.context.scene.world;W2=stars(2.4,galaxy(0,35,55),.05);bpy.context.scene.world=W1;h=make('guy');h.rig.location=(0,0,0);cn=cone();k1=area((-1.6,-1.2,2.4),(0,0,1.5),.8,5,(.6,.75,1));c=cam((0,-1.4,1.5),(0,0,1.5),36,1.4,3.2);D=2.05
     def up(t):
-        dk=t>.94;fl=sm((t-.94)/.12);bpy.context.scene.world=W2 if dk else W1;l.data.energy=0 if dk else 4.4;l.hide_render=dk;k1.data.energy=11 if dk else .1;n=sm((t-1.02)/.28);h.reset();h.stand();h.head(lr(4,-17,n),0,lr(-8,4,n));h.look(lr(3,-9,n),lr(-4,0,n));p=V((-.17,-.32,1.22-.05*n));cn.location=p;cn.rotation_euler=(rad(8+6*n),rad(5),0);hold(h,'R',p+V((-.058,.070,.012)),pole=(-1,.35,-.8),fingers=(.55,-.80,.22),palm=(.80,.55,-.05));h.curl('R',58,30);h.expr({'smile':.6*(1-n),'shock':1.0*n},eye_closure=blink(t,.3));h.apply();f=face_at(h);shotcam(c,(.14-.05*t,-1.52+.06*t,1.45),(-.02,0,1.44),t,40,f,.7+1.2*n,0,7)
+        dk=t>.94;fl=sm((t-.94)/.12);bpy.context.scene.world=W2 if dk else W1;l.data.energy=0 if dk else 4.4;l.hide_render=dk;bpy.data.objects['fill'].hide_render=dk;k1.data.energy=34 if dk else .1;n=sm((t-1.02)/.28);h.reset();h.stand();h.head(lr(4,-17,n),0,lr(-8,4,n));h.look(lr(3,-9,n),lr(-4,0,n));p=V((-.17,-.32,1.22-.05*n));cn.location=p;cn.rotation_euler=(rad(8+6*n),rad(5),0);hold(h,'R',p+V((-.058,.070,.012)),pole=(-1,.35,-.8),fingers=(.55,-.80,.22),palm=(.80,.55,-.05));h.curl('R',58,30);h.expr({'smile':.6*(1-n),'shock':1.0*n},eye_closure=blink(t,.3));h.apply();f=face_at(h);shotcam(c,(.14-.05*t,-1.52+.06*t,1.45),(-.02,0,1.44),t,40,f,.7+1.2*n,0,7)
     return up,D
 def K():  # the moon goes dark too
-    night(1.4,.05,galaxy(20,60,60));[tree((x,y,0),6.5,i,leaves=5000) for i,(x,y) in enumerate(((-4.2,10),(3.6,11.5),(-.5,20),(8,18),(-9,19)))];grid(-60,60,-10,90,40,40,lambda X,Y:0*X,ground((.03,.05,.02),(.03,.03,.015),1,.05));c=cam((0,-3,1.4),(0,8,4),46);m,d,g=bigmoon(1,27,90,12);l=sunlight(d,1.4,MO.MOONL,2);D=2.1
+    night(1.4,.05,galaxy(20,60,60));[tree((x,y,0),6.5,i,leaves=5000) for i,(x,y) in enumerate(((-4.2,10),(3.6,11.5),(-.5,20),(8,18),(-9,19)))];grid(-300,300,-10,600,40,40,lambda X,Y:0*X,ground((.03,.05,.02),(.03,.03,.015),1,.05));c=cam((0,-3,1.4),(0,8,4),46);m,d,g=bigmoon(1,27,90,12);l=sunlight(d,1.4,MO.MOONL,2);D=2.1
     def up(t): v=1-sm((t-.45)/.75);MO.fly(m,g,v);l.data.energy=1.4*v+.02;shotcam(c,(.1*t,-3,1.45),(0,10,6.0),t,lr(48,45,t/D),(0,10,5),.5,0,8);c.data.dof.use_dof=False
     return up,D
 def windowsill(dark=1):
-    world((.10,.16,.30),.10);wl=paint((.20,.22,.20));wall(3.2,2.7,wl,(0,.35,0),0,(0,1.55,1.5,1.4),plain((.6,.59,.55),.5));box(1.75,.34,.05,plain((.62,.61,.57),.45),(0,.24,.825));pic(5,5,Z.TXT+'night.png',(0,3.2,1.7),(90,0,0),em=1.0)
+    stars(1.6,galaxy(0,20,60),.06);wl=paint((.20,.22,.20));wall(3.2,2.7,wl,(0,.35,0),0,(0,1.55,1.5,1.4),plain((.6,.59,.55),.5));box(1.75,.34,.05,plain((.62,.61,.57),.45),(0,.24,.825));[tree((x,y,-1.5),5.0,i+4,leaves=0) for i,(x,y) in enumerate(((-2.4,9),(2.6,10.5)))]
     lathe([(0,0),(.075,0),(.098,.15),(.106,.15),(.106,.175),(.094,.175),(.088,.14),(0,.135)],plain((.42,.17,.08),.8),(0,.20,.85));cyl(.090,.090,.01,ground((.05,.032,.02),(.03,.02,.012),40,.01),(0,.20,.99))
 def L():  # a flower gives up
     windowsill();e,w=sunflower(.60);e.location=(0,.20,.985);area((-1.0,-1.1,1.9),(0,.2,1.3),.6,16,(1,.86,.70));area((1.1,-.2,1.9),(0,.2,1.3),.5,10,COLD);c=cam((0,-1,1.4),(0,.2,1.35),36,1.2,3.0);D=2.45
@@ -110,8 +109,8 @@ def M():  # fields die within weeks
         x,y=r.uniform(-1.7,1.7),r.uniform(-.2,3.6)
         if abs(x)<.12 and y<.5: continue
         e,w=sunflower(r.uniform(.42,.62),i);e.location=(x,y,0);e.rotation_euler=(0,0,r.uniform(-1.2,1.2));w(r.uniform(.8,1.12),i)
-    sunlight((-.5,.6,.6),.55,COLD,6);area((1.2,-1.6,1.8),(0,1,.3),1.2,18,(.75,.85,1));c=cam((0,-1.8,.8),(0,1.5,.35),44,2.6,4.0);D=2.1
-    def up(t): shotcam(c,(-.25+.24*t,-1.55,.72),(-.10+.10*t,1.5,.42),t,46,(0,.8,.3),.4,0,10)
+    sunlight((-.5,.6,.6),3.6,COLD,6);area((1.2,-1.6,1.8),(0,1,.3),1.2,170,(.75,.85,1));c=cam((0,-1.8,.8),(0,1.5,.35),44,2.6,4.0);D=2.1
+    def up(t): shotcam(c,(-.25+.24*t,-1.0,.62),(-.10+.10*t,1.5,.36),t,46,(0,.8,.3),.4,0,10)
     return up,D
 def snowfall(n,seed,box_=((-3,3),(-1,6),(0,5)),r_=.009,fall=.45,wind=-.25):
     r=np.random.default_rng(seed);wm=plain((.85,.87,.9),.9);b0=bmesh.new();bmesh.ops.create_icosphere(b0,subdivisions=1,radius=r_);bv=np.array([v.co[:] for v in b0.verts]);bf=np.array([[v.index for v in q.verts] for q in b0.faces]);b0.free();me=bpy.data.meshes.new('sn');me.from_pydata(np.concatenate([bv]*n).tolist(),[],np.concatenate([bf+i*len(bv) for i in range(n)]).tolist());o=obj(me,wm);P0=np.stack([r.uniform(*q,n) for q in box_],1);sp=r.uniform(.7,1.3,n);ph=r.uniform(0,6.28,n);z0,z1=box_[2];x0,x1=box_[0]
@@ -129,7 +128,7 @@ def O():  # held in orbit ... and then not
         a=a0+w*min(t,t0);p=V((R*math.cos(a),R*math.sin(a),0));q=V((-math.sin(a),math.cos(a),0))
         if t>t0: b=p;p=p+q*(R*w*(t-t0));tr.location=(b+p)/2;tr.scale=(1,1,max(.001,(p-b).length));tr.rotation_euler=q.to_track_quat('Z','Y').to_euler();tr.hide_render=False
         else: tr.hide_render=True
-        ln.hide_render=t>t0+.25 and (int(t*24)%2==0 or t>t0+.6);e.location=p;e.rotation_euler=(rad(18),0,t*2.5);spacecam(c,(0,-9.4,7.2),(.2,-.55,-.2),44)
+        ln.hide_render=t>t0+.25 and (int(t*24)%2==0 or t>t0+.6);e.location=p;e.rotation_euler=(rad(18),0,t*2.5);spacecam(c,(0,-9.4,7.2),(.25,-.55,-.2),52)
     return up,D
 def P1():  # flung out into the dark
     stars(1.6,galaxy(0,5,20));sunlight((-.55,-.7,.6),1.15,COLD,12);sv=(-.55,-.7,.6);e=earth(sun=sv,atm=.45,lights=5);c=cam((0,-6,0),(0,0,0),44);r=np.random.default_rng(1);d=V((.35,-1,-.12)).normalized();Q=d.to_track_quat('Z','Y').to_euler();L=[]
@@ -153,8 +152,8 @@ def jackets(who,col,z0=.90,**k): h=make(who,**k);puffer(h,col,z0=z0);return h
 GJ=dict(outfit='male_casualsuit02',tex={'male_casualsuit02':'tee_green.jpg'},st=dict(style='side',color=(.085,.028,.011),scale=.55,lift=.35))
 class Breath:
     def __init__(s,n=5): s.g=[glare(.12,(0,0,0),(.75,.83,.95),0,0,1.6) for _ in range(n)]
-    def set(s,f,t,d=(.05,-1,0),k=.16):
-        for i,o in enumerate(s.g): u=(t*.8+i/len(s.g))%1;o.location=V(f)+V((0,-.09,-.085))+V(d)*(.05+.22*u)+V((.02*math.sin(i*2),0,.07*u));o.scale=[.35+1.1*u]*3;glare_power(o,k*math.sin(math.pi*u)**1.5)
+    def set(s,f,t,d=(.05,-1,0),k=.055):
+        for i,o in enumerate(s.g): u=(t*.8+i/len(s.g))%1;o.location=V(f)+V((0,-.10,-.10))+V(d)*(.05+.22*u)+V((.02*math.sin(i*2),0,.01*u));o.scale=[.35+1.1*u]*3;glare_power(o,k*math.sin(math.pi*u)**1.5)
 def Q():  # freezing indoors
     livingroom(1);h=make('guy',**GJ);puffer(h,(.05,.10,.20));h.rig.location=(0,.40,-.40);bn=beanie(h,(.34,.05,.04));sc=scarf(h,(.40,.28,.06));area((-1.3,-1.2,1.6),(0,.25,1.1),.6,24,(1,.66,.36));area((1.4,-.6,1.8),(0,.25,1.1),.6,20,COLD);c=cam((0,-1.4,1.3),(0,.4,1.05),36,1.5,2.4);br=Breath();D=2.3
     def up(t):
@@ -169,16 +168,16 @@ def R():  # below freezing
 def spring(cx=0):
     stars(2.2,galaxy(5,30,60),.05);sn=ground((.13,.115,.105),(.075,.07,.068),1.3,.05,snow=.9);pool=lambda X,Y:np.sqrt(((X-cx)/1.9)**2+((Y-2.2)/1.5)**2)*(1+.10*pnoise(X*1.3,Y*1.3,5));grid(-40,40,-8,80,300,300,lambda X,Y:.16*fbm(X*.4,Y*.4,4,2)+np.maximum(0,fbm(X*.05,Y*.05,3,6))*10*np.clip((Y-16)/20,0,1)-np.clip(1.15-pool(X,Y),0,.6)*1.6,sn);w=cyl(2.4,2.4,.02,None,(cx,2.2,-.18),n=64);m,t,b=newmat('hot');b.inputs['Base Color'].default_value=(.02,.20,.24,1);b.inputs['Roughness'].default_value=.08;b.inputs['Emission Color'].default_value=(.05,.55,.60,1);b.inputs['Emission Strength'].default_value=.22;w.data.materials.append(m);l=bpy.data.lights.new('w','POINT');l.energy=26;l.color=(.25,.85,.90);l.shadow_soft_size=.8;link(bpy.data.objects.new('w',l)).location=(cx,2.2,.05);[rock(q,(x,y,0),i,sn) for i,(x,y,q) in enumerate(((-2.0,1.4,.32),(2.0,1.8,.38),(1.5,.75,.2),(-1.4,3.4,.4),(-.9,.6,.13),(1.9,3.2,.5)))]
 def S():  # warm by the hot spring
-    spring();h=jackets('friend',(.30,.16,.03),outfit='male_casualsuit02',tex={'male_casualsuit02':'tee_green.jpg'});k=jackets('woman',(.34,.06,.045),.82,outfit='toigo_female_double-breasted_suit',tex={});B1=beanie(h,(.05,.12,.16));B2=beanie(k,(.30,.28,.24));S1=scarf(h,(.35,.06,.04));S2=scarf(k,(.10,.16,.30));h.rig.location=(-.42,1.0,-.42);k.rig.location=(.40,1.05,-.42);h.rig.rotation_euler=(0,0,rad(20));k.rig.rotation_euler=(0,0,rad(-20));wd=wood((.2,.11,.05),(.12,.06,.03),1,.7);[(cyl(.17,.18,.42,wd,(x,y+.10,.19))) for x,y in((-.42,1.0),(.40,1.05))]
-    fire=[ball(1,glow(q,s),(0,0,0)) for q,s in(((1,.35,.06),9),((1,.55,.14),12),((1,.25,.03),7),((1,.7,.3),14))];lg=[cyl(.035,.035,.42,ground((.05,.03,.02),(.02,.014,.01),12,.01),(0,.28,.05),(80,0,a)) for a in(10,75,140)];fl=bpy.data.lights.new('f','POINT');fl.color=(1,.50,.18);fl.shadow_soft_size=.10;fo=link(bpy.data.objects.new('f',fl));fo.location=(0,.20,.28);area((-1.8,-1.4,2.4),(0,1,.9),1,10,COLD);c=cam((0,-1.9,1.1),(0,1.1,.75),40,3,3.2);pm=Plume((.2,3.0,-.1),13,3.2,(.35,1.5),(.30,.40,.46),.42,.22,(.25,0),2);D=2.45
+    spring();h=jackets('friend',(.30,.16,.03),outfit='male_casualsuit02',tex={'male_casualsuit02':'tee_green.jpg'});k=jackets('woman',(.34,.06,.045),.82,outfit='toigo_female_double-breasted_suit',tex={});B1=beanie(h,(.05,.12,.16));B2=beanie(k,(.30,.28,.24));S1=scarf(h,(.35,.06,.04));S2=scarf(k,(.10,.16,.30));h.rig.location=(-.42,.30,-.42);k.rig.location=(.40,.35,-.42);h.rig.rotation_euler=(0,0,rad(20));k.rig.rotation_euler=(0,0,rad(-20));wd=wood((.2,.11,.05),(.12,.06,.03),1,.7);[(cyl(.17,.18,.42,wd,(x,y+.10,.19))) for x,y in((-.42,.30),(.40,.35))]
+    lg=[cyl(.035,.035,.42,ground((.05,.03,.02),(.02,.014,.01),12,.01),(0,-.42,.05),(80,0,a)) for a in(10,75,140)];fl=bpy.data.lights.new('f','POINT');fl.color=(1,.50,.18);fl.shadow_soft_size=.10;fo=link(bpy.data.objects.new('f',fl));fo.location=(0,-.44,.30);area((-1.8,-1.8,2.4),(0,.3,.9),1,34,COLD);c=cam((0,-1.9,1.1),(0,1.1,.75),40,3,3.2);FL=[Plume((x,-.42,.05),12,h_,(.085,.012),c_,.9,1.9,(0,0),i,.05,e_) for i,(x,h_,c_,e_) in enumerate(((0,.42,(1,.20,.02),5),(.03,.30,(1,.42,.07),9),(-.04,.33,(1,.28,.03),6)))];area((-.9,-1.6,1.5),(-.4,.2,1.3),.5,12,(1,.72,.45));pm=Plume((.2,3.0,-.1),13,3.2,(.35,1.5),(.30,.40,.46),.42,.22,(.25,0),2);D=2.45
     def up(t):
-        for i,o in enumerate(fire): u=(t*1.6+i*.25)%1;o.location=((i-1.5)*.032+.02*math.sin(t*9+i*2),.28+.02*math.cos(i*2.1),.08+.05*i%.09+.14*u);z=(1-u)*.9+.1;o.scale=(.035*z,.035*z,.095*z)
+        [q.set(t+3) for q in FL]
         fl.energy=22+5*math.sin(t*23)+4*math.sin(t*37);pm.set(t)
         for q,s in((h,1),(k,-1)):
             q.reset();sit(q,.13,-.40,.42,6);q.spine(12,0,0);q.head(6+2*math.sin(t*2+s),0,s*lr(4,14,sm((t-.8)/.5)));q.look(3,s*4);L=(q.fk('upperarm01.L')[1].z+q.fk('upperarm01.R')[1].z)/2
             for sd,x in(('L',1),('R',-1)): q.arm(sd,V((x*.12,-.46,L-.24+.01*math.sin(t*7+x))),pole=(x,.3,-.7),fingers=(-x*.15,-.85,.40),palm=(0,-.45,-.9));q.curl(sd,14,6)
             q.expr({'calm':.7,'worry':.35},eye_closure=blink(t,.9 if s>0 else 1.5));q.apply();onhead(q,B1 if s>0 else B2,.044 if s>0 else .050);onneck(q,S1 if s>0 else S2)
-        shotcam(c,(.12-.08*t,-1.55+.10*t,1.12),(0,1.0,.72),t,42,face_at(h),.7,0,14)
+        shotcam(c,(.12-.08*t,-2.55+.10*t,1.22),(0,.3,.66),t,45,face_at(h),.7,0,14)
     return up,D
 def T_():  # Iceland: steam from the ground keeps the lights on
     stars(2.0,galaxy(10,34,60),.05);far((.3,.34,.4));sn=ground((.10,.095,.09),(.06,.058,.056),.5,.06,snow=1);fn=lambda X,Y:.12*fbm(X*.3,Y*.3,4,2)+np.maximum(0,fbm(X*.022,Y*.022,4,9)+.1)*22*np.clip((Y-34)/25,0,1);grid(-90,90,-8,150,260,260,fn,sn);mt=plain((.42,.44,.46),.35,.7);wl=paint((.20,.24,.27),.7);box(9,6,3.6,wl,(3.4,20,1.8),bev=.05);box(9.4,6.4,.3,plain((.55,.58,.62),.8),(3.4,20,3.7),bev=.1);[box(1.0,.05,.8,glow((1,.62,.28),5),(x,16.97,1.9),bev=0) for x in(.2,2,3.8,5.6)];[box(.5,.06,.06,mt,(x,16.95,1.4)) for x in(.2,2)]
@@ -214,43 +213,45 @@ def fish(s=1,col=(.22,.28,.33)):
     e.scale=[s]*3;return e,t
 def X():  # the ice keeps the water underneath warm enough
     stars(1.6,galaxy(0,40,60),.04);m,t,p=newmat('icecut');T=NT(t);tc=T.n('TexCoord');n=T.n('TexNoise');T.L.new(tc.outputs['Object'],n.inputs[0]);n.inputs['Scale'].default_value=1.6;n.inputs['Detail'].default_value=8;z=T.n('SeparateXYZ');T.L.new(tc.outputs['Object'],z.inputs[0]);T.L.new(T.mix(T.ss(T.m('ADD',z.outputs[2],T.m('MULTIPLY',n.outputs[0],.5)),-.35,.75),(.10,.30,.44,1),(.72,.82,.92,1)),p.inputs['Base Color']);p.inputs['Roughness'].default_value=.25;p.inputs['Emission Color'].default_value=(.12,.36,.55,1);p.inputs['Emission Strength'].default_value=.07;bp=T.n('Bump');bp.inputs['Strength'].default_value=.8;bp.inputs['Distance'].default_value=.08;T.L.new(n.outputs[0],bp.inputs['Height']);T.L.new(bp.outputs[0],p.inputs['Normal']);box(14,6,1.25,m,(0,4,.62),bev=0);grid(-7,7,1.0,40,120,120,lambda X,Y:1.27+.07*fbm(X*.7,Y*.7,4,2),ground((.6,.65,.7),(.5,.55,.6),2,.03,snow=1))
-    r=np.random.default_rng(2);meta([(x,1.05+r.uniform(0,.4),.02+r.uniform(-.05,.06),r.uniform(.12,.30),1.2,1,.6) for x in np.linspace(-3.4,3.4,22)],m,.05);wt,t2,b2=newmat('deep');T=NT(t2);tc=T.n('TexCoord');z=T.n('SeparateXYZ');T.L.new(tc.outputs['Object'],z.inputs[0]);b2.inputs['Base Color'].default_value=(0,0,0,1);b2.inputs['Specular IOR Level'].default_value=0;T.L.new(T.mix(T.ss(z.outputs[2],-1.7,2.4),(.0015,.006,.016,1),(.010,.085,.14,1)),b2.inputs['Emission Color']);b2.inputs['Emission Strength'].default_value=1.0;box(20,.1,6,wt,(0,5.5,-3.0),bev=0);F_=[(fish(.95+.25*r.random()),r.uniform(-1.6,1.9),r.uniform(1.4,2.8),r.uniform(-2.3,-.55),r.uniform(0,6)) for _ in range(15)];pk=[ball(r.uniform(.004,.010),glow((.45,.75,.9),.8),(r.uniform(-2,2),r.uniform(.6,3),r.uniform(-3,-.2))) for _ in range(90)];area((0,.4,-3.4),(0,2,-1),2.5,50,(.30,.70,.90));area((-1.8,-1.0,.4),(0,2,-1.1),1.0,40,(.55,.85,1));sunlight((-.4,-.6,.8),1.0,COLD,8);sf=snowfall(200,4,((-2.4,2.4),(.6,2),(1.35,4.2)),.010,.5);c=cam((0,-4,.2),(0,2,.2),44);D=2.3
+    r=np.random.default_rng(2);wt,t2,b2=newmat('deep');T=NT(t2);tc=T.n('TexCoord');z=T.n('SeparateXYZ');T.L.new(tc.outputs['Object'],z.inputs[0]);b2.inputs['Base Color'].default_value=(0,0,0,1);b2.inputs['Specular IOR Level'].default_value=0;T.L.new(T.mix(T.ss(z.outputs[2],-1.7,2.4),(.0015,.006,.016,1),(.010,.085,.14,1)),b2.inputs['Emission Color']);b2.inputs['Emission Strength'].default_value=1.0;box(20,.1,6,wt,(0,5.5,-3.0),bev=0);F_=[(fish(.95+.25*r.random()),r.uniform(-1.6,1.9),r.uniform(1.4,2.8),r.uniform(-2.3,-.55),r.uniform(0,6)) for _ in range(15)];pk=[ball(r.uniform(.004,.010),glow((.45,.75,.9),.8),(r.uniform(-2,2),r.uniform(.6,3),r.uniform(-3,-.2))) for _ in range(90)];area((0,.4,-3.4),(0,2,-1),2.5,50,(.30,.70,.90));area((-1.8,-1.0,.4),(0,2,-1.1),1.0,40,(.55,.85,1));sunlight((-.4,-.6,.8),1.0,COLD,8);sf=snowfall(200,4,((-2.4,2.4),(.6,2),(1.35,4.2)),.010,.5);c=cam((0,-4,.2),(0,2,.2),44);D=2.3
     def up(t):
         sf(t)
         for (e,tl),x,y,z,w in F_: u=((x+2.4-.42*t)%4.8)-2.4;e.location=(u,y,z+.04*math.sin(t*2+w));e.rotation_euler=(0,0,rad(6*math.sin(t*9+w)));tl.rotation_euler=(0,0,rad(26*math.sin(t*9+w-1.2)))
         shotcam(c,(.1-.08*t,-4.2+.12*t,.25),(0,2,-.05),t,47,(0,1.8,0),.4,0,19);c.data.dof.use_dof=False
     return up,D
 def seafloor(cx=0):
-    world((.004,.018,.034),1.0);bs=ground((.055,.050,.048),(.028,.026,.026),1.2,.08);grid(-14,14,-4,16,220,220,lambda X,Y:.35*fbm(X*.5,Y*.5,5,3)+.16*np.maximum(0,Y-3),bs);r=np.random.default_rng(6);ch=ground((.10,.075,.055),(.045,.036,.032),6,.05);CH=[]
+    world((.010,.050,.085),1.0);bs=ground((.055,.050,.048),(.028,.026,.026),1.2,.08);grid(-14,14,-4,16,220,220,lambda X,Y:.35*fbm(X*.5,Y*.5,5,3)+.16*np.maximum(0,Y-3),bs);r=np.random.default_rng(6);ch=ground((.10,.075,.055),(.045,.036,.032),6,.05);CH=[]
     for x,y,h in((0,2.6,1.75),(-.75,3.1,1.15),(.62,3.3,1.35),(.25,3.8,2.2)):
         L_=[];z=0
         while z<h: f=z/h;L_.append((r.normal(0,.05),r.normal(0,.05),z,lr(.34,.13,f)*r.uniform(.8,1.2),1,1,1.0));z+=.13
         for i in range(7): a=r.uniform(0,6.28);f=r.uniform(0,.8);L_.append((.26*(1-f*.6)*math.cos(a),.26*(1-f*.6)*math.sin(a),f*h,.10,1,1,1.7))
         o=meta(L_,ch,.035);o.location=(x+cx,y,-.05);d=o.modifiers.new('d','DISPLACE');tx=bpy.data.textures.new('c','CLOUDS');tx.noise_scale=.10;d.texture=tx;d.strength=.07;CH.append(V((x+cx,y,h-.05)));g=ball(.085,glow((1,.26,.04),6),(x+cx,y,h-.03),(1,1,.45));l=bpy.data.lights.new('v','POINT');l.energy=11;l.color=(1,.34,.10);l.shadow_soft_size=.08;link(bpy.data.objects.new('v',l)).location=(x+cx,y-.05,h+.16)
     return CH,r,bs
+def plume_(r,m,i):  # feathery red gills
+    n=90;a=r.uniform(0,6.28,n);u=r.random(n);P=np.stack([.006*np.cos(a),.006*np.sin(a),.050*u],1);D=np.stack([np.cos(a)*(.55-.25*u),np.sin(a)*(.55-.25*u),.75+.5*u],1);return leafmesh(P,D,.052,m,i,.16)
 def worms(r,n=46,area_=((-1.3,1.4),(1.0,2.0))):
-    w=plain((.62,.60,.55),.55);rd=plain((.62,.03,.025),.35,0,.4);W_=[]
+    w=ground((.62,.58,.50),(.40,.36,.30),30,.004,fine=160);rd=plain((.62,.03,.025),.35,0,.4);W_=[]
     for i in range(n):
-        x,y=r.uniform(*area_[0]),r.uniform(*area_[1]);h=r.uniform(.22,.55);z=.35*float(fbm(np.array([x*.5]),np.array([y*.5]),5,3)[0]);e=empty((x,y,z-.05),(r.normal(0,12),r.normal(0,12),0));tube([(0,0,0),(.02*math.sin(i),0,h*.5),(0,.02*math.cos(i),h)],.0145,w).parent=e;p=empty((0,.02*math.cos(i),h));p.parent=e;k=meta([(0,0,.018,.0165,1,1,1.1),(0,0,.045,.018,1.15,.8,1.5),(0,0,.080,.010,1,.7,1.7)],rd,.005) if i<4 else link(bpy.data.objects.new('wm',W_[i%4][2].data));k.parent=p;W_.append((e,p,k,r.uniform(0,6.28),e.rotation_euler.copy()))
+        x,y=r.uniform(*area_[0]),r.uniform(*area_[1]);h=r.uniform(.22,.55);z=.35*float(fbm(np.array([x*.5]),np.array([y*.5]),5,3)[0]);e=empty((x,y,z-.05),(r.normal(0,12),r.normal(0,12),0));tube([(0,0,0),(.02*math.sin(i),0,h*.5),(0,.02*math.cos(i),h)],.0145,w).parent=e;p=empty((0,.02*math.cos(i),h));p.parent=e;k=plume_(r,rd,i) if i<4 else link(bpy.data.objects.new('wm',W_[i%4][2].data));k.parent=p;W_.append((e,p,k,r.uniform(0,6.28),e.rotation_euler.copy()))
     def sway(t):
         for e,p,k,w_,b in W_: e.rotation_euler=(b.x+rad(3*math.sin(t*1.5+w_)),b.y+rad(3*math.sin(t*1.2+w_*2)),0);p.rotation_euler=(rad(12*math.sin(t*2.1+w_)),rad(10*math.sin(t*1.7+w_)),0)
     return sway
 def Y():  # black smokers on the sea floor
-    CH,r,_=seafloor();sw=worms(r);area((-1.8,-.4,2.6),(0,2.6,.8),1.0,55,(.35,.75,1));area((2.2,1.4,2.4),(0,2.8,.9),.7,40,(.25,.60,.95));c=cam((0,-2,1),(0,2.6,1.2),46);PL=[Plume(p,13,2.6,(.09,.70),(.020,.022,.026),.92,.42,(.12,0),i) for i,p in enumerate(CH)];pk=[(ball(r.uniform(.003,.007),glow((.5,.8,1),1.2)),r.uniform(-2,2),r.uniform(-.6,3),r.uniform(.1,3.2),r.uniform(0,6)) for _ in range(80)];D=2.85
+    CH,r,_=seafloor();sw=worms(r);area((-1.8,-.4,2.6),(0,2.6,.8),1.0,55,(.35,.75,1));area((2.2,1.4,2.4),(0,2.8,.9),.7,40,(.25,.60,.95));c=cam((0,-2,1),(0,2.6,1.2),46);PL=[Plume(p,13,2.6,(.09,.70),(.11,.105,.10),.80,.42,(.12,0),i) for i,p in enumerate(CH)];pk=[(ball(r.uniform(.003,.007),glow((.5,.8,1),1.2)),r.uniform(-2,2),r.uniform(-.6,3),r.uniform(.1,3.2),r.uniform(0,6)) for _ in range(80)];D=2.85
     def up(t):
         [p.set(t+2) for p in PL];sw(t)
         for o,x,y,z,w in pk: o.location=(x+.08*math.sin(t+w),y,(z+.10*t)%3.2)
         shotcam(c,(.45-.25*t,-1.35+.22*t,1.05),(0,2.7,1.45),t,50,(0,2.5,1.2),.4,0,20);c.data.dof.use_dof=False
     return up,D
 def Z1():  # hot water at the rim
-    CH,r,_=seafloor(0);sw=worms(r,30,((-.75,.75),(1.55,2.15)));area((-1.2,.6,2.2),(0,2.5,1.2),.7,32,(.35,.75,1));area((1.3,1.6,2.0),(0,2.6,1.2),.5,22,(.25,.60,.95));c=cam((0,.6,1),(0,2.6,1.2),40,2,3.2);PL=[Plume(p,14,2.2,(.08,.60),(.020,.022,.026),.92,.45,(.10,0),i) for i,p in enumerate(CH[:3])];bb=[(ball(r.uniform(.004,.009),plain((.5,.7,.8),.05,0,1)),r.uniform(-.45,.45),r.uniform(1.8,2.6),r.uniform(0,1.8),r.uniform(0,6)) for _ in range(40)];D=1.95
+    CH,r,_=seafloor(0);sw=worms(r,30,((-.75,.75),(1.55,2.15)));area((-1.2,.6,2.2),(0,2.5,1.2),.7,32,(.35,.75,1));area((1.3,1.6,2.0),(0,2.6,1.2),.5,22,(.25,.60,.95));c=cam((0,.6,1),(0,2.6,1.2),40,2,3.2);PL=[Plume(p,14,2.2,(.08,.60),(.11,.105,.10),.80,.45,(.10,0),i) for i,p in enumerate(CH[:3])];bb=[(ball(r.uniform(.004,.009),plain((.5,.7,.8),.05,0,1)),r.uniform(-.45,.45),r.uniform(1.8,2.6),r.uniform(0,1.8),r.uniform(0,6)) for _ in range(40)];D=1.95
     def up(t):
         [p.set(t+1) for p in PL];sw(t)
         for o,x,y,z,w in bb: o.location=(x+.02*math.sin(t*6+w),y,(z+.55*t)%1.9)
         shotcam(c,(-.22+.12*t,.45+.10*t,1.35),(0,2.6,1.42),t,44,(0,2.45,1.5),.3,0,21)
     return up,D
 def Z2():  # water stays liquid: camera down among the worms
-    CH,r,_=seafloor(0);sw=worms(r,60,((-1.0,1.0),(.5,1.9)));area((-1.0,-.4,1.6),(0,1.2,.5),.6,16,(.45,.80,1));area((.9,1.9,1.2),(0,1.2,.4),.4,14,(1,.45,.2));c=cam((0,-.4,.5),(0,1.2,.45),36,1.5,2.0);PL=[Plume(p,12,2.2,(.08,.60),(.020,.022,.026),.92,.45,(.10,0),i) for i,p in enumerate(CH[:3])];pk=[(ball(r.uniform(.002,.004),glow((.5,.8,1),1.2)),r.uniform(-.6,.6),r.uniform(-.1,1.6),r.uniform(0,1.2),r.uniform(0,6)) for _ in range(60)];D=2.0
+    CH,r,_=seafloor(0);sw=worms(r,60,((-1.0,1.0),(.5,1.9)));area((-1.0,-.4,1.6),(0,1.2,.5),.6,16,(.45,.80,1));area((.9,1.9,1.2),(0,1.2,.4),.4,14,(1,.45,.2));c=cam((0,-.4,.5),(0,1.2,.45),36,1.5,2.0);PL=[Plume(p,12,2.2,(.08,.60),(.11,.105,.10),.80,.45,(.10,0),i) for i,p in enumerate(CH[:3])];pk=[(ball(r.uniform(.002,.004),glow((.5,.8,1),1.2)),r.uniform(-.6,.6),r.uniform(-.1,1.6),r.uniform(0,1.2),r.uniform(0,6)) for _ in range(60)];D=2.0
     def up(t):
         [p.set(t+1) for p in PL];sw(t)
         for o,x,y,z,w in pk: o.location=(x+.04*math.sin(t+w),y,(z+.06*t)%1.2)
@@ -258,8 +259,8 @@ def Z2():  # water stays liquid: camera down among the worms
     return up,D
 def shrimp(s=1,seed=0):  # pale eyeless vent shrimp, about 5 cm, faces -x; pose(t)
     m,t,p=newmat('shr');T=NT(t);tc=T.n('TexCoord');n=T.n('TexNoise');T.L.new(tc.outputs['Object'],n.inputs[0]);n.inputs['Scale'].default_value=120;T.L.new(T.mix(n.outputs[0],(.50,.42,.38,1),(.82,.74,.68,1)),p.inputs['Base Color']);p.inputs['Roughness'].default_value=.22;p.inputs['Subsurface Weight'].default_value=.35;p.inputs['Subsurface Scale'].default_value=.004;p.inputs['Subsurface Radius'].default_value=(1,.4,.25);p.inputs['Coat Weight'].default_value=.4;e=empty();a=meta([(-.006,0,.001,.0072,1.6,.85,1),(-.014,0,-.0005,.0050,1.6,.8,.9)],m,.0011);a.parent=e;pr=e;J=[]
-    for i in range(6): q=empty((.004 if i==0 else .0052,0,0));q.parent=pr;r_=.0064-.00065*i;k=meta([(.0015,0,0,r_,.72,.80,1)],m,.0010);k.parent=q;J.append(q);pr=q
-    f=empty((.005,0,0));f.parent=pr
+    for i in range(6): q=empty((.002 if i==0 else .0044,0,0));q.parent=pr;r_=.0064-.00065*i;k=meta([(.0010,0,0,r_,.98,.80,1),(.0035,0,-.0003,r_*.86,.8,.80,1)],m,.0010);k.parent=q;J.append(q);pr=q
+    f=empty((.0035,0,0));f.parent=pr
     for y in(-1,0,1): k=ball(1,m,(.0055,y*.0026,0),(.0062,.0020,.0008));k.rotation_euler=(0,0,rad(y*24));k.parent=f
     gl=ball(.0032,plain((.75,.50,.42),.2,0,.8),(-.002,0,.0066),(1.6,.8,.35));gl.parent=e;LG=[]
     for i in range(5):
@@ -287,10 +288,10 @@ def Ab():  # it never saw the sun
     def up(t):
         p(t);e.location=(.012-.004*t,0,1.612+.0012*math.sin(t*3));e.rotation_euler=(0,rad(-4),rad(24+4*math.sin(t)))
         for o,x,y,z,w in pk: o.location=(x+.003*math.sin(t+w),y,z+.004*t)
-        shotcam(c,(-.045+.012*t,-.150,1.632),(-.004,0,1.609),t,26,(-.006,-.005,1.612),.05,0,24)
+        shotcam(c,(-.035+.012*t,-.165,1.632),(.006,0,1.608),t,40,(-.006,-.005,1.612),.05,0,24)
     return up,D
 def Ac():  # Earth, dark and frozen, drifting between the stars
-    stars(2.2,galaxy(8,8,38));sv=(-.75,-.35,.55);sunlight(sv,.85,COLD,14);e=earth(sun=sv,atm=.30,lights=0,ice=.86,clouds=.25);c=cam((0,-6,0),(0,0,0),40);D=3.2
+    stars(2.2,galaxy(8,8,38));sv=(-.75,-.35,.55);sunlight(sv,.85,COLD,14);e=earth(sun=sv,atm=.30,lights=0,ice=.55,clouds=.55);c=cam((0,-6,0),(0,0,0),40);D=3.2
     def up(t): e.rotation_euler=face(-30-5*t,20);e.location=(.05*t,0,.02*t);spacecam(c,(0,-4.6-.85*t,.15),(0,0,-.05),lr(40,42,t/D))
     return up,D
 FN=dict(A=A,B=B,C=C,D=D_,E=E,F=F,G=G,H=H,I1=I1,I2=I2,J=J,K=K,L=L,M=M,N=N,O=O,P1=P1,P2=P2,Q=Q,R=R,S=S,T=T_,U=U,V=V_,W=W,X=X,Y=Y,Z1=Z1,Z2=Z2,Aa=Aa,Ab=Ab,Ac=Ac)
