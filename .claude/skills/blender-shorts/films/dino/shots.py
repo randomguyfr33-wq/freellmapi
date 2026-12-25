@@ -117,7 +117,7 @@ def G3():  # Stegosaurus, long gone by then
     return up,D
 def H1():  # smarter
     sets.desk();wall(5,2.7,paint((.10,.16,.15)),(0,1.9,-1),0);[box(.05+.02*((i*7)%3),.20,.26+.03*((i*5)%4),plain([(.22,.05,.04),(.05,.10,.18),(.20,.15,.05),(.07,.15,.10)][i%4],.7),(-1.1+i*.075,1.72,.76),bev=.004) for i in range(30)];box(2.6,.26,.03,wood(),(0,1.74,.60));e,p=trex(.36,hero=1);e.location=(0,1.28,-.86);HD=trexhead(e);gm=plain((.015,.013,.012),.25,0,1);gl=newmat('gl');gl[2].inputs['Base Color'].default_value=(.9,.95,1,1);gl[2].inputs['Roughness'].default_value=.02;gl[2].inputs['Alpha'].default_value=.05;G=empty((0,-1.12,.335));G.parent=HD;R_=.235
-    for s in(-1,1): t_=tube([(s*.265+R_*math.cos(a),0,R_*math.sin(a)) for a in np.linspace(0,2*math.pi,33)],.022,gm);t_.parent=G;d=cyl(R_*.98,R_*.98,.006,gl[0],(s*.265,0,0),(90,0,0));d.parent=G;tube([(s*.49,0,.05),(s*.47,.30,.08),(s*.40,.62,.02)],.018,gm).parent=G
+    for s in(-1,1): t_=tube([(s*.265+R_*math.cos(a),0,R_*math.sin(a)) for a in np.linspace(0,2*math.pi,33)],.022,gm);t_.parent=G;tube([(s*.49,0,.05),(s*.47,.30,.08),(s*.40,.62,.02)],.018,gm).parent=G
     tube([(-.05,0,.05),(0,-.02,.085),(.05,0,.05)],.022,gm).parent=G;EB=[]
     for s in(-1,1): eb=ball(.120,plain((.86,.80,.62),.12,0,1),(s*.235,-.80,.325));eb.parent=HD;pu=ball(.062,plain((.03,.018,.008),.05,0,1),(s*.235,-.893,.325),(1,.6,1));pu.parent=HD;EB.append((pu,s))
     ld_=land.ground((.10,.08,.045),(.15,.12,.065),6,.01);LD=[land.meta([(s*.235,-.79,.375,.135,1,1,.62)],ld_,.02) for s in(-1,1)];[setattr(o,'parent',HD) for o in LD]
