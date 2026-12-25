@@ -40,12 +40,12 @@ class Fold:  # a sheet that keeps folding in half: pose(n,p) = n folds done, the
             if t>=q+d: n+=1
             elif t>=q: p=sm((t-q)/d);break
         return s.pose(n,p)
-def room(): kitchen();table((0,-.05,0),1.35,.85,.76,wood((.30,.17,.09),(.17,.085,.04),1,.32));area((-1.4,-1.2,2.0),(0,.2,1.0),.9,44,(1,.90,.78));area((1.7,-.9,1.4),(0,.5,1.0),1.4,10,(.8,.9,1));area((.5,1.45,1.9),(0,.3,1.1),1.1,52,(.85,.93,1))
+def room(): kitchen();box(5.2,5,.05,paint((.55,.55,.50)),(0,-.6,2.72),bev=0);table((0,-.05,0),1.35,.85,.76,wood((.30,.17,.09),(.17,.085,.04),1,.32));area((-1.4,-1.2,2.0),(0,.2,1.0),.9,44,(1,.90,.78));area((1.7,-.9,1.4),(0,.5,1.0),1.4,10,(.8,.9,1));area((.5,1.45,1.9),(0,.3,1.1),1.1,52,(.85,.93,1))
 DZ=.76
 def folds_card(txt,loc,rz=0,s=.13,sub='FOLDS'):  # little easel card with the count
-    f=sign('f_'+txt,((txt,300),(sub,120,(150,40,32))),512,512,(238,234,224),(32,34,40));e=empty(loc,(0,0,rz));par([box(s+.008,.007,s+.008,plain((.05,.055,.06),.5),(0,.003,s/2),(-10,0,0),bev=.002),pic(s,s,f,(0,-.0022,s/2),(80,0,0))],e);return e
+    f=sign('f_'+txt+sub.lower(),((txt,300),(sub,120,(150,40,32))),512,512,(238,234,224),(32,34,40));e=empty(loc,(0,0,rz));par([box(s+.008,.007,s+.008,plain((.05,.055,.06),.5),(0,.003,s/2),(-10,0,0),bev=.002),pic(s,s,f,(0,-.0022,s/2),(80,0,0))],e);return e
 class Counter:  # card whose number jumps
-    def __init__(s,vals,loc,rz=0,sz=.13): s.C=[folds_card(str(v),loc,rz,sz,'FOLD' if v==1 else 'FOLDS') for v in vals];s.v=vals;s.z=loc[2]
+    def __init__(s,vals,loc,rz=0,sz=.13,sub='FOLD'): s.C=[folds_card(str(v),loc,rz,sz,sub+'S'*(v!=1)) for v in vals];s.v=vals;s.z=loc[2]
     def show(s,i,d=9): 
         for j,c in enumerate(s.C): hid(c,j!=i)
         c=s.C[i];k=1+.18*math.exp(-d*10);c.scale=(k,k,k)
@@ -57,7 +57,7 @@ def A1():
         r=sm((t-1.0)/.3);hold(h,'L',tip.lerp(V((.08,-.0,DZ+.01)),r)+V((.075,.10,.045)),pole=(1,.4,-.4),fingers=(-.62,-.70,-.30),palm=(-.3,.1,-1));h.curl('L',16,14);hold(h,'R',V((-.20,.13,DZ+.045)),pole=(-1,.4,-.5),fingers=(.70,-.70,-.12),palm=(0,0,-1));h.curl('R',12,10);h.expr({'calm':1,'smile':.5*r},eyebrows_up=.4*r,eye_closure=blink(t,1.0));h.apply();u=t/D;shotcam(c,(lr(-.10,.03,u),lr(-.86,-.76,u),lr(1.38,1.34,u)),(0,.18,lr(1.02,1.05,u)),t,47,V((0,0,DZ)).lerp(face_at(h),sm((t-1.0)/.3)),.7,lr(-2,1,u),71)
     return up,D
 def A2():  # it just keeps going
-    room();lines(.0011);F=Fold(.36,.27,.0009,(0,.0,DZ),14);G=ream(.045,.0338,1,(0,0,DZ),14,None,0);C=Counter([1,2,3,4,5,6,10,20,30,42],(.155,.03,DZ),-14,.105);S=[.05,.24,.42,.58,.73,.87];X=[1.10,1.32,1.52,1.75];c=cam((0,-1,1.4),(0,.3,1.1),40,.6,3.4);D=3.25;area((-.6,-.7,1.6),(0,0,.85),.3,8,(1,.9,.76))
+    room();lines(.0011);F=Fold(.36,.27,.0009,(0,.0,DZ),14);G=ream(.045,.0338,1,(0,0,DZ),14,None,0);C=Counter([1,2,3,4,5,6,10,20,30,42],(.120,.03,DZ),-14,.095);S=[.05,.24,.42,.58,.73,.87];X=[1.10,1.32,1.52,1.75];c=cam((0,-1,1.4),(0,.3,1.1),40,.6,3.4);D=3.25;area((-.6,-.7,1.6),(0,0,.85),.3,8,(1,.9,.76))
     def up(t):
         w,h,T=F.run(t,S,.15);g=t>1.08;[setattr(q,'hide_render',bool(g or q.hide_render)) for q in(F.a,F.b)];G.hide_render=not g;k=sm((t-1.08)/2.0);H=.0576+3.8*max(0,(t-1.08)/2.1)**2.6;G.scale=(1,1,H);
         if g: G.location.z=DZ
@@ -73,32 +73,32 @@ def A3():  # Earth ... Moon
 def B1():  # no, really
     room();h=make('friend');h.rig.location=(-.02,.64,-.42);chair((0,.80,0));g=make('guy');g.rig.location=(-.33,-.60,-.42);g.rig.rotation_euler=(0,0,rad(170));c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.2);D=1.0
     def up(t):
-        h.reset();sit(h);k=sm((t-.05)/.2);h.spine(8+4*k,0,0);h.head(2+6*math.sin(t*13)*max(0,1-t*1.2),0,-9);h.look(0,-4);[ (hold(h,sd,V((-.02+s*.20,.22,DZ+.06)).lerp(V((-.02+s*.24,.10,DZ+.20)),k),pole=(s,.4,-.6),fingers=(s*.2,-.9,.3),palm=(-s*.2,-.1,1)),h.curl(sd,14,6,4)) for sd,s in(('L',1),('R',-1))];h.expr({'smile':.6},eyebrows_up=1.0*k,eye_opened_up=.4*k,mouth_open=.14*talk(t),eye_closure=blink(t,.6));h.apply();g.reset();sit(g);g.spine(4,0,0);g.apply();u=t/D;f=face_at(h);shotcam(c,(lr(.06,.0,u),lr(-.88,-.80,u),1.32),(f.x+.01,f.y,f.z-.10),t,40,f,.8,lr(1,-1,u),74)
+        h.reset();sit(h);k=sm((t-.05)/.2);h.spine(8+4*k,0,0);h.head(2+6*math.sin(t*13)*max(0,1-t*1.2),0,-9);h.look(0,-4);[ (hold(h,sd,V((-.02+s*.18,.20,DZ+.06)).lerp(V((-.02+s*.17,.10,DZ+.24)),k),pole=(s,.4,-.6),fingers=(s*.2,-.9,.3),palm=(-s*.2,-.1,1)),h.curl(sd,14,6,4)) for sd,s in(('L',1),('R',-1))];h.expr({'smile':.6},eyebrows_up=1.0*k,eye_opened_up=.4*k,mouth_open=.14*talk(t),eye_closure=blink(t,.6));h.apply();g.reset();sit(g);g.spine(4,0,0);g.apply();u=t/D;f=face_at(h);shotcam(c,(lr(.06,.0,u),lr(-.88,-.80,u),1.32),(f.x+.01,f.y,f.z-.15),t,43,f,.8,lr(1,-1,u),74)
     return up,D
 def talk(t,a=0,b=9,f=12): return max(0,math.sin(t*f))*(a<t<b)
 def B2():  # one, two, four, eight sheets
-    world((.45,.52,.62),.2);box(3,2,.05,wood((.24,.12,.055),(.12,.055,.025),1,.30),(0,0,-.025));lines(.0026);F=Fold(.30,.22,.0022,(-.01,0,0),-24);C=Counter([1,2,4,8,16],(.118,.075,0),-16,.075);[setattr(q,'name',q.name) for q in C.C];area((-.4,-.5,.6),(0,0,0),.22,4.2,(1,.90,.74));area((.5,.25,.35),(0,0,0),.2,3.0,(.62,.80,1));c=cam((0,-1,1.4),(0,.3,1.1),40,.4,4.5);D=2.35;S=[.20,.62,1.02,1.40]
-    def up(t): w,h,T=F.run(t,S,.24);n=[q+.22 for q in S];i=sum(t>=q for q in n);C.show(i,t-n[i-1] if i else 9);u=t/D;k=sm(t/1.9);shotcam(c,(lr(-.06,.02,k),lr(-.46,-.30,k),lr(.21,.115,k)),(.022,0,lr(.012,.028,k)),t,lr(42,40,k),V((0,-.05,.01)),.2,lr(-3,2,u),75)
+    world((.45,.52,.62),.2);box(3,2,.05,wood((.24,.12,.055),(.12,.055,.025),1,.30),(0,0,-.025));lines(.0026);F=Fold(.30,.22,.0022,(-.01,0,0),-24);C=Counter([1,2,4,8,16],(.098,.085,0),-14,.080,'LAYER');area((-.4,-.5,.6),(0,0,0),.22,4.2,(1,.90,.74));area((.5,.25,.35),(0,0,0),.2,3.0,(.62,.80,1));c=cam((0,-1,1.4),(0,.3,1.1),40,.4,4.5);D=2.35;S=[.20,.62,1.02,1.40]
+    def up(t): w,h,T=F.run(t,S,.24);n=[q+.22 for q in S];i=sum(t>=q for q in n);C.show(i,t-n[i-1] if i else 9);u=t/D;k=sm(t/1.9);shotcam(c,(lr(-.05,.02,k),lr(-.66,-.40,k),lr(.33,.165,k)),(.026,0,lr(.020,.030,k)),t,lr(40,38,k),V((0,-.05,.01)),.2,lr(-3,2,u),75)
     return up,D
 class SheetCounter(Counter): pass
 def C1():  # seven folds: a small notebook
     desk();lines(.0008);G=ream(.105,.074,.0128,(-.062,-.02,0),12);nb=empty((.068,-.01,0),(0,0,-9));cv=plain((.05,.16,.22),.55);par([box(.100,.140,.0012,cv,(0,0,.0007),bev=.0004),ream(.096,.136,.0104,(0,0,.0013)),box(.100,.140,.0012,cv,(0,0,.0122),bev=.0004),box(.0016,.140,.0128,cv,(-.0502,0,.0064),bev=.0004),box(.006,.1405,.0008,plain((.5,.06,.04),.5),(.036,0,.0131),bev=0)],nb);folds_card('7',(-.02,.105,0),6,.085);area((-.4,-.45,.6),(0,0,0),.22,4.4,(1,.90,.74));area((.5,.2,.35),(0,0,0),.2,2.6,(.62,.80,1));c=cam((0,-1,1.4),(0,.3,1.1),40,.4,5);D=3.45;d=[];
     def up(t):
-        k=1-(1-cl((t-.05)/.30))**2;G.location=(-.062,-.02,.12*(1-k));q=1-(1-cl((t-1.25)/.32))**2;nb.location=(.068+.10*(1-q),-.01,.10*(1-q));nb.rotation_euler=(0,rad(-30*(1-q)),rad(-9));hid(nb,t<1.25);u=t/D;r=sm((t-1.7)/1.2);shotcam(c,(lr(-.09,.03,u),lr(-.36,-.27,r),lr(.17,.040,r)),(0,.0,lr(.030,.020,r)),t,lr(42,38,r),V((0,-.06,.01)),.2+.5*math.exp(-abs(t-.36)*12)+.4*math.exp(-abs(t-1.57)*12),lr(-3,1,u),76)
+        k=1-(1-cl((t-.05)/.30))**2;G.location=(-.062,-.02,.12*(1-k));q=1-(1-cl((t-1.25)/.32))**2;nb.location=(.068+.10*(1-q),-.01,.10*(1-q));nb.rotation_euler=(0,rad(-30*(1-q)),rad(-9));hid(nb,t<1.25);u=t/D;r=sm((t-1.7)/1.2);shotcam(c,(lr(-.09,.03,u),lr(-.52,-.42,r),lr(.23,.060,r)),(0,.0,lr(.034,.028,r)),t,lr(42,38,r),V((0,-.06,.01)),.2+.5*math.exp(-abs(t-.36)*12)+.4*math.exp(-abs(t-1.57)*12),lr(-3,1,u),76)
     return up,D
 def D1():  # stuck
-    room();h=make('guy');h.rig.location=(0,.64,-.42);chair((0,.80,0));lines(.0015);A=ream(.105,.09,.016,(0,0,0),0);B=ream(.105,.09,.016,(0,0,0),0);folds_card('7',(.20,.10,DZ),-16,.12);c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.6);D=2.2
+    room();h=make('guy');h.rig.location=(0,.64,-.42);chair((0,.80,0));lines(.0015);A=ream(.105,.09,.016,(0,0,0),0);B=ream(.105,.09,.016,(0,0,0),0);folds_card('7',(.150,.06,DZ),-14,.11);c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.6);D=2.2
     def up(t):
-        h.reset();sit(h);e=.5+.5*math.sin(t*3.2);w=math.sin(t*37)*.0035+math.sin(t*23)*.002;h.spine(13+3*e,2*math.sin(t*3),0);h.head(8,3*math.sin(t*3),0);h.look(6,0);a=lr(52,72,e);p=V((w,.10,1.045));A.location=p+V((-.004,0,0));B.location=p+V((.004,0,0));A.rotation_euler=(0,rad(-(90-a)+180),0);B.rotation_euler=(0,rad((90-a)),0)
+        h.reset();sit(h);e=.5+.5*math.sin(t*3.2);w=math.sin(t*37)*.0035+math.sin(t*23)*.002;h.spine(13+3*e,2*math.sin(t*3),0);h.head(8,3*math.sin(t*3),0);h.look(6,0);a=lr(52,72,e);p=V((w,.03,.955));A.location=p+V((-.004,0,0));B.location=p+V((.004,0,0));A.rotation_euler=(0,rad(-(90-a)+180),0);B.rotation_euler=(0,rad((90-a)),0)
         ca,sa=math.cos(rad(90-a)),math.sin(rad(90-a))
         A.rotation_euler=(rad(90),0,0) if False else (0,rad(90+(90-a)),0);B.rotation_euler=(0,rad(-(90+(90-a))),0);A.location=p+V((-.055*sa-.010,0,.052*ca));B.location=p+V((.055*sa+.010,0,.052*ca))
         for sd,s in(('L',1),('R',-1)): hold(h,sd,p+V((s*(.055*sa+.075),.085,.030)),pole=(s,.4,-.5),fingers=(-s*.35,-.80,.35),palm=(-s*.95,-.15,-.1));h.curl(sd,22,20)
-        h.expr({'angry':1.0},mouth_retraction=.7,mouth_parling=.8,eye_closure=.35+.25*e,nose_compression=.5);h.apply();u=t/D;f=face_at(h);shotcam(c,(lr(.10,-.05,u),lr(-.80,-.70,u),1.26),(0,.25,lr(1.14,1.16,u)),t,43,f,1.0,lr(2,-1,u)+math.sin(t*11)*.4,77)
+        h.expr({'angry':1.0},mouth_retraction=.7,mouth_parling=.8,eye_closure=.35+.25*e,nose_compression=.5);h.apply();u=t/D;f=face_at(h);shotcam(c,(lr(.10,-.05,u),lr(-.80,-.70,u),1.26),(0,.25,lr(1.06,1.08,u)),t,45,f,1.0,lr(2,-1,u)+math.sin(t*11)*.4,77)
     return up,D
 def D2():  # go on, try it
     room();h=make('guy');h.rig.location=(0,.64,-.42);chair((0,.80,0));o=note(white_tex(),.21,.297,bend=.006);c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.2);D=1.25
     def up(t):
-        h.reset();sit(h);k=sm(t/.35);h.spine(8+6*k,0,0);h.head(-1,5*k,-6);h.look(0,2);w=V((-.10,.12,1.06)).lerp(V((-.045,-.17,1.10)),k);hold(h,'R',w,pole=(-1,.4,-.7),fingers=(.25,-1,.10),palm=(.75,.1,-.65));h.curl('R',22,22);o.location=w+V((.045,-.215,.055));o.rotation_euler=(rad(66),rad(-3),rad(-6));hold(h,'L',(.22,.20,DZ+.05),pole=(1,.5,-.5),fingers=(-.8,-.6,-.05),palm=(0,0,-1));h.curl('L',18,10);h.expr({'smile':1.0},eyebrows_up=.6*k,mouth_open=.12*talk(t,0,1.0));h.apply();u=t/D;f=face_at(h);shotcam(c,(lr(.10,.04,u),-.92,1.30),(.015,.2,1.15),t,45,f,.7,lr(-1,1,u),78)
+        h.reset();sit(h);k=sm(t/.35);h.spine(8+6*k,0,0);h.head(-1,5*k,-6);h.look(0,2);w=V((-.12,.14,.98)).lerp(V((-.085,-.07,1.00)),k);hold(h,'R',w,pole=(-1,.4,-.7),fingers=(.45,-.9,-.10),palm=(.45,.1,-.9));h.curl('R',22,22);o.location=w+V((.105,-.120,-.012));o.rotation_euler=(rad(28),rad(-4),rad(-8));hold(h,'L',(.22,.20,DZ+.05),pole=(1,.5,-.5),fingers=(-.8,-.6,-.05),palm=(0,0,-1));h.curl('L',18,10);h.expr({'smile':1.0},eyebrows_up=.6*k,mouth_open=.12*talk(t,0,1.0));h.apply();u=t/D;f=face_at(h);shotcam(c,(lr(.10,.04,u),-.92,1.30),(.015,.2,1.15),t,45,f,.7,lr(-1,1,u),78)
     return up,D
 def white_tex():
     f=MY+'white.png'
@@ -110,7 +110,7 @@ def E():  # fourteen folds: as tall as you
     def up(t):
         i=sum(t>=q for q in S);d=t-S[i-1] if i else 9;z=lambda n:.0128*2**n;H=lr(z(max(0,i-1)),z(i),sm(d/.15)) if i else z(0);H=min(H,1.64);G.scale=(1+.03*math.exp(-d*9),1,H);C.show(i,d);h.reset();h.stand();top=H;f=face_at(h);k=sm((t-1.55)/.35);h.head(lr(lr(24,0,sm(H/1.5)),-2,k),0,lr(32,30,k)*(1-.5*sm((t-2.6)/.3)));h.spine(3-5*k,0,0);h.look(0,12)
         if k>0: q=V(h.rig.location)+h.rig.rotation_euler.to_matrix()@h.fk('wrist.R')[1];hold(h,'R',q.lerp(V((-.13,-1.10,1.70)),k),pole=(-.6,.5,-.4),fingers=(-1,-.15,-.05),palm=(0,0,-1));h.curl('R',6,4)
-        h.expr({'shock':.8*sm((H-.4)/.6)*(1-k),'smile':.8*k},eyebrows_up=.4,mouth_open=.10);h.apply();u=t/D;r=sm(t/1.5);shotcam(c,(lr(-.15,.10,u),lr(-3.4,-3.9,r),lr(.70,1.15,r)),(-.03,-.95,lr(.62,.95,r)),t,51,(0,-.95,1.2),.9+1.5*math.exp(-d*10),lr(-2,1,u),79)
+        h.expr({'shock':.8*sm((H-.4)/.6)*(1-k),'smile':.8*k},eyebrows_up=.4,mouth_open=.10);h.apply();u=t/D;r=sm(t/1.5);shotcam(c,(lr(-.15,.10,u),lr(-3.8,-4.0,r),lr(.90,1.15,r)),(-.03,-.95,lr(.86,.95,r)),t,51,(0,-.95,1.2),.9+1.5*math.exp(-d*10),lr(-2,1,u),79)
     return up,D
 def F():  # seventeen: taller than a house
     sky(40,-142,sun=3.6);y=street(90);hy=y+6;z=.10;house((0,hy,0));house((-15,hy,0),0,(.55,.42,.28),(.16,.08,.06),(.06,.12,.20),flip=-1);house((15.5,hy,0),0,(.30,.38,.42),flip=-1);box(90,6,z,soil(),(0,y+3,z/2),bev=0);lawn(-9,9,y,hy,z,150,(0,y,9),skip=(-2.28,-.92,y,hy));box(1.3,6,.05,bricks('path',(.40,.36,.31),(.50,.45,.39),(.20,.20,.18),.42,.21,.012,.9,.5,.012,'Object'),(-1.6,y+3,z+.0),bev=.01);treeline(hy+22);tree((-6.6,y+2,0),6.5,2.2,seed=1);tree((8.6,y+2.2,0),6,2.1,seed=4);hedge((3.5,hy-.7,z),3.3)
@@ -145,12 +145,12 @@ def everest(z0=0,s=1.0):  # snow mountain; 1 unit = 100 m, top at 88.5
         r=np.hypot(X,Y*1.05);w=np.arctan2(Y,X);rd=1-np.abs(LD.fbm(X/42,Y/42,6,3))*1.1;b=np.clip(1-r/190,0,1);pk=88.5*np.clip(1-r/(88+16*np.cos(3*w+.6)),0,1)**.92;m2=58*np.clip(1-np.hypot(X-74,Y-34)/70,0,1)+52*np.clip(1-np.hypot(X+88,Y-20)/76,0,1)+46*np.clip(1-np.hypot(X+20,Y-110)/90,0,1);h=np.maximum(pk,m2)+15*(rd-.55)*np.clip(r/22,.05,1)*b**.3+5*LD.fbm(X/9,Y/9,5,8)*np.clip(r/16,.04,1);return h+z0
     m,t,b=newmat('ev');T=SP_.NT(t);g=T.n('NewGeometry');sx=T.n('SeparateXYZ');T.L.new(g.outputs['Normal'],sx.inputs[0]);tc=T.n('TexCoord');n=T.n('TexNoise');T.L.new(tc.outputs['Object'],n.inputs[0]);n.inputs['Scale'].default_value=.22;n.inputs['Detail'].default_value=9;n.inputs['Roughness'].default_value=.7;k=T.ss(T.m('ADD',sx.outputs[2],T.m('MULTIPLY',T.m('SUBTRACT',n.outputs[0],.5),.55)),.50,.64);T.L.new(T.mix(k,(.055,.052,.055,1),(.80,.85,.93,1)),b.inputs['Base Color']);b.inputs['Roughness'].default_value=.85;bp=T.n('Bump');bp.inputs['Strength'].default_value=.7;bp.inputs['Distance'].default_value=.9;T.L.new(n.outputs[0],bp.inputs['Height']);T.L.new(bp.outputs[0],b.inputs['Normal']);return LD.grid(-230,230,-150,260,520,460,f,m)
 def H():  # twenty-seven: higher than Everest
-    sky(28,-130,sun=4.0,clouds=0);everest();N_.cloudsea(18,1800,16,6,(.62,.74,.92),(300,1500));lines(.9);G=ream(13,11,1,(40,-46,0),24);c=cam((0,-1,1.4),(0,.3,1.1),40,2,22);c.data.clip_end=30000;J_=N_.jet((0,0,0),.055);D=3.7
+    sky(28,-130,sun=4.0,clouds=0);everest();N_.cloudsea(18,14000,16,6,(.62,.74,.92),(300,2600),760,.05,3.0);lines(5);G=ream(13,11,1,(40,-46,0),24);c=cam((0,-1,1.4),(0,.3,1.1),40,2,22);c.data.clip_end=30000;J_=N_.jet((0,0,0),.055);D=3.7
     def up(t): k=sm((t-.15)/2.3);H=lr(30,134,k);G.scale=(1,1,H);J_.location=(lr(95,-70,t/D),-80,112);J_.rotation_euler=(0,0,rad(-90));u=t/D;a=rad(lr(-20,8,u));r=lr(250,330,sm(u));shotcam(c,(r*math.sin(a),-r*math.cos(a),lr(64,104,sm(u))),(10,0,lr(62,84,sm(u))),t,46,None,0,lr(-3,1,u),83)
     return up,D
 def I():  # thirty folds: space
     s=V((-.70,-.35,.42)).normalized();SP_.stars(1.2,SP_.galaxy(15,30,40));R=63.7;e=SP_.earth(R,(0,0,-R),s,seg=512);e.rotation_euler=(rad(-52),0,rad(40));SP_.sunlight(s,4.6);lines(.028);G=ream(.36,.30,1,(0,0,-.1),24);c=cam((0,-1,1.4),(0,.3,1.1),40,2,22);c.data.clip_end=900;D=2.8
-    def up(t): k=sm((t-.05)/1.7);H=lr(.4,3.2,k);G.scale=(1,1,H);u=t/D;shotcam(c,(lr(-1.5,.7,u),lr(-6.2,-6.8,u),lr(1.2,3.6,sm(u))),(0,0,lr(.9,2.1,sm(u))),t,52,None,0,lr(-9,2,u),84)
+    def up(t): k=sm((t-.05)/1.7);H=lr(.4,3.2,k);G.scale=(1,1,H);u=t/D;shotcam(c,(lr(-1.5,.7,u),lr(-6.4,-6.8,u),lr(2.5,3.7,sm(u))),(0,0,lr(.8,2.1,sm(u))),t,52,None,0,lr(-9,2,u),84)
     return up,D
 def J():  # one thin sheet
     room();h=make('guy');h.rig.location=(0,.64,-.42);o=note(white_tex(),.21,.297,bend=.004,n=30);m=o.data.materials[0];b=m.node_tree.nodes['Principled BSDF'];b.inputs['Transmission Weight'].default_value=0;b.inputs['Subsurface Weight'].default_value=.0;c=cam((0,-1,1.4),(0,.3,1.1),40,.5,2.6);D=3.75

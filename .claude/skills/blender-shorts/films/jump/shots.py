@@ -58,7 +58,7 @@ def usmap():
         slab(L,.030,M[(i*7)%4],None,0,.0022)
     ri=S['Rhode Island'];a=np.concatenate(ri);ct=a.mean(0);R=slab(ri,.030,plain((.72,.05,.035),.45,0,.3),None,0,.0008,ct);area((-2.6,-3.0,3.6),(1.5,.4,0),1.0,330,(1,.92,.80));area((3.6,1.6,2.4),(1.7,.5,0),.8,150,(.62,.78,1));return R,ct
 def C1():  # planes from everywhere
-    sky(30,-150,sun=3.6,clouds=0);N_.cloudsea(-40,1800,30,5,(.72,.82,.95),(300,1500));J_=N_.jet();N_.merge(J_) if False else None;K=[q for q in bpy.data.objects if q.parent==J_];E_=[J_];r=np.random.default_rng(4)
+    sky(30,-150,sun=3.6,clouds=0);N_.cloudsea(-40,14000,30,5,(.72,.82,.95),(300,2600),760,.05,3.0);J_=N_.jet();N_.merge(J_) if False else None;K=[q for q in bpy.data.objects if q.parent==J_];E_=[J_];r=np.random.default_rng(4)
     for i in range(11):
         e=empty();E_.append(e)
         for q in K: n=link(bpy.data.objects.new('j',q.data));n.matrix_local=q.matrix_local;n.parent=e;[n.modifiers.new(m.name,m.type) for m in []]

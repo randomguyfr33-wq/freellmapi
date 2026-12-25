@@ -224,10 +224,10 @@ def sheet(f,nx,ny,mat,smooth=True):  # f(u,v) arrays 0..1 -> x,y,z
 def samp(a,x,y):
     from scipy.ndimage import map_coordinates as mc
     h,w=a.shape;x=np.asarray(x,float);y=np.asarray(y,float);r=mc(a,[np.atleast_1d(y*h),np.atleast_1d(x*w)],order=1,mode='grid-wrap');return r if x.ndim else r[0]
-def cloudsea(z=-40,size=900,h=26,seed=4,hz=(.80,.88,1.0),d=(120,480),n=420):
+def cloudsea(z=-40,size=900,h=26,seed=4,hz=(.80,.88,1.0),d=(120,480),n=420,lin=.22,pw=1.9):  # lin keeps the middle cells wide: without it a crease runs through the centre
     A=fbm(1024,1024,seed,beta=2.1);B=1-np.abs(fbm(1024,1024,seed+1,beta=1.7)-.5)*3.2;C=1-np.abs(fbm(1024,1024,seed+2,beta=1.4)-.5)*2.4
     m,t,b=newmat('cl');b.inputs['Base Color'].default_value=(.93,.94,.96,1);b.inputs['Roughness'].default_value=1;b.inputs['Specular IOR Level'].default_value=0;b.inputs['Emission Color'].default_value=(.62,.74,.95,1);b.inputs['Emission Strength'].default_value=.22;haze(m,hz,*d)
-    def f(U,W_): r=U*2-1;q=W_*2-1;X=np.sign(r)*np.abs(r)**1.6*size;Y=np.sign(q)*np.abs(q)**1.6*size;a=samp(A,X/700,Y/700);k=np.clip((a-.33)*3.2,0,1);return X,Y,z+h*(k*(.45+.75*samp(B,X/260,Y/260))+.32*k*samp(C,X/90,Y/90))
+    def f(U,W_): r=U*2-1;q=W_*2-1;g=lambda v:np.sign(v)*(lin*np.abs(v)+(1-lin)*np.abs(v)**pw)*size;X=g(r);Y=g(q);a=samp(A,X/700,Y/700);k=np.clip((a-.33)*3.2,0,1);return X,Y,z+h*(k*(.45+.75*samp(B,X/260,Y/260))+.32*k*samp(C,X/90,Y/90))
     return sheet(f,n,n,m)
 @once
 def asphalt():
