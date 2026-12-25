@@ -1,0 +1,31 @@
+# spoken text; caption chunks split by |  (spoken~shown)
+L=["What if you could|drive your car|straight up|into space?",
+"Let's go,|sixty miles an hour.~60 miles an hour.",
+"Windows up.|Snacks ready.|And let's pretend|the engine works.",
+"After about|seven minutes,~7 minutes,|you're as high|as a passenger jet.",
+"Five minutes later,~5 minutes later,|the air is so thin,|your spit|would start to boil.|So keep those|windows up.",
+"After about one hour,~After about 1 hour,|you're in space.|Seriously.|It's only|sixty-two miles up.~62 miles up.",
+"For some people,|space is closer|than the beach.",
+"Four hours up,~4 hours up,|you could wave|at the Space Station.",
+"Now keep driving.|Day and night,|no breaks.|The Moon takes about|five and a half months.",
+"And at thirty miles~And at 30 miles|a gallon,|you'd burn about|eight thousand gallons~8,000 gallons|of gas.",
+"The Sun?|Around a hundred and seventy-seven years.~Around 177 years.",
+"So your|great-great-grandkids|would have to|finish the trip.",
+"And the nearest star|after the Sun?|About|forty-seven million years.~47 million years.|With no|bathroom stops.",
+"Space isn't far away.|Everything in it is."]
+# the same words, directed for the voice
+ACTED=[
+'[excited] What if you could DRIVE your car STRAIGHT up into SPACE?!',
+"[excited] Let's GO, SIXTY miles an HOUR!",
+"[happy] Windows UP! SNACKS ready! And let's PRETEND the engine WORKS!",
+"[excited] After about SEVEN minutes, you're as HIGH as a PASSENGER JET!",
+'[surprised] FIVE minutes later, the air is so THIN, your SPIT would start to BOIL! So KEEP those windows UP!',
+"[amazed] After about ONE hour, you're in SPACE! SERIOUSLY! It's only SIXTY-two miles UP!",
+'[surprised] For some PEOPLE, SPACE is CLOSER than the BEACH!',
+'[excited] FOUR hours up, you could WAVE at the SPACE Station!',
+'[excited] Now KEEP driving! DAY and NIGHT, no BREAKS! The MOON takes about FIVE and a half MONTHS!',
+"[surprised] And at THIRTY miles a gallon, you'd burn about EIGHT THOUSAND gallons of GAS!",
+'[excited] The SUN? Around a HUNDRED and seventy-seven YEARS!',
+'[laughing] So your GREAT-great-GRANDKIDS would have to FINISH the trip!',
+'[amazed] And the NEAREST star AFTER the Sun? About FORTY-seven MILLION years! With NO BATHROOM stops!',
+"[excited] Space isn't FAR away! EVERYTHING in it IS!"]
