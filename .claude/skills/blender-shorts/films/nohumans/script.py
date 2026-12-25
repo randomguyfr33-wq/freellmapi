@@ -16,6 +16,7 @@ L=["What if every human|vanished right now?",
 "But one thing|keeps going.|A small spacecraft|called Voyager,",
 "carrying music|and hellos|in fifty-five languages.~in 55 languages.",
 "The last sound of us,|floating|between the stars."]
+TAKE={6:1}  # the first take says "starts them out"
 ACTED=[
 '[excited] What if EVERY human VANISHED right NOW?!',
 '[surprised] For a MOMENT, everything keeps RUNNING!',

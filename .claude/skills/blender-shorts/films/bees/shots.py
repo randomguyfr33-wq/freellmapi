@@ -168,7 +168,7 @@ def L1():  # farmers up in the pear trees
     h=make('farmer');lz=.78;wd=wood((.45,.33,.20),(.30,.21,.12),2,.7,'Z');L_=empty((0,.16,0),(-8,0,0));par([box(.05,.06,2.4,wd,(s*.23,0,1.2)) for s in(-1,1)]+[box(.44,.05,.035,wd,(0,0,.27+.28*i)) for i in range(8)],L_);h.rig.location=(0,-.02,lz);st=cyl(.007,.007,.62,wood((.5,.38,.2),(.4,.28,.14),3,.5,'Z'),(0,0,0));tip=ball(.016,plain((.85,.75,.5),.9),(0,0,0),(1,1,1.7));area((-1.8,-2.2,2.8),(0,0,2.0),1.2,90,(1,.92,.8));c=cam((0,-3,1.8),(0,0,1.8),40,2.6,3.6);D=2.65
     def up(t):
         w=math.sin(t*7);h.reset();h.stand();h.spine(-2,0,-10);h.head(-10,0,-16);h.look(-4,-4);hp=V((-.34,-.22,1.48+.02*w));hold(h,'R',V((-.32,-.20,1.45+lz-.0+.02*w)),pole=(-1,.3,-.5),fingers=(-.35,-.35,.85),palm=(.3,-.8,-.2));h.curl('R',62,36);a=V((-.32,-.26,1.52+lz+.02*w));d=V((-.50+.05*w,.30,.80)).normalized()
-        d=V((.55+.05*w,.30,.78)).normalized();st.location=a+d*.18;st.rotation_euler=d.to_track_quat('Z','Y').to_euler();tip.location=a+d*.50;tip.rotation_euler=st.rotation_euler;hold(h,'L',V((.25,.10,1.18+lz)),pole=(1,.3,-.5),fingers=(-.2,.6,.4),palm=(-.6,.3,-.5));h.curl('L',50,30);h.expr({'calm':1},eyebrows_up=.2,eye_closure=blink(t,1.2));h.apply();shotcam(c,(-.75+.12*t,-2.15+.08*t,1.95),(.10,.1,2.12),t,52,face_at(h),.8,0,15)
+        d=V((.55+.05*w,.30,.78)).normalized();st.location=a+d*.18;st.rotation_euler=d.to_track_quat('Z','Y').to_euler();tip.location=a+d*.50;tip.rotation_euler=st.rotation_euler;hold(h,'L',V((.29,-.03,.93+lz)),pole=(.6,1,-.3),fingers=(-.05,-.2,-1),palm=(-1,.1,0));h.curl('L',22,14);h.expr({'calm':1},eyebrows_up=.2,eye_closure=blink(t,1.2));h.apply();shotcam(c,(-.75+.12*t,-2.15+.08*t,1.95),(.10,.1,2.12),t,52,face_at(h),.8,0,15)
     return up,D
 def L2():  # by hand, with a little brush
     orchard_bg();o,F=bough(5,27,.15);h=make('farmer');h.rig.location=(-.42,.30,-1.36);h.rig.rotation_euler=(0,0,rad(38));br=par([cyl(.0032,.0045,.17,wood((.55,.34,.14),(.4,.22,.08),3,.4,'Z'),(0,0,.115)),cyl(.0048,.0040,.026,plain((.75,.62,.3),.25,1),(0,0,.022)),lathe([(0,-.024),(.0022,-.018),(.0050,-.004),(.0046,.010),(0,.012)],plain((.75,.62,.42),.9))],empty());area((-.4,-.5,.5),(0,0,.03),.3,8,(1,.92,.82));c=cam((0,-.5,.1),(0,0,.03),36,.5,3.4);D=3.05;pm=plain((.95,.65,.12),.8);rn=np.random.default_rng(3);G=[(ball(.0007,pm),rn.uniform(0,2.6),V(rn.normal(0,1,3))) for _ in range(60)]
@@ -220,7 +220,7 @@ def O3():  # corn
     def up(t): shotcam(c,(.17-.05*t,-.40+.02*t,.22),(.005,0,.045),t,37,(.02,-.03,.05),.2,-3+2*t,22)
     return up,D
 def P1():  # wild plants suffer
-    land.daysky(22,150,.13,2.8,.75);land.far((.17,.16,.07),0);gm=land.grassmat((.07,.10,.025),(.22,.19,.07));rn=np.random.default_rng(1);land.blades(np.stack([rn.uniform(-2.4,2.4,15000),rn.uniform(.1,7,15000),np.zeros(15000)],1),.16,gm,.004);F=flowersin(150,3,1.6,.25,5.0);[setattr(e,'scale',e.scale*1.6) for e in F];w=[m.node_tree.nodes['wilt'] for m in bpy.data.materials if m.name.startswith('pet')];R0=[(e.rotation_euler.copy(),e.scale.copy(),e.location.copy()) for e in F];area((-1,-1,1.4),(0,.8,.2),.8,14,(1,.9,.75));c=cam((0,-.5,.5),(0,1,.2),40,1,3.2);D=2.25
+    land.daysky(22,150,.13,2.8,.75);land.far((.17,.16,.07),0);[land.tree((x,y,0),h_,i,leaves=2600) for i,(x,y,h_) in enumerate(((-9,24,5),(-5.5,20,4),(-2,27,5.5),(1.5,22,4),(4.5,26,5.5),(8,21,4.5),(-13,28,6),(12,28,6)))];gm=land.grassmat((.07,.10,.025),(.22,.19,.07));rn=np.random.default_rng(1);land.blades(np.stack([rn.uniform(-2.4,2.4,15000),rn.uniform(.1,7,15000),np.zeros(15000)],1),.16,gm,.004);F=flowersin(150,3,1.6,.25,5.0);[setattr(e,'scale',e.scale*1.6) for e in F];w=[m.node_tree.nodes['wilt'] for m in bpy.data.materials if m.name.startswith('pet')];R0=[(e.rotation_euler.copy(),e.scale.copy(),e.location.copy()) for e in F];area((-1,-1,1.4),(0,.8,.2),.8,14,(1,.9,.75));c=cam((0,-.5,.5),(0,1,.2),40,1,3.2);D=2.25
     def up(t):
         k=sm((t-.3)/1.4)
         for x in w: x.outputs[0].default_value=.95*k
@@ -278,7 +278,7 @@ def R_():  # most never make honey: a bee living alone in a hole in the wood
 def spoonset(k):
     world((.32,.36,.42),.20);box(500,400,8,wood((.24,.13,.065),(.13,.065,.03),.009,.35),(0,60,-4));area((-70,-80,110),(0,0,6),50,150000,(1,.88,.70));area((90,70,80),(0,0,6),45,150000,(.6,.8,1))
     m=plain((.78,.79,.81),.14,1);n=40;v=[];F=[]   # teaspoon: bowl 40 x 27 mm, handle to +x
-    pr=lambda u:13.5*math.sin(math.pi*min(1,.02+u*.98)**.82)**.62
+    pr=lambda u:13.5*math.sqrt(max(0,1-(2*u-1)**2))*(1-.10*(2*u-1))
     for i in range(n+1):
         u=i/n;w=max(.25,pr(u))
         for j in range(17): s=j/8-1;v.append((-20+40*u,s*w,6.2-6.0*(1-s*s)*(w/13.5)**1.0))
@@ -288,7 +288,7 @@ def spoonset(k):
     ho=honeymat();dr=ball(1,ho,(0,0,.9),(4.1,3.9,1.5));return dr,ho
 def S1():  # one bee, one life
     dr,ho=spoonset(0);b,D=bee(1,1.2,pose='sit',pollen=0);D['wings'].still(52,14,0);b.location=(-7,-24,3.1);b.rotation_euler=(0,0,rad(-150+62));c=cam((0,-90,40),(0,0,5),36,100,12);T_=2.2
-    def up(t): D['head'].rotation_euler=(rad(-6+5*math.sin(t*8)),0,rad(10*math.sin(t*3)));k=sm(t/T_);dr.scale=[1e-3]*3;p=V((lr(-22,-9,k),-24,3.1+.12*math.sin(t*30)));b.location=p;b.rotation_euler=(0,0,rad(90));shotcam(c,(p.x+26,-62,22),(p.x+5,-14,5),t,42,p+V((3,0,2)),10,0,29)
+    def up(t): D['head'].rotation_euler=(rad(-6+5*math.sin(t*8)),0,rad(10*math.sin(t*3)));k=sm(t/T_);dr.scale=[1e-3]*3;p=V((lr(-22,-9,k),-24,3.1+.12*math.sin(t*30)));b.location=p;b.rotation_euler=(0,0,rad(90));shotcam(c,(p.x+24,-66,24),(p.x+9,-12,5),t,46,p+V((3,0,2)),10,0,29)
     return up,T_
 def S2():  # a twelfth of a teaspoon
     dr,ho=spoonset(1);b,D=bee(1,1.1,pose='sit',pollen=0);D['wings'].still(52,14,0);b.location=(-27,-13,3.1);b.rotation_euler=(0,0,rad(118));f=ball(1,ho,(0,0,40),(1.5,1.5,1.9));c=cam((0,-90,40),(0,0,5),36,100,14);T_=3.1
