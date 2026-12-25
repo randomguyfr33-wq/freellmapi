@@ -53,16 +53,16 @@ def minihole(r=.12,loc=(0,0,0),tilt=(12,-14,0),p=2.2):  # a small stage-prop bla
     def set_(t): o.rotation_euler=(base.to_matrix()@Matrix.Rotation(t*2.4,3,'Z')).to_euler()
     return e,set_,l
 def F():  # shopping for a black hole
-    RG.study();h=make('guy');h.rig.location=(0,.55,0);c=cam((0,-1.6,1.4),(0,.4,1.2),48,2,3.4);wd=wood((.26,.15,.07),(.14,.07,.035),1,.35);box(1.7,.42,.06,wd,(0,-.02,.92),bev=.01);[box(.06,.36,.90,wd,(x,-.02,.45)) for x in(-.78,.78)];M=[minihole(q,(x,-.02,z),(14,-10,0),2.0) for q,x,z in((.030,-.30,1.08),(.098,.31,1.22))];[cyl(.05+.05*i,.07+.05*i,.05,plain((.05,.05,.055),.3,.6),(x,-.02,.975)) for i,x in enumerate((-.30,.31))]
+    RG.study();h=make('guy');h.rig.location=(0,.55,0);c=cam((0,-1.6,1.4),(0,.4,1.2),48,2,3.4);wd=wood((.26,.15,.07),(.14,.07,.035),1,.35);box(1.7,.42,.06,wd,(0,-.02,.92),bev=.01);[box(.06,.36,.90,wd,(x,-.02,.45)) for x in(-.78,.78)];M=[minihole(q,(x,-.02,z),(14,-10,0),2.0) for q,x,z in((.030,-.30,1.08),(.085,.30,1.20))];[cyl(.05+.05*i,.07+.05*i,.05,plain((.05,.05,.055),.3,.6),(x,-.02,.975)) for i,x in enumerate((-.30,.31))]
     for x,s,f in((-.30,'SMALL','bh_s.png'),(.31,'GIANT','bh_g.png')): par([box(.25,.012,.085,plain((.60,.58,.52),.6),(0,.008,0)),pic(.24,.075,MO.sign(f,s,(620,190),(238,230,210),(40,34,30),120),(0,0,0))],empty((x,-.225,.915),(-12,0,0)))
     area((-1.4,-1.3,2.1),(0,.4,1.3),.8,30,(1,.90,.76));area((1.5,-.4,1.9),(0,.5,1.3),.5,12,COLD);D=2.0
     def up(t):
-        n=sm((t-.75)/.35);[m[1](t) for m in M];h.reset();h.stand();h.spine(9,0,lr(6,-6,n));h.head(9,lr(-5,5,n),lr(-22,20,n));h.look(9,lr(-8,8,n));f=face_at(h);hold(h,'R',f+V((-.02,-.055,-.150)),pole=(-1,.0,-.9),fingers=(.45,-.05,.9),palm=(.4,.88,-.1));h.curl('R',52,24,each=[14,60,66,68]);h.expr({'confused':.7,'calm':.4},eyebrows_up=.3*n,eye_closure=blink(t,.72));h.apply();shotcam(c,(.12-.08*t,-1.50+.08*t,1.46),(0,.2,1.27),t,48,(0,.1,1.3),.6,0,1)
+        n=sm((t-.75)/.35);[m[1](t) for m in M];h.reset();h.stand();h.spine(9,0,lr(6,-6,n));h.head(9,lr(-5,5,n),lr(-22,20,n));h.look(9,lr(-8,8,n));f=face_at(h);hold(h,'R',f+V((-.045,-.070,-.185)),pole=(-1,.0,-.9),fingers=(.55,-.05,.8),palm=(.4,.88,-.1));h.curl('R',62,34,each=[40,66,70,72]);h.expr({'confused':.7,'calm':.4},eyebrows_up=.3*n,eye_closure=blink(t,.72));h.apply();shotcam(c,(.10-.06*t,-1.86+.08*t,1.46),(.02,.2,1.24),t,48,(0,.1,1.3),.6,0,1)
     return up,D
 def G():  # the small one is mean
-    c,B=scene(50,9.5,4,r0=2.4,r1=6.2,k=.55,disc=1.25,res=(1080,1920));L=RG.swarm(60,4,((-1,1),(-1,1),(-1,1)),(.02,.12));r=np.random.default_rng(3);L=[(o,r.uniform(0,6.28),r.uniform(0,1),r.uniform(-.2,.2),w,q) for o,h,w,q in L];sunlight((.2,.6,.4),2.5,HOT,5);sunlight((-.5,-1,.3),.5,COLD,8);D=3.05
+    c,B=scene(50,13,4,r0=2.4,r1=6.2,k=.55,disc=1.25,res=(1080,1920));L=RG.swarm(60,4,((-1,1),(-1,1),(-1,1)),(.02,.12));r=np.random.default_rng(3);L=[(o,r.uniform(0,6.28),r.uniform(0,1),r.uniform(-.2,.2),w,q) for o,h,w,q in L];sunlight((.2,.6,.4),2.5,HOT,5);sunlight((-.5,-1,.3),.5,COLD,8);D=3.05
     def up(t):
-        B.frame(t*2.6);k=1.15+.45*sm(t/2.8)+.012*math.sin(t*41);B.o.scale=(.55*k,.55*k,1)
+        B.frame(t*2.6);k=1.15+.45*sm(t/2.8)+.012*math.sin(t*41);B.o.scale=(.80*k,.80*k,1)
         for o,a,ph,z,w,q in L:
             u=(t*.42+ph)%1;R=4.6*(1-u)**.62;b=a+7.5*u**1.4;o.location=(R*math.cos(b),1.2+R*math.sin(b)*.35,z*R+R*math.sin(b)*.25);s=q*(1-u*.55);o.rotation_euler=(0,-b,0);o.scale=(s*(1-.4*u),s,s*(1+2.8*u**2));o.hide_render=R<.95
         spacecam(c,(.012*math.sin(t*37),-6,.012*math.sin(t*43)),(0,0,0),50)
@@ -83,7 +83,7 @@ I=lambda:Hh(1)
 def J():  # like a noodle
     c,B=scene(50,11,10,look=(0,12));h,post=suit(visor=.15);g=group(h);warm(1200);area((0,-1.5,-3.5),(0,0,-.6),1.5,160,HOT);D=2.15
     def up(t):
-        B.frame(t*2+5);k=sm(t/1.8);drift(h,post,t*1.6,ex={'shock':1.0},arms=.35*k);h.head(-6,0,6*math.sin(t*4));h.apply();post();s=1.35+3.1*k**1.4;w=1-.52*k;g.scale=(w,w,s);g.location=(.05*math.sin(t*9),.2+.3*k,1.9-.5*k);g.rotation_euler=(rad(-6),rad(7*math.sin(t*3.2)),rad(10+30*t));spacecam(c,(.1,-6.2,.2),(0,0,-.2),52)
+        B.frame(t*2+5);k=sm(t/1.8);drift(h,post,t*1.6,ex={'shock':1.0},arms=.35*k);h.head(-6,0,6*math.sin(t*4));h.apply();post();s=1.2+1.9*k**1.3;w=1-.40*k;g.scale=(w,w,s);g.location=(.05*math.sin(t*9),.2+.3*k,2.35-.62*s);g.rotation_euler=(rad(-6),rad(7*math.sin(t*3.2)),rad(10+30*t));spacecam(c,(.1,-6.2,.2),(0,0,-.2),52)
     return up,D
 def K():  # lunch
     Z.kitchen();table((0,-.05,0),1.25,.75,.76,wood((.30,.17,.09),(.17,.085,.04),1,.32));h=make('doc');h.rig.location=(0,.62,-.42);pl=lathe([(0,0),(.07,0),(.13,.022),(.150,.045),(.146,.047),(.125,.026),(0,.010)],plain((.60,.60,.57),.22,0,.6),(0,.02,.76));pa=plain((.80,.56,.20),.38,0,.3);r=np.random.default_rng(3);sa=plain((.42,.035,.015),.25,0,.5)
@@ -98,9 +98,9 @@ def K():  # lunch
         h.reset();sit(h);h.spine(7,0,0);h.head(lr(12,0,k),0,2);h.look(lr(8,2,k),0);hold(h,'R',p+V((-.052,.155,.018)),pole=(-1,.4,-.6),fingers=(.70,-.68,.10),palm=(.35,.25,-.90));h.curl('R',44,28);hold(h,'L',(.24,.14,.80),pole=(1,.5,-.5),fingers=(-.6,-.8,0),palm=(0,0,-1));h.curl('L',18,8);h.expr({'smile':.55,'confused':.3},eyebrows_up=.9*sm((t-.9)/.3),eye_closure=blink(t,.6));h.apply();shotcam(c,(.18-.08*t,-1.12+.05*t,1.36),(0,.35,1.12),t,40,(0,.1,1.1),.6,0,3)
     return up,D
 def L():  # and down the drain
-    c,B=scene(50,12,24,k=.95);h,post=suit(visor=.15);g=group(h);warm(1000);D=1.0
+    c,B=scene(50,12,24,k=.95);h,post=suit(visor=.15);g=group(h);warm(1000);area((-2.5,-3.5,2.5),(0,1,0),1.5,260,(1,.92,.84));D=1.0
     def up(t):
-        B.frame(t*2.5+9);u=.18+t*.62;drift(h,post,t*2,ex={'shock':1});h.apply();post();R=2.5*(1-u)**.8;a=2.3+5.2*u;g.location=(R*math.cos(a),1.5+4*u,R*math.sin(a)*.8);g.rotation_euler=(0,-a+rad(60),rad(30));w=.55*(1-.75*u);g.scale=(w*.6,w*.6,w*(3.4+3*u));spacecam(c,(0,-6,0),(0,0,0),50)
+        B.frame(t*2.5+9);u=.18+t*.62;drift(h,post,t*2,ex={'shock':1});h.apply();post();R=2.5*(1-u)**.8;a=2.3+5.2*u;g.location=(R*math.cos(a),1.5+4*u,R*math.sin(a)*.8);g.rotation_euler=(0,-a+rad(60),rad(30));w=.62*(1-.70*u);g.scale=(w*.85,w*.85,w*(1.9+2.2*u));spacecam(c,(0,-6,0),(0,0,0),50)
     return up,D
 def M():  # a giant one dwarfs everything
     c,B=scene(40,30,5,k=1.45,off=(9,6),res=(1080,1920));s=MR.ship();s.scale=[.11]*3;sunlight((.6,.7,.4),4,HOT,4);sunlight((-.5,-1,.5),.7,COLD,8);D=1.45
@@ -133,7 +133,7 @@ def Q():  # the event horizon: a line you cannot see, drawn so we can
 def R():  # reaching back
     stars(.9,(20,40,0));c=farcam((0,-2,0),(0,0,0),50,1.6,3.0);h,post=suit(visor=.10);g=group(h);area((-1.0,-2.2,1.2),(0,0,.6),.8,34,(1,.94,.86));area((.6,1.6,-1.2),(0,0,.3),1.2,120,HOT);B=Hole(16,6,62,(810,1440),gal=(.4,0,0));B.plane(c,60);D=2.0
     def up(t):
-        B.frame(t+4);n=sm(t/.5);u=t/D;h.reset();h.rig.location=(0,0,-1.0);h.spine(8,0,8);h.head(-9,0,4);h.look(-2,0);G_=h.fk('upperarm01.R')[1];h.arm('R',G_+V((.10,-.60,.18)),pole=(-1,.2,-.6),fingers=(.10,-1,.35),palm=(.1,-.45,-1));h.curl('R',12+8*math.sin(t*5),6,6);G_=h.fk('upperarm01.L')[1];h.arm('L',G_+V((.34,.05,-.20)),pole=(1,.5,-.5),fingers=(.5,-.3,-.3),palm=(-.2,-.3,-1));h.curl('L',24,12)
+        B.frame(t+4);n=sm(t/.5);u=t/D;h.reset();h.rig.location=(0,0,-1.0);h.spine(8,0,8);h.head(-9,0,4);h.look(-2,0);G_=h.fk('upperarm01.R')[1];h.arm('R',G_+V((-.10,-.62,.02)),pole=(-1,.2,-.7),fingers=(.10,-1,.35),palm=(.1,-.45,-1));h.curl('R',12+8*math.sin(t*5),6,6);G_=h.fk('upperarm01.L')[1];h.arm('L',G_+V((.34,.05,-.20)),pole=(1,.5,-.5),fingers=(.5,-.3,-.3),palm=(-.2,-.3,-1));h.curl('L',24,12)
         for sd,x in(('L',1),('R',-1)): f=h.H['foot.'+sd];h.leg(sd,(x*.14,f.y+.35,f.z+.20),pole=(x*.2,-1,.1),foot=(30,0,x*8))
         h.expr({'shock':.6,'worry':.6},eye_closure=blink(t,1.1));h.apply();post();g.location=(.04,.15+2.6*u**2.0,-.55-.10*u);g.rotation_euler=(rad(-6),rad(6*math.sin(t*1.5)),rad(4));shotcam(c,(0,-1.75,.05),(0,0,.0),t,56,(0,.1+2.2*u**2,.05),.8,3*math.sin(t*1.5),4)
     return up,D
@@ -153,18 +153,18 @@ def S():  # light cannot get out: the beams bend back in
         spacecam(c,(.2-.15*t,-9,.2),(0,0,.05),lr(43,41,t/D))
     return up,D
 def T_():  # the sky closes up above you
-    black();c=farcam((0,-6,0),(0,0,0),70);c.data.dof.use_dof=False;B=Hole(1.6,0,80,(540,960),out=1,disc=0,sky=2.6,gal=(.5,.9,0),glow_=0);B.plane(c,60);st=B;h,post=suit(visor=.10);g=group(h);k1=area((0,2.4,.9),(0,0,.2),1.4,90,(.75,.86,1));k2=sunlight((.3,-1,-.2),.25,HOT,8);D=2.35
+    black();c=farcam((0,-6,0),(0,0,0),70);c.data.dof.use_dof=False;B=Hole(1.6,0,80,(540,960),out=1,disc=0,sky=2.6,gal=(.5,.9,0),glow_=0);B.plane(c,60);st=B;h,post=suit(visor=.10);g=group(h);k1=area((-1.4,-1.2,1.6),(0,0,-.6),1.4,90,(.75,.86,1));k2=sunlight((.3,-1,-.2),.25,HOT,8);D=2.35
     def up(t):
-        u=t/D;d=1.0+.55*(1-u)**2.2+.012;b=Hole(d,0,80,(540,960),out=1,disc=0,sky=lr(2.6,6.0,u),gal=(.5,.9,0),glow_=0);b.im=B.im;b.frame(0);drift(h,post,t*.8,ex={'shock':.6});h.head(-20,0,0);h.apply();post();g.scale=[.5]*3;g.location=(0,.8+.8*u,-.95-.05*t);g.rotation_euler=(rad(-34),rad(5*math.sin(t)),rad(180));k1.data.energy=lr(100,34,u);spacecam(c,(0,-6,0),(0,0,0),70)
+        u=t/D;d=1.010+.11*(1-u)**1.7;b=Hole(d,0,80,(540,960),out=1,disc=0,sky=lr(3.5,8.0,u),gal=(.5,.9,0),glow_=0);b.im=B.im;b.frame(0);drift(h,post,t*.8,ex={'shock':.6});h.head(-20,0,0);h.apply();post();g.scale=[.5]*3;g.location=(0,.8+.8*u,-.95-.05*t);g.rotation_euler=(rad(-34),rad(5*math.sin(t)),rad(180));k1.data.energy=lr(170,90,u);spacecam(c,(0,-6,0),(0,0,0),70)
     return up,D
 def U():  # every way is down
-    c,B=scene(56,2.6,20,disc=0,sky=1.6,k=1.2);h,post=suit(visor=.12);g=group(h);area((-1.5,-3,2.6),(0,0,.4),1.2,70,(1,.94,.88));area((0,1.5,-3),(0,0,0),1.4,140,HOT);r=np.random.default_rng(5);m=glow((1,.46,.12),5);AR=[]
-    for i in range(22): e=par([cyl(.022,.022,.55,m,(0,0,.30),n=10),cyl(.075,0,.18,m,(0,0,-.06),(180,0,0),n=18)],empty());a=i*2.399;R=.55+1.5*((i+.5)/22)**.5;AR.append((e,R*math.cos(a),R*math.sin(a)*.8+.4,r.uniform(0,1)))
+    c,B=scene(56,14,50,k=1.0);h,post=suit(visor=.12);g=group(h);area((-1.8,-3.4,2.8),(0,0,.4),1.2,120,(1,.94,.88));area((0,2.5,-1),(0,0,0),1.4,120,HOT);r=np.random.default_rng(5);m=glow((.62,.80,1),4);AR=[];C0=V((0,15,-.4))
+    for i in range(20): e=par([cyl(.030,.030,.60,m,(0,0,.30),n=10),cyl(.10,0,.24,m,(0,0,-.08),(180,0,0),n=18)],empty());a=i*2*math.pi/20;S0=V((3.0*math.cos(a),-1.2+r.uniform(-.4,.4),4.6*math.sin(a)));e.rotation_euler=(C0-S0).to_track_quat('-Z','Y').to_euler();AR.append((e,S0,r.uniform(0,1)))
     D=1.6
     def up(t):
-        B.frame(0);drift(h,post,t*1.2,ex={'shock':.8});h.head(10,0,0);h.apply();post();g.scale=[.72]*3;g.location=(0,.3,.55-.18*t);g.rotation_euler=(rad(10),rad(10*math.sin(t*2)),rad(14+20*t))
-        for e,x,y,p in AR: u=(t*.85+p)%1;f=1-.72*u;e.location=(x*f,y*f,lr(2.6,-2.9,u));e.rotation_euler=(rad(-14*y),rad(16*x*(-1)),0);e.scale=(f,f,f*(1+.8*u));e.hide_render=u<.03
-        spacecam(c,(.2-.15*t,-6.2,.3),(0,0,-.1),52)
+        B.frame(t*1.3+4);drift(h,post,t*1.2,ex={'shock':.8});h.head(10,0,0);h.apply();post();s=.62-.10*t;g.scale=[s]*3;g.location=(.05,.2+1.1*t,.30-.12*t);g.rotation_euler=(rad(26),rad(10*math.sin(t*2)),rad(14+20*t))
+        for e,S0,p in AR: u=(t*.55+p)%1;e.location=S0.lerp(C0,u**1.2*.93);k=sm(u/.12);e.scale=(k,k,k*(1+.6*u))
+        spacecam(c,(.2-.15*t,-6.2,.1),(0,0,-.1),52)
     return up,D
 def ring_window(z=1.45,r=.62,y=0):
     w=plain((.42,.42,.41),.45,0,.3);k=plain((.05,.052,.056),.5);P=[lathe([(r,-.10),(r+.13,-.10),(r+.13,.05),(r+.02,.07),(r,.05)],w)]+[cyl(.022,.022,.03,k,((r+.075)*math.cos(a),(r+.075)*math.sin(a),-.105)) for a in np.linspace(0,2*math.pi,17)[:16]];e=empty((0,y,z),(-90,0,0));par(P,e);me=bpy.data.meshes.new('hull');n=64;v=[];f=[]
@@ -172,14 +172,14 @@ def ring_window(z=1.45,r=.62,y=0):
     for i in range(n): f.append((2*i,2*i+1,2*i+3,2*i+2))
     me.from_pydata(v,[],f);obj(me,w);return e
 def Vv():  # friends watch from the ship
-    black();sunlight((-.5,-1,.4),.25,COLD,8);c=farcam((0,-2,1.45),(0,0,1.45),40,1.9,3.2);ring_window(1.45,.60,-.1);h=make('friend');k=make('woman');h.rig.location=(-.21,.46,-.12);k.rig.location=(.23,.40,.02);h.rig.rotation_euler=(0,0,rad(8));k.rig.rotation_euler=(0,0,rad(-10));area((-.9,-2.0,1.8),(0,.4,1.5),1.2,46,HOT);area((0,1.6,2.4),(0,.4,1.5),.6,20,(.70,.84,1));wall(4,3,plain((.10,.11,.13),.6),(0,1.6,0),0);[box(.5,.04,.05,glow((.6,.8,1),2),(x,1.55,2.05),bev=.01) for x in(-.8,0,.8)];D=1.55
+    black();sunlight((-.5,-1,.4),.25,COLD,8);c=farcam((0,-2,1.45),(0,0,1.45),40,1.9,3.2);ring_window(1.45,.60,-.1);h=make('friend');k=make('woman');h.rig.location=(-.21,.46,-.12);k.rig.location=(.23,.40,.02);h.rig.rotation_euler=(0,0,rad(8));k.rig.rotation_euler=(0,0,rad(-10));area((-.9,-2.0,1.8),(0,.4,1.5),1.2,75,HOT);area((0,1.6,2.4),(0,.4,1.5),.6,20,(.70,.84,1));wall(4,3,plain((.10,.11,.13),.6),(0,1.6,0),0);[box(.5,.04,.05,glow((.6,.8,1),2),(x,1.55,2.05),bev=.01) for x in(-.8,0,.8)];D=1.55
     def up(t):
         n=sm((t-.55)/.35)
         for q,s in((h,1),(k,-1)): q.reset();q.stand();q.spine(5+2*n,0,0);q.head(1,3*s*n,s*lr(-6,3,n));q.look(1,0);q.expr({'worry':.55+.3*n,'shock':.35*n},eye_closure=blink(t,.4 if s>0 else .8));q.apply()
         shotcam(c,(.14-.10*t,-1.95+.10*t,1.45),(0,0,1.46),t,41,(0,.35,1.5),.6,0,5)
     return up,D
 def W():  # what they see
-    black();c=farcam((0,-2,1.5),(0,0,1.5),46);B=Hole(26,7,54,(810,1440));B.plane(c,90,.72,(0,3));ring_window(1.52,.80,.9);h=make('friend');k=make('woman');h.rig.location=(-.40,-.10,-.16);k.rig.location=(.42,-.10,-.02)
+    black();c=farcam((0,-2,1.5),(0,0,1.5),46);B=Hole(20,7,54,(810,1440));B.plane(c,90,1.0,(0,3));ring_window(1.52,.80,.9);h=make('friend');k=make('woman');h.rig.location=(-.40,-.10,-.16);k.rig.location=(.42,-.10,-.02)
     for q,a in((h,176),(k,186)): q.rig.rotation_euler=(0,0,rad(a))
     s,post=suit(visor=.15);g=group(s);sunlight((.4,.7,.3),2.0,HOT,6);area((0,1.4,1.6),(0,0,1.5),1.2,18,HOT);area((-1.2,-1.6,2.6),(0,0,1.5),1,5,COLD);D=1.8
     def up(t):
@@ -212,7 +212,7 @@ def Z_():  # the simulation room
         B.frame(t*1.5+2);h.reset();q.reset();h.stand();q.stand();n=sm((t-.5)/.4);h.head(-4,0,-6);w=h.fk('wrist.R')[1];h.arm('R',V(w).lerp(V((-.30,-.42,1.38)),n),pole=(-1,.3,-.7),fingers=V((0,-.1,-1)).lerp(V((-.05,-.9,.45)),n),palm=V((1,0,0)).lerp(V((.6,0,-.8)),n));h.curl('R',22,14,each=[lr(20,2,n),lr(20,60,n),lr(20,64,n),lr(20,66,n)]);q.head(-4,0,8);[p.expr({'calm':1}) for p in(h,q)];h.apply();q.apply();shotcam(c,(.18-.12*t,-2.1+.18*t,1.62),(0,2.5,1.50),t,48,(0,2,1.6),.6,0,7)
     return up,D
 def Aa():  # 12.8 seconds
-    c,B=scene(44,14,8,k=1.15,off=(0,22));k=plain((.03,.032,.036),.35,.4);P=[box(2.5,.30,1.15,k,(0,0,0),bev=.12,seg=5),box(2.28,.04,.93,plain((.008,.008,.009),.15,0,1),(0,-.145,0),bev=.03)];e=empty((0,0,-.35));par(P,e);S_=[]
+    c,B=scene(44,20,8,k=1.75,off=(0,22),res=(1080,1920));k=plain((.03,.032,.036),.35,.4);P=[box(2.5,.30,1.15,k,(0,0,0),bev=.12,seg=5),box(2.28,.04,.93,plain((.008,.008,.009),.15,0,1),(0,-.145,0),bev=.03)];e=empty((0,0,-.35));par(P,e);S_=[]
     for i in range(18):
         v=f'{12.8-i*.1:.1f}';q=MY+f'bh{v}.png'
         if not os.path.exists(q): im=Image.new('RGB',(900,360),(5,4,4));d=ImageDraw.Draw(im);f=ImageFont.truetype(FB.replace('Sans-Bold','SansMono-Bold'),300);d.text((450,170),'88.8',font=f,fill=(24,9,7),anchor='mm');d.text((450,170),v,font=f,fill=(255,62,30),anchor='mm');im.save(q)
@@ -232,8 +232,8 @@ def label3(f,s,w,h_,loc,col=(255,226,190),em=1.6):
     if not os.path.exists(q): im=Image.new('RGBA',(int(w*300),int(h_*300)),(0,0,0,0));fs=int(h_*190);ImageDraw.Draw(im).text((im.size[0]/2,im.size[1]/2),s,font=ImageFont.truetype(FB,fs),fill=(*col,255),anchor='mm');im.save(q)
     o=pic(w,h_,q,loc,em=em);m=o.data.materials[0];t=next(n for n in m.node_tree.nodes if n.type=='TEX_IMAGE');m.node_tree.links.new(t.outputs['Alpha'],m.node_tree.nodes['Principled BSDF'].inputs['Alpha']);m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(0,0,0,1);[m.node_tree.links.remove(l) for l in list(m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].links)];o.visible_shadow=False;return o
 def Ac():  # home, and a very long dotted line
-    S=(-.8,-.8,.5);stars(1.4,galaxy(0,12,50));sunlight(S,5);e=earth(sun=S);e.location=(-.35,0,-1.15);c=farcam((0,-6,0),(0,0,0),46);a=V((.1,.3,-.05));b=V((1.05,60,20));m=glow((1,.72,.38),4);dt=[];D=1.9
-    for i in range(60): u=(i/60)**2.6;o=ball(.020+.16*u,m,a.lerp(b,u));o.visible_shadow=False;dt.append((o,i/60))
+    S=(-.8,-.8,.5);stars(1.4,galaxy(0,12,50));sunlight(S,5);e=earth(sun=S);e.location=(-.35,0,-1.15);c=farcam((0,-6,0),(0,0,0),46);a=V((.12,.2,-.16));b=V((1.05,60,20));m=glow((1,.72,.38),4);dt=[];D=1.9
+    for i in range(34): u=(i/34)**2.4;o=ball(.020+.16*u,m,a.lerp(b,u));o.visible_shadow=False;dt.append((o,i/34))
     def up(t):
         e.rotation_euler=face(-95-5*t,25)
         for o,u in dt: s=sm((t*1.0-.15-u*.9)/.15);o.scale=[max(.001,s)]*3
