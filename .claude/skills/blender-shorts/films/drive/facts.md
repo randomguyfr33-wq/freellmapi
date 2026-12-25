@@ -7,3 +7,8 @@
 - Moon, average 238,855 miles = 3,981 h = 166 days = 5.5 months; at 30 mpg = 7,962 gallons. https://science.nasa.gov/moon/facts/
 - Sun, 93 million miles = 1.55 million h = 177 years. https://space.com/18090-alpha-centauri-nearest-star-system.html
 - Proxima Centauri, 4.25 light years = 40.2 trillion km = 25 trillion miles = 47.5 million years. https://imagine.gsfc.nasa.gov/features/cosmic/nearest_star_info.html
+
+## Pictures and models
+- People: MakeHuman (CC0). Everything not listed here was modelled in code for this film.
+- Light maps: @pmndrs/assets (CC0). Fetched by engine/nature_assets.sh.
+- Earth: NASA Blue Marble; Moon: NASA LROC (public domain), from the astraeus and three-globe packages (MIT).

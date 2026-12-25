@@ -5,3 +5,9 @@
 - Chernobyl zone: wolves more than seven times as many as in four nearby reserves, Deryabina and others, Current Biology 2015: https://www.osti.gov/pages/biblio/1251747-long-term-census-data-reveal-abundant-wildlife-populations-chernobyl
 - Voyager Golden Record: greetings in 55 languages, music: https://science.nasa.gov/mission/voyager/golden-record-contents/
 - Cockroaches in cold cities such as New York (where the film is set) need heated buildings to get through winter; lightning fires with nobody to put them out: Weisman on NPR https://www.npr.org/transcripts/14241572 and https://www.sacurrent.com/?p=298258
+
+## Pictures and models
+- People: MakeHuman (CC0). Everything not listed here was modelled in code for this film.
+- Light maps: @pmndrs/assets (CC0). Fetched by engine/nature_assets.sh.
+- Earth: NASA Blue Marble; Moon: NASA LROC (public domain), from the astraeus and three-globe packages (MIT).
+- Museum scans listed as CC0 in Objaverse (huggingface.co/datasets/allenai/objaverse), object ids start with: dove cc36e7c5, roach f46b6930.

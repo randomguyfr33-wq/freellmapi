@@ -7,3 +7,9 @@
 - More than 3,500 kinds: https://ncbi.nlm.nih.gov/books/NBK585164
 - About 100 kinds commonly spread disease to people: https://www.smithsonianmag.com/blogs/national-museum-of-natural-history/2021/08/19/secret-life-worlds-most-hated-insect/
 - Only females bite; males live on nectar: https://www.cdc.gov/mosquitoes/about/what-is-a-mosquito.html
+
+## Pictures and models
+- People: MakeHuman (CC0). Everything not listed here was modelled in code for this film.
+- Light maps: @pmndrs/assets (CC0). Fetched by engine/nature_assets.sh.
+- Earth: NASA Blue Marble; Moon: NASA LROC (public domain), from the astraeus and three-globe packages (MIT).
+- Museum scans listed as CC0 in Objaverse (huggingface.co/datasets/allenai/objaverse), object ids start with: beeeater 7d9d998d, duck 7ab7629b, fly 15790094, lionskull b7b59f40.
