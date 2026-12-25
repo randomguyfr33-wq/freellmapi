@@ -169,15 +169,15 @@ def F1():
     def up(t): R(t);g=sm(t/1.3);P(lr(2.1,3.0,g),t*.18,lr(.62,1,g),lr(.7,1,g));h.reset();h.stand();h.head(-16,0,-8);h.spine(-4,0,0);h.apply();u=t/D;shotcam(c,(lr(.55,.25,u),lr(-5.6,-6.0,u),lr(1.1,1.5,u)),(0,-.4,lr(1.25,1.45,u)),t,50,(0,-1,1.3),1.0,lr(-2,1,u),44)
     return up,D
 def F2():  # one loaf, four rich people
-    world((.45,.52,.6),.2);s=shelfmat();box(2.6,.5,.03,s,(0,.1,1.0),bev=.004);box(2.6,.5,.03,s,(0,.1,1.52),bev=.004);box(2.6,.03,1.4,plain((.40,.41,.40),.5),(0,.36,1.25),bev=0);box(2.6,.008,.05,plain((.62,.50,.10),.5),(0,-.155,1.0),bev=0);[box(.07,.004,.036,plain((.75,.75,.72),.5),(x,-.161,1.0),bev=0) for x in(-.62,-.22,.18,.58)];loaf((0,.04,1.015),8,1,1.15);area((-1.0,-1.5,2.1),(0,0,1.05),.6,30,(1,.92,.80));area((1.2,-1.1,1.3),(0,0,1.05),.5,12,(.65,.8,1));area((0,-.2,1.49),(0,.05,1.0),.35,5,(1,.93,.82))
+    world((.45,.52,.6),.2);s=shelfmat();box(2.6,.5,.03,s,(0,.1,1.0),bev=.004);box(2.6,.5,.03,s,(0,.1,1.52),bev=.004);box(2.6,.03,2.6,plain((.40,.41,.40),.5),(0,.36,.65),bev=0);box(2.6,.5,.03,s,(0,.1,.50),bev=.004);box(2.6,.008,.05,plain((.62,.50,.10),.5),(0,-.155,.50),bev=0);box(2.6,.008,.05,plain((.62,.50,.10),.5),(0,-.155,1.0),bev=0);[box(.07,.004,.036,plain((.75,.75,.72),.5),(x,-.161,1.0),bev=0) for x in(-.62,-.22,.18,.58)];loaf((0,.04,1.015),8,1,1.15);area((-1.0,-1.5,2.1),(0,0,1.05),.6,30,(1,.92,.80));area((1.2,-1.1,1.3),(0,0,1.05),.5,12,(.65,.8,1));area((0,-.2,1.49),(0,.05,1.0),.35,5,(1,.93,.82))
     H=[];B=[]
     for n,x,y,rz in(('guy',-.37,-.74,166),('friend',.39,-.78,194)): h=make(n);h.rig.location=(x,y,-.28);h.rig.rotation_euler=(0,0,rad(rz));H.append(h)
     B=[bundle() for _ in range(2)];c=cam((0,-1,1.4),(0,.3,1.1),40,.6,3.2);D=2.25
     def up(t):
         for i,h in enumerate(H):
-            s=(-1,1)[i];k=sm((t-.75-.10*i)/.32);j=math.sin(t*17+i)*.006*k;h.reset();h.stand();h.spine(6+8*k,0,0);sd='R' if i==0 else 'L';w=V((s*.40,-.52,.98)).lerp(V((s*.190+j,.0,1.085)),k);hold(h,sd,w,pole=(s*.6,-.6,-.5),fingers=(-s*.93,.35,-.10),palm=(-s*.12,.2,-1));h.curl(sd,lr(10,40,sm((t-.98)/.15)),18)
-            sd2='L' if i==0 else 'R';q=sm((t-1.2-.12*i)/.3);w2=V((s*.55,-.60,1.05)).lerp(V((s*.36,-.42,1.20)),q);hold(h,sd2,w2,pole=(s*.5,-.6,-.5),fingers=(-s*.75,.62,.15),palm=(-s*.3,.2,-1));h.curl(sd2,42,28);B[i].location=w2+V((-s*.095,.05,-.018));B[i].rotation_euler=(0,0,rad(-s*35));h.apply()
-        u=t/D;shotcam(c,(lr(.10,-.05,u),lr(-1.00,-2.20,sm((t-.35)/1.1)),lr(1.20,1.62,sm((t-.35)/1.1))),(0,.03,lr(1.07,1.10,u)),t,lr(40,44,u),(0,-.02,1.08),.5+1.2*(t>.95),lr(-2,1,u),45)
+            s=(-1,1)[i];g=1-sm((t-.42-.08*i)/.55);h.rig.location.x=s*.38+s*.75*g;k=sm((t-.98-.08*i)/.30);j=math.sin(t*17+i)*.006*k;h.reset();h.stand();h.spine(6+8*k,0,0);sd='R' if i==0 else 'L';w=V((s*(.46+.75*g),-.52,.98)).lerp(V((s*.190+j,.0,1.085)),k);hold(h,sd,w,pole=(s*.6,-.6,-.5),fingers=(-s*.93,.35,-.10),palm=(-s*.12,.2,-1));h.curl(sd,lr(10,40,sm((t-1.18)/.15)),18)
+            sd2='L' if i==0 else 'R';q=sm((t-1.2-.12*i)/.3);w2=V((s*(.55+.75*g),-.60,1.05)).lerp(V((s*.36,-.42,1.20)),q);hold(h,sd2,w2,pole=(s*.5,-.6,-.5),fingers=(-s*.75,.62,.15),palm=(-s*.3,.2,-1));h.curl(sd2,42,28);B[i].location=w2+V((-s*.095,.05,-.018));B[i].rotation_euler=(0,0,rad(-s*35));h.apply()
+        u=t/D;shotcam(c,(lr(.10,-.05,u),lr(-1.00,-2.20,sm((t-.15)/1.0)),lr(1.20,1.62,sm((t-.15)/1.0))),(0,.03,lr(1.07,1.10,u)),t,lr(40,44,u),(0,-.02,1.08),.5+1.2*(t>.95),lr(-2,1,u),45)
     return up,D
 # ---- prices
 def G1():  # the price spins up
@@ -337,7 +337,7 @@ def O1():  # money isn't magic
         h.expr({'smile':.9},eyebrows_up=.6*k,mouth_open=.15*k+.08*talk(t));h.apply();u=t/D;shotcam(c,(lr(-.12,.05,u),lr(-1.55,-1.38,u),1.32),(.03,.15,1.14),t,46,V((0,-.05,.95)).lerp(face_at(h),sm((t-.7)/.3)),.7,lr(-2,1,u),62)
     return up,D
 def O2():  # one note for one warm loaf
-    bakery(1,3);B=make('woman',tex={'female_casualsuit01':'wtee_white.jpg'} if os.path.exists(MY+'wtee_white.jpg') else {'female_casualsuit01':'wtee.jpg'});B.rig.location=(.10,.56,.0);G=make('guy');G.rig.location=(-.60,-1.02,0);G.rig.rotation_euler=(0,0,rad(150));L=loaf((0,0,0),0,1,1.05);n=note(MY+'bill.png',BW,BD,bend=.006);area((-1.4,-1.7,2.2),(.1,.4,1.3),.8,44,(1,.90,.76));area((1.7,-.9,1.7),(.1,.4,1.2),.6,16,(.70,.82,1));c=cam((0,-1,1.4),(0,.3,1.1),40,.7,2.8);D=2.6
+    bakery(1,3);B=make('woman',tex={'female_casualsuit01':'wtee_white.jpg'} if os.path.exists(MY+'wtee_white.jpg') else {'female_casualsuit01':'wtee.jpg'});B.rig.location=(.10,.56,.0);G=make('guy');G.rig.location=(-.50,-.72,0);G.rig.rotation_euler=(0,0,rad(150));L=loaf((0,0,0),0,1,1.05);n=note(MY+'bill.png',BW,BD,bend=.006);area((-1.4,-1.7,2.2),(.1,.4,1.3),.8,44,(1,.90,.76));area((1.7,-.9,1.7),(.1,.4,1.2),.6,16,(.70,.82,1));c=cam((0,-1,1.4),(0,.3,1.1),40,.7,2.8);D=2.6
     def up(t):
         k=sm((t-.15)/.6);p=V((.08,.20,1.18)).lerp(V((.02,-.10,1.15)),k);L.location=p-V((0,0,.02));L.rotation_euler=(0,0,rad(6));B.reset();B.stand();B.spine(6+8*k,0,0);B.head(1,3*math.sin(t*2),8);B.look(1,2);kz=0
         for sd,s in(('L',1),('R',-1)): hold(B,sd,p+V((s*.135,.075,-.045)),pole=(s,.4,-.7),fingers=(-s*.55,-.80,.05),palm=(-s*.25,.0,1));B.curl(sd,22,12)
