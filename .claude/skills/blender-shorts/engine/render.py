@@ -47,7 +47,7 @@ else:
     try: open('/proc/self/autogroup', 'w').write('-10' if mode == 'all' else '0')   # the final render goes first, tests only get what it leaves over (plain `nice` does nothing between two background commands)
     except OSError: pass
     os.makedirs(W + '/st', exist_ok=True); os.makedirs(W + '/fr', exist_ok=True); os.makedirs(W + '/log', exist_ok=True); os.makedirs(W + '/draft', exist_ok=True); os.makedirs(W + '/hd', exist_ok=True); hd = mode == 'hd'; st = mode in ('st', 'hd'); dr = mode == 'draft'; env = {**os.environ, 'UNTIL': str(time.time() + 60 * float(os.environ.get('MINUTES', 115)))}
-    A = [a.split() for a in sys.argv[3:]] if st else [[n] for n in jobs()]; P = 1 if hd else 2 if st else int(sys.argv[3]) if len(sys.argv) > 3 else 3 if dr else 2; late = []; run = []; bad = []; old = time.time()
+    A = [a.split() for a in sys.argv[3:]] if st else [[n] for n, q in jobs().items() if dr or not all(good(f'{W}/fr/{n}_{i:04d}.png') for i in q)]; P = 1 if hd else 2 if st else int(sys.argv[3]) if len(sys.argv) > 3 else 3 if dr else 2; late = []; run = []; bad = []; old = time.time()
     def reap(block):
         while [q for q in run if q[1].poll() is None] and (block or sum(q[1].poll() is None for q in run) >= P): time.sleep(.5)
         for q in [q for q in run if q[1].poll() is not None]: run.remove(q); q[1].returncode and (late if q[1].returncode == 3 else bad).append(q[0])
