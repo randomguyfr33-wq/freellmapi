@@ -212,8 +212,8 @@ def H2():  # all of us put together
     def up(t): p,z=jump((t+ph)%.95,.32,.30);C(p,z*.030);u=t/D;shotcam(c,(q.x+lr(-.22,-.06,u),q.y-lr(.85,.66,u),q.z+lr(.26,.17,u)),(q.x,q.y,q.z+.045),t,38,(q.x,q.y-.1,q.z+.05),.25,lr(3,-1,u),149)
     return up,D
 # ---- a fly on a cruise ship
-def ocean(size=40000,sc=1.0,c=(.004,.030,.050),wake=False):  # wake: white water along a 288 m hull that points toward -y
-    m,t,b=newmat('sea');T=SP_.NT(t);tc=T.n('TexCoord');h=None;far=T.m('DIVIDE',T.n('CameraData').outputs['View Distance'],170*sc);fd=T.m('DIVIDE',1.,T.m('ADD',1.,T.m('POWER',far,1.5)))
+def ocean(size=40000,sc=1.0,c=(.004,.030,.050),wake=False,fade=170):  # wake: white water along a 288 m hull that points toward -y
+    m,t,b=newmat('sea');T=SP_.NT(t);tc=T.n('TexCoord');h=None;far=T.m('DIVIDE',T.n('CameraData').outputs['View Distance'],fade*sc);fd=T.m('DIVIDE',1.,T.m('ADD',1.,T.m('POWER',far,1.5)))
     for s,w in((.020,1.0),(.09,.42),(.36,.16),(1.4,.05)): n=T.n('TexNoise');T.L.new(tc.outputs['Object'],n.inputs[0]);n.inputs['Scale'].default_value=s/sc;n.inputs['Detail'].default_value=3;n.inputs['Distortion'].default_value=.6;q=T.m('MULTIPLY',T.m('ABSOLUTE',T.m('SUBTRACT',n.outputs[0],.5)),-w*2);h=q if h is None else T.m('ADD',h,q)
     bp=T.n('Bump');T.L.new(fd,bp.inputs['Strength']);bp.inputs['Distance'].default_value=2.6*sc;T.L.new(h,bp.inputs['Height']);T.L.new(bp.outputs[0],b.inputs['Normal']);col=(*c,1);ro=T.ss(far,.3,6.,.08,.42);b.inputs['IOR'].default_value=1.33
     if wake:
@@ -270,7 +270,7 @@ def fly(loc=(0,0,0),sc=1):  # house fly, about 8 mm, head toward -y
         for w,s in W: w.rotation_euler=(rad(4-8*open_),rad(s*(-8-22*open_+buzz)),rad(s*(-(10+62*open_))))
     return e,pose
 def I1():  # one unit = 1 mm
-    sky(34,-135,sun=4.0,clouds=.4);o=ocean(4e7,1000);o.location.z=-34000;wt=plain((.80,.81,.82),.22,0,1);r=cyl(24,24,4000,wt,(0,0,-24),(0,90,0),128);[cyl(11,11,1100,wt,(x,0,-600)) for x in(-420,420)];box(4000,9000,40,wood((.34,.20,.10),(.22,.12,.06),200,.6),(0,-4600,-1120),bev=0);e,pose=fly((0,0,0));e.rotation_euler=(0,0,rad(24));area((-26,-34,40),(0,0,3),16,42000,(1,.93,.82));area((30,10,26),(0,0,3),12,26000,(.7,.84,1));c=cam((0,-1,1.4),(0,.3,1.1),40,30,.1);c.data.clip_end=6e7;c.data.clip_start=1;D=2.6
+    sky(34,-135,sun=4.0,clouds=.4);o=ocean(4e7,1000,fade=40);o.location.z=-34000;wt=plain((.80,.81,.82),.22,0,1);r=cyl(24,24,4000,wt,(0,0,-24),(0,90,0),128);[cyl(11,11,1100,wt,(x,0,-600)) for x in(-420,420)];box(4000,9000,40,wood((.34,.20,.10),(.22,.12,.06),200,.6),(0,-4600,-1120),bev=0);e,pose=fly((0,0,0));e.rotation_euler=(0,0,rad(24));area((-26,-34,40),(0,0,3),16,42000,(1,.93,.82));area((30,10,26),(0,0,3),12,26000,(.7,.84,1));c=cam((0,-1,1.4),(0,.3,1.1),40,30,.1);c.data.clip_end=6e7;c.data.clip_start=1;D=2.6
     def up(t):
         k=sm(t/.75);p=V((8,27,10.5)).lerp(V((0,0,0)),k);a=1-sm((t-.72)/.16);e.location=(p.x,p.y,p.z+3*math.sin(math.pi*k));e.rotation_euler=(rad(-10*a),rad(8*a),rad(24+30*(1-k)));pose(a,45*math.sin(t*24*2.39*math.pi)*a);u=t/D;q=sm((t-1.3)/1.1);shotcam(c,(lr(-13,-4,u),lr(-26,-31,u),lr(9.5,11,u)),(lr(1,0,u),0,lr(3.2,2.6,u)),t,lr(36,32,u),(0,-1.5,2.6),1.0,lr(-3,2,u),150)
     return up,D
@@ -282,7 +282,7 @@ def J():  # newspaper
     for c in range(3):
         for j in range(15): d.rectangle((60+c*385,1285+j*22,60+c*385+(350 if j%5 else 240),1295+j*22),fill=(104,100,94))
     im.save(f);o=note(f,.31,.41,bend=.004,n=24);[note(f,.31,.41,(.003*i,.002*i,.0015*i),(0,0,rad(1.5*i-2)),.003) for i in range(3)];area((-.5,-.5,.75),(0,0,0),.3,8,(1,.90,.74));area((.6,.3,.5),(0,0,0),.25,4,(.65,.8,1));c=cam((0,-1,1.4),(0,.3,1.1),40,.5,5);D=2.1
-    def up(t): k=1-(1-cl((t-.02)/.40))**3;o.location=(.0,-.35*(1-k),.0065+.30*(1-k));o.rotation_euler=(rad(-30*(1-k)),0,rad(-70*(1-k)-4));u=t/D;r_=sm((t-.4)/1.4);shotcam(c,V((-.05,-.34,.52)).lerp(V((.01,-.30,.485)),r_),V((0,.0,0)).lerp(V((0,.030,0)),r_),t,lr(46,42,u),(0,.03,.005),.3+.8*math.exp(-abs(t-.42)*12),lr(-4,2,u),152)
+    def up(t): k=1-(1-cl((t-.02)/.40))**3;o.location=(.0,-.35*(1-k),.0065+.30*(1-k));o.rotation_euler=(rad(-30*(1-k)),0,rad(-70*(1-k)-4));u=t/D;r_=sm((t-.4)/1.4);shotcam(c,V((-.05,-.34,.52)).lerp(V((.03,-.30,.485)),r_),V((0,.0,0)).lerp(V((.022,.030,0)),r_),t,lr(46,42,u),(0,.03,.005),.3+.8*math.exp(-abs(t-.42)*12),lr(-4,2,u),152)
     return up,D
 def school():
     sky(38,-146,sun=3.5,clouds=.7);box(200,200,.1,asphalt(),(0,0,-.05),bev=0);b=bricks('sch',(.36,.15,.09),(.46,.21,.13),(.40,.37,.33),.23,.075,.010);box(46,8,7.2,b,(0,24,3.6),bev=0);box(47,9,.35,plain((.62,.61,.57),.6),(0,24,7.3),bev=.04);tr=plain((.78,.78,.74),.4)

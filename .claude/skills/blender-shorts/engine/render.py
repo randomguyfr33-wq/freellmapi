@@ -36,7 +36,10 @@ elif mode in ('one', 'still', 'rough', 'hdone'):
     if mode in ('still', 'hdone'):
         for t in sys.argv[4].split(','): up(float(t)); shot(f'{W}/st/{n}_{t}.png' if mode == 'still' else f'{W}/hd/{n}_{t}.png')
     elif mode == 'rough':
-        for f in jobs()[n][::4]: up(f / 24 * M.SPEED); shot(f'{W}/draft/{n}_{f:04d}.png')
+        for f in jobs()[n][::4]:
+            p = f'{W}/draft/{n}_{f:04d}.png'
+            if os.path.exists(p) and os.path.getmtime(p) > os.path.getmtime(M.__file__): continue  # a stopped draft carries on
+            up(f / 24 * M.SPEED); shot(p)
     else:
         for f in jobs()[n]:
             o = f'{W}/fr/{n}_{f:04d}.png'
