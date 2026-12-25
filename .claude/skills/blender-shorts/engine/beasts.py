@@ -85,7 +85,7 @@ def trex(H=1.0,c1=(.075,.055,.030),c2=(.19,.135,.07),st=(.028,.020,.013),be=(.34
     def pose(t,u=0.,w=1.,jaw=0,turn=0,nod=0,low=0,tail=1):
         bob=.055*math.cos(4*math.pi*u)*w-low;k=np.clip((st0-1.0)/5.9,0,1);nk=np.clip((-1.2-st0)/1.05,0,1);sx=tail*(.75*k**1.5*np.sin(2*math.pi*u-k*2.6+t*.6))+nk*math.sin(rad(turn))*.35;sz=bob+.10*np.sin(4*math.pi*u-k*3)*k*w+.12*np.sin(t*1.7)*k-nk*math.sin(rad(nod))*.7;B.bend(sx,sz);c,i=B.at(-2.12);HD.location=c+V((0,-.05,.02));HD.rotation_euler=(rad(nod+4),rad(2*math.sin(2*math.pi*u)),rad(turn));JW.rotation_euler=(rad(36*jaw-1),0,0)
         for i,s in enumerate((-1,1)):
-            y,z,lf=gait(u+(.5 if i else 0),1.15*w,.55*w);hip=V((s*.62,.10,2.95+bob));an=V((s*.50,y+.42,.62+z+.22*lf));toe=V((s*.50,y,.10+z));kn,an2=ik(hip,an,1.35,1.42,(s*.12,-1,.1));LG[i].set([hip,kn,an2,toe+V((0,.05,.06)),toe]);FT[i].location=toe-V((0,0,.10));FT[i].rotation_euler=(rad(-38*lf),0,rad(s*-6));sh=V((s*.52,-1.42,2.72+bob));el=sh+V((s*.10,.22,-.42));wr=el+V((-s*.05,-.36,-.10+.03*math.sin(t*3+i)));AR[i].set([sh,el,wr,wr+V((0,-.12,-.05))])
+            y,z,lf=gait(u+(.5 if i else 0),1.15*w,.55*w);hip=V((s*.62,.10,2.95+bob));an=V((s*.50,y+.42,.62+z+.22*lf));toe=V((s*.50,y,.10+z));kn,an2=ik(hip,an,1.35,1.42,(s*.12,-1,.1));LG[i].set([hip,kn,an2,toe+V((0,.05,.06)),toe]);FT[i].location=toe-V((0,0,.10));FT[i].rotation_euler=(rad(34*lf),0,rad(s*-6));sh=V((s*.52,-1.42,2.72+bob));el=sh+V((s*.10,.22,-.42));wr=el+V((-s*.05,-.36,-.10+.03*math.sin(t*3+i)));AR[i].set([sh,el,wr,wr+V((0,-.12,-.05))])
             for s2,q,o in CL:
                 if s2==s: o.parent=e;o.location=wr+V((q*.05,-.12,-.05))
     e.scale=[H]*3;return e,pose
