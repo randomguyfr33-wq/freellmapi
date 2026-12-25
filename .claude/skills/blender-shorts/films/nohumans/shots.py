@@ -242,7 +242,7 @@ def N2():  # seven times more wolves
     return up,D
 def N3():  # eye to eye
     pripyat();[land.tree((x,y,0),h,i,leaves=5000,mat=land.leafmat((.09,.09,.02),(.22,.17,.05))) for i,(x,y,h) in enumerate(((-3.5,9,7),(3.6,11,8),(0,16,9)))];e,p=quad('wolf',2.4);e.location=(0,2,0);area((-1.6,-.2,1.9),(0,1.2,.9),.7,30,(1,.86,.66));area((1.5,2.6,1.7),(0,1.4,.9),.6,34,(.6,.76,1));c=cam((0,0,1),(0,1.3,.9),36,1.4,2.8);D=1.65
-    def up(t): p(t,0,0,-10+10*sm((t-.2)/.5),8,.1,.05);k=sm(t/1.6);shotcam(c,(.95-.25*k,lr(-.75,-.30,k),1.02),(.02,1.30,.90),t,30,(.05,1.05,.95),.5,0,29)
+    def up(t): p(t,0,0,-6+32*sm((t-.2)/.5),7,.1,.05);k=sm(t/1.6);shotcam(c,(.72-.20*k,lr(-.80,-.32,k),1.02),(.045,1.26,.90),t,32,(.08,1.0,.95),.5,0,29)
     return up,D
 def O1():  # thousands of years on
     land.daysky(22,150,.14,3.4,.6,col=(1,.9,.75));avenue(2,0,14,5,cars=0,gr=2.2,hmul=.8);rn=np.random.default_rng(6)
