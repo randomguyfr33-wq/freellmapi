@@ -128,7 +128,7 @@ def lion(s=1):  # lioness head and shoulders, for dark shots; faces -y, eyes at 
     m,t,p=newmat('lion');T=NT(t);tc=T.n('TexCoord');x=T.n('SeparateXYZ');T.L.new(tc.outputs['Object'],x.inputs[0]);n=T.n('TexNoise');T.L.new(tc.outputs['Object'],n.inputs[0]);n.inputs['Scale'].default_value=60;T.L.new(T.mix(n.outputs[0],(.22,.12,.05,1),(.42,.27,.13,1)),p.inputs['Base Color']);p.inputs['Roughness'].default_value=.9
     e=empty();H=empty((0,-.32,.93));H.parent=e;b=meta([(0,.0,.72,.20,1,1.3,1),(0,.35,.70,.26,1,1.4,1.05),(0,.9,.70,.24,1,1.6,1),(0,-.14,.82,.165,1,1.1,1),(.13,.15,.55,.12,1,1,2),(-.13,.15,.55,.12,1,1,2),(.13,.08,.25,.07,1,1,3),(-.13,.08,.25,.07,1,1,3),(.13,.02,.05,.08,1,1.4,.6),(-.13,.02,.05,.08,1,1.4,.6),(.13,1.2,.5,.15,1,1.2,2),(-.13,1.2,.5,.15,1,1.2,2)],m,.02);b.parent=e
     h=meta([(0,.03,.01,.112,1,1.2,.86),(.066,-.005,-.035,.060),(-.066,-.005,-.035,.060),(0,-.10,.012,.040,1.05,2.2,.72),(0,-.115,-.040,.064,1.05,1.55,.80),(.030,-.182,-.042,.034,1,.95,.9),(-.030,-.182,-.042,.034,1,.95,.9),(0,-.155,-.088,.036,1.1,1.25,.62),(.092,.050,.078,.036,1,.42,.95),(-.092,.050,.078,.036,1,.42,.95)],m,.0055);h.parent=H;dk=plain((.012,.008,.007),.45);meta([(0,-.218,-.018,.017,1.6,.6,.62),(0,-.220,-.030,.009,1.2,.6,1)],dk,.004).parent=H;E=[]
-    for q in(-1,1): g=newmat('leye');g[2].inputs['Base Color'].default_value=(.35,.20,.03,1);g[2].inputs['Roughness'].default_value=.05;g[2].inputs['Emission Color'].default_value=(1,.80,.28,1);g[2].inputs['Emission Strength'].default_value=3;o=ball(.0145,g[0],(q*.050,-.082,.026),(1.25,.7,.72));o.rotation_euler=(0,rad(-q*14),0);o.parent=H;E.append(g[2]);ball(.0055,dk,(q*.050,-.0915,.026),(.8,.4,1)).parent=H;ball(.022,dk,(q*.093,.036,.080),(1,.22,.95)).parent=H;k=tube([(q*.044,-.092,.018),(q*.036,-.118,-.005),(q*.033,-.150,-.020)],.0035,dk);k.parent=H
+    for q in(-1,1): g=newmat('leye');g[2].inputs['Base Color'].default_value=(.35,.20,.03,1);g[2].inputs['Roughness'].default_value=.05;g[2].inputs['Emission Color'].default_value=(1,.80,.28,1);g[2].inputs['Emission Strength'].default_value=3;o=ball(.0145,g[0],(q*.050,-.082,.026),(1.25,.7,.72));o.rotation_euler=(0,rad(-q*14),0);o.parent=H;E.append(g[2]);ball(.0070,dk,(q*.050,-.0905,.025),(1,.4,1)).parent=H;k=meta([(q*.047,-.079,.034,.0175,1.35,.85,.55),(q*.060,-.074,.030,.013,1.2,.9,.6)],m,.0022);k.parent=H;ball(.022,dk,(q*.093,.036,.080),(1,.22,.95)).parent=H;k=tube([(q*.044,-.092,.018),(q*.036,-.118,-.005),(q*.033,-.150,-.020)],.0035,dk);k.parent=H
     rn=np.random.default_rng(5)
     for n_,L_,c1,c2,lo,hi,w in((9000,.17,(.10,.045,.015),(.24,.12,.045),.0,.9,.0016),(9000,.20,(.030,.014,.007),(.10,.045,.018),.6,1.6,.0018)):  # mane: a ruff of hair round the face, back over the neck
         a=rn.uniform(0,2*np.pi,n_);u=rn.uniform(lo,hi,n_);rx=.112+.060*u;P=np.stack([np.cos(a)*rx,.035+.135*u,np.sin(a)*(rx*1.05)-.012-.03*u],1);D=np.stack([np.cos(a)*.85,.10+.55*u*.6+0*a,np.sin(a)*.85-.38],1)+rn.normal(0,.13,(n_,3));D/=np.linalg.norm(D,axis=1)[:,None];T_=np.linspace(0,1,7)[None,:,None];l=L_*rn.uniform(.55,1.15,(n_,1,1));Q=P[:,None]+D[:,None]*l*T_+np.array([0,.02,-.075])[None,None]*T_**2*(l/L_);cu=bpy.data.hair_curves.new('mane');cu.add_curves([7]*n_);cu.attributes['position'].data.foreach_set('vector',Q.reshape(-1,3).astype(np.float32).ravel());ra=cu.attributes.get('radius') or cu.attributes.new('radius','FLOAT','POINT');ra.data.foreach_set('value',np.tile(np.linspace(1,.2,7)*w,n_).astype(np.float32));cu.materials.append(grassmat(c1,c2,.7));o=link(bpy.data.objects.new('mane',cu));o.parent=H
@@ -151,5 +151,67 @@ def nails(h,sd,col=(.56,.27,.20)):  # fingernails for hand close-ups; call the r
     def place():
         M=h.rig.rotation_euler.to_matrix();L=V(h.rig.location)
         for o,f in O:
-            b=f'finger{f}-3.{sd}';q,p=h.fk(b);t=p+q@(h.T[b]-h.H[b]);ax=(h.T[b]-h.H[b]).normalized();x=1 if sd=='L' else -1;up_=V((0,.15,1)) if f>1 else V((x*-.15,-.35,1));up_=(up_-ax*up_.dot(ax)).normalized();R=q.to_matrix()@Matrix((ax.cross(up_),ax,up_)).transposed();w=.0066 if f>1 else .0082;w*=.82 if f==5 else 1;o.scale=(w,w*1.25,.0015);o.rotation_euler=(M@R).to_euler();o.location=L+M@(t-q@ax*(.0085 if f>1 else .010)+q@up_*(.0060 if f>1 else .0068))
+            b=f'finger{f}-3.{sd}';q,p=h.fk(b);t=p+q@(h.T[b]-h.H[b]);ax=(h.T[b]-h.H[b]).normalized();x=1 if sd=='L' else -1;up_=V((0,.15,1)) if f>1 else V((x*-.15,-.35,1));up_=(up_-ax*up_.dot(ax)).normalized();R=q.to_matrix()@Matrix((ax.cross(up_),ax,up_)).transposed();w=.0066 if f>1 else .0082;w*=.82 if f==5 else 1;o.scale=(w*.92,w*1.2,.0022);o.rotation_euler=(M@R).to_euler();o.location=L+M@(t-q@ax*(.0135 if f>1 else .0150)+q@up_*(.0048 if f>1 else .0058))
     return place
+class Plume:  # steam or smoke from soft flat puffs that face the camera; make the camera first; call .set(t) every frame
+    def __init__(s,loc,n=14,h=2.5,r=(.12,.8),col=(.55,.60,.68),dens=.5,rate=.35,drift=(.3,0),seed=0,wob=.18,em=1.0):
+        s.P=[];s.a=(V(loc),h,r,dens,rate,drift,wob);rn=np.random.default_rng(seed);s.n=n
+        for i in range(n):
+            m=bpy.data.materials.new('puff');m.use_nodes=True;T=NT(m.node_tree);T.N.remove(T.N['Principled BSDF']);tc=T.n('TexCoord');ln=T.n('VectorMath',operation='LENGTH');T.L.new(tc.outputs['Object'],ln.inputs[0]);nz=T.n('TexNoise',noise_dimensions='4D');nz.name='nz';T.L.new(tc.outputs['Object'],nz.inputs['Vector']);nz.inputs['Scale'].default_value=1.5;nz.inputs['Detail'].default_value=6;nz.inputs['Roughness'].default_value=.6;q=T.ss(T.m('ADD',T.m('SUBTRACT',1.,ln.outputs['Value']),T.m('MULTIPLY',T.m('SUBTRACT',nz.outputs[0],.5),1.5)),.12,.95);v=T.n('Value');v.name='a';e=T.n('Emission');e.inputs[0].default_value=(*col,1);e.inputs[1].default_value=em;x=T.n('MixShader');T.L.new(T.m('MULTIPLY',q,v.outputs[0]),x.inputs[0]);T.L.new(T.n('BsdfTransparent').outputs[0],x.inputs[1]);T.L.new(e.outputs[0],x.inputs[2]);T.L.new(x.outputs[0],T.N['Material Output'].inputs[0])
+            me=bpy.data.meshes.new('pf');me.from_pydata([(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],[],[(0,1,2,3)]);o=obj(me,m);o.visible_shadow=False;o.visible_diffuse=False;c=o.constraints.new('TRACK_TO');c.target=bpy.context.scene.camera;c.track_axis='TRACK_Z';c.up_axis='UP_Y';s.P.append((o,m,rn.uniform(0,6.28),rn.uniform(.75,1.25),rn.normal(0,1,2)))
+    def set(s,t,k=1.0):
+        L,h,r,d,rate,dr,wob=s.a;bpy.context.scene.cycles.transparent_max_bounces=40
+        for i,(o,m,p,w,j) in enumerate(s.P): u=(t*rate*w+i/s.n)%1;o.location=L+V((dr[0]*u*u*h+wob*u*(j[0]+math.sin(p+t)),dr[1]*u*u*h+wob*u*j[1],h*u**.85));o.scale=[lr(r[0],r[1],u**.8)]*3;m.node_tree.nodes['a'].outputs[0].default_value=d*k*min(1,u*7)*(1-u)**1.2;m.node_tree.nodes['nz'].inputs['W'].default_value=p*9+t*.35
+def songbird(s=1,back=(.10,.075,.05),breast=(.62,.16,.03)):  # robin, 14 cm, faces -x; pose(t, sing 0..1)
+    m,t,p=newmat('rob');T=NT(t);tc=T.n('TexCoord');x=T.n('SeparateXYZ');T.L.new(tc.outputs['Object'],x.inputs[0]);n=T.n('TexNoise');mp=T.n('Mapping');mp.inputs['Scale'].default_value=(40,160,160);T.L.new(tc.outputs['Object'],mp.inputs[0]);T.L.new(mp.outputs[0],n.inputs['Vector']);n.inputs['Detail'].default_value=4;f=T.m('ADD',T.m('ADD',x.outputs[2],T.m('MULTIPLY',x.outputs[0],.55)),T.m('MULTIPLY',T.m('SUBTRACT',n.outputs[0],.5),.016));low=T.mix(T.ss(x.outputs[0],-.004,.022),(*breast,1),(.55,.52,.46,1));T.L.new(T.mix(T.ss(f,-.004,.006),low,T.mix(n.outputs[0],tuple(q*.6 for q in back)+(1,),tuple(q*1.5 for q in back)+(1,))),p.inputs['Base Color']);p.inputs['Roughness'].default_value=.8;bp=T.n('Bump');bp.inputs['Strength'].default_value=.6;bp.inputs['Distance'].default_value=.0015;T.L.new(n.outputs[0],bp.inputs['Height']);T.L.new(bp.outputs[0],p.inputs['Normal'])
+    bk=plain((.05,.04,.03),.35);e=empty();B=empty((0,0,.052),(0,28,0));B.parent=e;meta([(0,0,0,.030,1.15,.95,.98),(-.014,0,.004,.028,1,.95,1),(-.022,0,.013,.0235,1,.95,1),(-.026,0,.022,.0205,1,.95,1),(.028,0,.002,.018,1.6,.85,.75)],m,.003,k=2).parent=B;box(.055,.016,.004,plain(back,.8),(.066,0,.002),(0,6,0),bev=.0015).parent=B
+    for y in(-1,1): o=ball(1,plain(tuple(q*.8 for q in back),.8),(.012,y*.0265,.006),(.034,.0055,.017));o.rotation_euler=(0,rad(8),rad(y*-4));o.parent=B
+    H=empty((-.027,0,.021));H.parent=B;meta([(0,0,.008,.0212,1.05,.95,.98),(.004,0,-.006,.020,1,.95,1)],m,.0028).parent=H
+    for y in(-1,1): ball(.0034,plain((.003,.003,.003),.05,0,1),(-.0125,y*.0165,.0125)).parent=H
+    up_=cyl(.0040,.0005,.013,bk,(-.028,0,.0085),(0,-90,0),n=12);up_.parent=H;dn=empty((-.020,0,.0065));dn.parent=H;k=cyl(.0034,.0005,.012,bk,(-.007,0,0),(0,-90,0),n=12);k.parent=dn
+    for y in(-1,1): tube([(.004,y*.010,.036),(.002,y*.010,.016),(-.002,y*.010,.002)],.0013,bk).parent=e
+    e.scale=[s]*3
+    def pose(t,sing=1): o=sing*max(0,math.sin(t*15))**.7;H.rotation_euler=(rad(8*math.sin(t*3)),rad(20*sing),rad(14*math.sin(t*2.2)));dn.rotation_euler=(0,-rad(30*o),0);B.scale=[1+.025*o]*3
+    return e,pose
+def sunflower(h=.62,seed=0):  # returns (empty, wilt(k 0..1))
+    e=empty();st=plain((.09,.17,.03),.6);sc=[];M=[]
+    def two(a,b,r=.6): m,t,p=newmat('wl');T=NT(t);v=T.n('Value');v.name='snow';T.L.new(T.mix(v.outputs[0],(*a,1),(*b,1)),p.inputs['Base Color']);p.inputs['Roughness'].default_value=r;M.append(m);return m
+    g=two((.10,.20,.03),(.13,.095,.04));y=two((.85,.42,.015),(.24,.13,.035));br=two((.075,.035,.012),(.05,.032,.02),.95);J=[];pr=e;n=6
+    for i in range(n): a=empty((0,0,0 if i==0 else h/n));a.parent=pr;o=cyl(.0095-.0007*i,.0088-.0007*i,h/n*1.06,g,(0,0,h/n/2),n=14);o.parent=a;J.append(a);pr=a
+    LV=[]
+    for i,(k,az) in enumerate(((1,20),(2,190),(3,80),(3,280))):
+        a=empty((0,0,.04),(0,0,az));a.parent=J[k];b=empty((.008,0,0));b.parent=a;me=bpy.data.meshes.new('lf');v=[];f=[]
+        for u in range(9):
+            q=u/8;w=.055*math.sin(math.pi*min(1,q*1.02)**.7)
+            for s in(-1,0,1): v.append((q*.17,s*w,.03*math.sin(q*2.6)-.05*q*q-abs(s)*-.010))
+        for u in range(8): f+=[(u*3,u*3+1,u*3+4,u*3+3),(u*3+1,u*3+2,u*3+5,u*3+4)]
+        me.from_pydata(v,[],f);o=obj(me,g,smooth=True);o.parent=b;LV.append(b)
+    H=empty((0,0,h/n),(72,0,0));H.parent=J[-1];k=ball(.045,br,(0,0,.006),(1,1,.32));k.parent=H;rn=np.random.default_rng(seed);sd=[]
+    for i in range(330): r=.043*math.sqrt((i+.5)/330);a=i*2.39996;sd.append((r*math.cos(a),r*math.sin(a),.006+.0145*math.sqrt(max(0,1-(r/.046)**2))))
+    q=leafmesh(np.array(sd),np.array([[0,0,1.]]*330)+rn.normal(0,.2,(330,3)),.008,br,1,.5);q.parent=H;PT=[]
+    for i in range(34):
+        a=i*2*math.pi/34;ly=i%2;b=empty((.038*math.cos(a),.038*math.sin(a),.002+.004*ly),(0,0,math.degrees(a)));b.parent=H;me=bpy.data.meshes.new('pt');v=[];f=[];L=.070*rn.uniform(.85,1.12)
+        for u in range(6):
+            q=u/5;w=.0125*math.sin(math.pi*(.12+.86*q))**.8
+            for s in(-1,0,1): v.append((q*L,s*w,.012*q-.018*q*q-.003*(s==0)))
+        for u in range(5): f+=[(u*3,u*3+1,u*3+4,u*3+3),(u*3+1,u*3+2,u*3+5,u*3+4)]
+        me.from_pydata(v,[],f);o=obj(me,y,smooth=True);o.parent=b;PT.append((b,rn.uniform(.6,1.3)))
+    def wilt(k,t=0):
+        for i,a in enumerate(J): a.rotation_euler=(rad(k*(1.5+i*i*1.35)),rad(.8*math.sin(t*1.6+i*.4)),0)
+        H.rotation_euler=(rad(72+34*k),0,0)
+        for b in LV: b.rotation_euler=(0,rad(62*k),0)
+        for b,w in PT: b.rotation_euler[1]=rad(-38*k*w)
+        [setval(m,'snow',k) for m in M]
+    return e,wilt
+def thermo(tex,lo=-120,hi=110,H=.42,w=.13):  # wall thermometer, front face at -y; set(temp F)
+    if not os.path.exists(MY+tex):
+        from PIL import Image,ImageDraw,ImageFont
+        W,h=520,1680;im=Image.new('RGB',(W,h),(236,232,222));d=ImageDraw.Draw(im);f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',58);d.text((W/2,60),'°F',font=f,fill=(40,40,44),anchor='mm')
+        for v in range(lo,hi+1,10):
+            y=1500-(v-lo)/(hi-lo)*1360;b=v%20==0;d.line((300,y,300+(62 if b else 34),y),fill=(40,40,44),width=7 if b else 4)
+            if b: d.text((375,y),str(v),font=f,fill=(196,40,30) if v>32 else (34,70,150),anchor='lm')
+        y=1500-(32-lo)/(hi-lo)*1360;d.line((40,y,215,y),fill=(34,70,150),width=6);d.text((30,y-34),'FREEZE',font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',42),fill=(34,70,150),anchor='lm');im.save(MY+tex)
+    h=H/1680;P=[box(w*1.12,.014,H*1.05,wood((.22,.11,.05),(.12,.055,.02),3,.4,'Z'),(0,.0075,0),bev=.004),pic(w,H,MY+tex,(0,-.0005,0))];x=(258-260)*w/520;z0=(840-1500)*h;z1=(840-140)*h;gl=plain((.75,.80,.85),.05,0,1);rd=plain((.62,.02,.015),.25,0,.6);P+=[cyl(.0056,.0056,z1-z0+.012,gl,(x,-.003,(z0+z1)/2),n=20),ball(.0125,rd,(x,-.004,z0-.012))];c=cyl(.0050,.0050,1,rd,(x,-.0065,0),n=16);P.append(c);e=par(P,empty())
+    def set_(T): z=z0+(T-lo)/(hi-lo)*(z1-z0);c.scale=(1,1,z-z0+.010);c.location.z=(z+z0-.010)/2
+    return e,set_
+

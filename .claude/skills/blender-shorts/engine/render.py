@@ -44,6 +44,8 @@ elif mode in ('one', 'still', 'rough', 'hdone'):
             if time.time() > float(os.environ.get('UNTIL', 9e12)): sys.exit(3)
             up(f / 24 * M.SPEED); shot(o)
 else:
+    try: open('/proc/self/autogroup', 'w').write('-10' if mode == 'all' else '19')   # the final render goes first, tests only get what it leaves over (plain `nice` does nothing between two background commands)
+    except OSError: pass
     os.makedirs(W + '/st', exist_ok=True); os.makedirs(W + '/fr', exist_ok=True); os.makedirs(W + '/log', exist_ok=True); os.makedirs(W + '/draft', exist_ok=True); os.makedirs(W + '/hd', exist_ok=True); hd = mode == 'hd'; st = mode in ('st', 'hd'); dr = mode == 'draft'; env = {**os.environ, 'UNTIL': str(time.time() + 60 * float(os.environ.get('MINUTES', 115)))}
     A = [a.split() for a in sys.argv[3:]] if st else [[n] for n in jobs()]; P = 1 if hd else 2 if st else int(sys.argv[3]) if len(sys.argv) > 3 else 3 if dr else 2; late = []; run = []; bad = []; old = time.time()
     def reap(block):
@@ -58,7 +60,7 @@ else:
     if st:
         from PIL import Image
         f = [f'{W}/{"hd" if hd else "st"}/{a[0]}_{t}.png' for a in A for t in a[1].split(',')]; f = [p for p in f if os.path.exists(p) and os.path.getmtime(p) > old]; S = Image.new('RGB', (360 * min(5, max(1, len(f))), 640 * ((len(f) + 4) // 5 or 1)))
-        for i, p in enumerate(f): S.paste(Image.open(p).convert('RGB'), (i % 5 * 360, i // 5 * 640))
+        for i, p in enumerate(f): S.paste(Image.open(p).convert('RGB').resize((360, 640)), (i % 5 * 360, i // 5 * 640))
         S.save(W + f'/{mode}.jpg', quality=90); print([os.path.basename(p) for p in f], W + f'/{mode}.jpg')
     elif dr:
         from PIL import Image, ImageDraw
