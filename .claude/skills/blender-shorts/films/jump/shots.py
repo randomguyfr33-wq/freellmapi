@@ -270,9 +270,9 @@ def fly(loc=(0,0,0),sc=1):  # house fly, about 8 mm, head toward -y
         for w,s in W: w.rotation_euler=(rad(4-8*open_),rad(s*(-8-22*open_+buzz)),rad(s*(-(10+62*open_))))
     return e,pose
 def I1():  # one unit = 1 mm
-    sky(34,-135,sun=4.0,clouds=.4);o=ocean(4e7,1000);o.location.z=-34000;wt=plain((.80,.81,.82),.22,0,1);r=cyl(24,24,4000,wt,(0,0,-24),(0,90,0),128);[cyl(11,11,1100,wt,(x,0,-600)) for x in(-420,420)];box(4000,9000,40,wood((.34,.20,.10),(.22,.12,.06),200,.6),(0,-4600,-1120),bev=0);e,pose=fly((0,0,0));e.rotation_euler=(0,0,rad(24));area((-26,-34,40),(0,0,3),16,42000,(1,.93,.82));area((30,10,26),(0,0,3),12,26000,(.7,.84,1));c=cam((0,-1,1.4),(0,.3,1.1),40,30,9);c.data.clip_end=6e7;c.data.clip_start=1;D=2.6
+    sky(34,-135,sun=4.0,clouds=.4);o=ocean(4e7,1000);o.location.z=-34000;wt=plain((.80,.81,.82),.22,0,1);r=cyl(24,24,4000,wt,(0,0,-24),(0,90,0),128);[cyl(11,11,1100,wt,(x,0,-600)) for x in(-420,420)];box(4000,9000,40,wood((.34,.20,.10),(.22,.12,.06),200,.6),(0,-4600,-1120),bev=0);e,pose=fly((0,0,0));e.rotation_euler=(0,0,rad(24));area((-26,-34,40),(0,0,3),16,42000,(1,.93,.82));area((30,10,26),(0,0,3),12,26000,(.7,.84,1));c=cam((0,-1,1.4),(0,.3,1.1),40,30,.1);c.data.clip_end=6e7;c.data.clip_start=1;D=2.6
     def up(t):
-        k=sm(t/.75);p=V((7,27,17)).lerp(V((0,0,0)),k);a=1-sm((t-.72)/.16);e.location=(p.x,p.y,p.z+3*math.sin(math.pi*k));e.rotation_euler=(rad(-10*a),rad(8*a),rad(24+30*(1-k)));pose(a,45*math.sin(t*24*2.39*math.pi)*a);u=t/D;q=sm((t-1.3)/1.1);shotcam(c,(lr(-13,-4,u),lr(-26,-31,u),lr(9.5,11,u)),(lr(1,0,u),0,lr(3.2,2.6,u)),t,lr(36,32,u),(0,-1.5,2.6),1.0,lr(-3,2,u),150)
+        k=sm(t/.75);p=V((8,27,10.5)).lerp(V((0,0,0)),k);a=1-sm((t-.72)/.16);e.location=(p.x,p.y,p.z+3*math.sin(math.pi*k));e.rotation_euler=(rad(-10*a),rad(8*a),rad(24+30*(1-k)));pose(a,45*math.sin(t*24*2.39*math.pi)*a);u=t/D;q=sm((t-1.3)/1.1);shotcam(c,(lr(-13,-4,u),lr(-26,-31,u),lr(9.5,11,u)),(lr(1,0,u),0,lr(3.2,2.6,u)),t,lr(36,32,u),(0,-1.5,2.6),1.0,lr(-3,2,u),150)
     return up,D
 # ---- they really tried it
 def J():  # newspaper
