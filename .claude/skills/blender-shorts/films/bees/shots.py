@@ -43,9 +43,9 @@ def flowersin(n=60,seed=5,x=3.2,y0=.8,y1=7):
     for i in range(n): e=daisy(R=22,seed=i%4,fine=0,c1=cs[i%4][0],c2=cs[i%4][1],stem=.9);e.scale=[.001*rn.uniform(.8,1.4)]*3;a=rn.uniform(y0,y1);e.location=(rn.uniform(-x,x),a,rn.uniform(.16,.30));e.rotation_euler=(rad(rn.uniform(10,50)),rad(rn.uniform(-20,20)),0);S_.append(e)
     return S_
 def C():  # at first nobody notices: coffee in the garden
-    garden();flowersin();h=make('guy');k=make('wo2');h.rig.location=(-.42,.10,-.42);k.rig.location=(.42,.12,-.42);[chair((x,.18,0),0,wood((.55,.52,.46),(.42,.39,.34),1,.6)) for x in(-.42,.42)];cyl(.30,.30,.02,plain((.5,.51,.5),.4),(0,-.30,.62));cyl(.02,.02,.6,plain((.3,.3,.3),.4),(0,-.30,.31));m=mug(plain((.10,.30,.38),.25,0,.8));area((-1.6,-2.0,2.2),(0,.1,1.0),1,60,(1,.92,.8));c=cam((0,-2,1.2),(0,.1,1),36,2,3);D=2.05
+    garden();flowersin();h=make('guy');k=make('wo2');h.rig.location=(-.37,.10,-.42);k.rig.location=(.37,.12,-.42);[chair((x,.18,0),0,wood((.55,.52,.46),(.42,.39,.34),1,.6)) for x in(-.37,.37)];cyl(.30,.30,.02,plain((.5,.51,.5),.4),(0,-.30,.62));cyl(.02,.02,.6,plain((.3,.3,.3),.4),(0,-.30,.31));m=mug(plain((.10,.30,.38),.25,0,.8));area((-1.6,-2.0,2.2),(0,.1,1.0),1,60,(1,.92,.8));c=cam((0,-2,1.2),(0,.1,1),36,2,3);D=2.05
     def up(t):
-        n=sm((t-.2)/.5);h.reset();sit(h);h.spine(3,0,-6);h.head(-2,0,-22);h.look(0,-6);rest(h,.2,-.30,.62);ml=V((-.10,-.24,.63)).lerp(V((-.24,-.20,.93)),n);m.location=ml;m.rotation_euler=(0,0,rad(200));hold(h,'L',ml+V((.05,.075,.05)),pole=(1,.4,-.6),fingers=(-.45,-.85,.0),palm=(-.85,0,-.1));h.curl('L',40,18);h.expr({'smile':.8},eye_closure=blink(t,.9));e=(math.sin(t*14)+1)/2;k.reset();sit(k);k.spine(3,0,6);k.head(-1+2*math.sin(t*4),0,20);k.look(0,6);rest(k,.2,-.30,.62);k.expr({'smile':.9},mouth_open=.16*e,eye_closure=blink(t,.5));h.apply();k.apply();shotcam(c,(.12-.06*t,-2.35+.08*t,1.22),(0,.1,.92),t,52,face_at(h),.7,0,3)
+        n=sm((t-.2)/.5);h.reset();sit(h);h.spine(3,0,-6);h.head(-2,0,-22);h.look(0,-6);rest(h,.2,-.30,.62);ml=V((-.10,-.24,.63)).lerp(V((-.24,-.20,.93)),n);m.location=ml;m.rotation_euler=(0,0,rad(200));hold(h,'L',ml+V((.05,.075,.05)),pole=(1,.4,-.6),fingers=(-.45,-.85,.0),palm=(-.85,0,-.1));h.curl('L',40,18);h.expr({'smile':.8},eye_closure=blink(t,.9));e=(math.sin(t*14)+1)/2;k.reset();sit(k);k.spine(3,0,6);k.head(-1+2*math.sin(t*4),0,20);k.look(0,6);rest(k,.2,-.30,.62);k.expr({'smile':.9},mouth_open=.16*e,eye_closure=blink(t,.5));h.apply();k.apply();shotcam(c,(.08-.06*t,-2.5+.08*t,1.22),(0,.1,.92),t,54,face_at(h),.7,0,3)
     return up,D
 def D_():  # a quieter summer: she listens
     garden();flowersin(seed=8);h=make('woman');h.rig.location=(0,0,0);area((-1.4,-1.8,2.2),(0,0,1.4),1,60,(1,.92,.8));c=cam((0,-2,1.5),(0,0,1.4),36,1.5,2.0);D=1.9
@@ -69,12 +69,12 @@ def F():  # from flower to flower
 def branch(pts,r0,r1,mat): return limb(pts,[lr(r0,r1,i/(len(pts)-1)) for i in range(len(pts))],mat)
 @once
 def bark(): return land.ground((.10,.075,.055),(.045,.032,.025),30,.012,.9)
-def bough(seed=1,n=16,pink=.6,L_=.42):  # flowering twig, metres
+def bough(seed=1,n=33,pink=.6,L_=.42):  # flowering twig, metres
     rn=np.random.default_rng(seed);bk=bark();P=[V((-L_*.6,.02,-.05)),V((-L_*.2,0,.0)),V((L_*.2,.01,.015)),V((L_*.6,-.01,.06))];o=[branch(P,.007,.0035,bk)];S_=[blossom(13,i,pink) for i in range(3)];sh=[share(s) for s in S_];[setattr(q,'hide_render',True) for s in S_ for q in s.children];F=[];lm=land.leafmat((.05,.14,.02),(.14,.26,.06))
     for i in range(n):
-        u=i/n*2.9;j=min(2,int(u));p=P[j].lerp(P[j+1],u-j);a=rn.uniform(-.7,2.6);d=V((rn.normal(0,.35),-math.sin(a)*.8-.25,math.cos(a)*.5+.45)).normalized();l=rn.uniform(.02,.045);e=copy(sh[i%3],p+d*(l+.013),sc=.001*rn.uniform(.85,1.15));e.rotation_euler=d.to_track_quat('Z','Y').to_euler();o.append(limb([p,p+d*l*.6+V((0,0,.002)),p+d*l],[.0018,.0012,.0010],bk));F.append((e,p,d))
+        u=(i//3)/(n/3)*2.8+rn.uniform(0,.12);j=min(2,int(u));p=P[j].lerp(P[j+1],u-j);a=rn.uniform(-.7,2.6);d=V((rn.normal(0,.35),-math.sin(a)*.8-.25,math.cos(a)*.5+.45)).normalized();l=rn.uniform(.02,.045);e=copy(sh[i%3],p+d*(l+.013),sc=.00145*rn.uniform(.85,1.12));e.rotation_euler=d.to_track_quat('Z','Y').to_euler();o.append(limb([p,p+d*l*.6+V((0,0,.002)),p+d*l],[.0018,.0012,.0010],bk));F.append((e,p,d))
     pp=[];dd=[]
-    for i in range(46): u=rn.uniform(0,2.9);j=min(2,int(u));p=P[j].lerp(P[j+1],u-j);d=rn.normal(0,1,3)+[0,-.2,.5];pp.append(np.array(p)+d*.006);dd.append(d)
+    for i in range(34): u=rn.uniform(0,2.9);j=min(2,int(u));p=P[j].lerp(P[j+1],u-j);d=rn.normal(0,1,3)+[0,-.2,.5];pp.append(np.array(p)+d*.006);dd.append(d)
     o.append(land.leafmesh(np.array(pp),np.array(dd),.026,lm,1,.55));return o,F
 def orchard_bg():
     land.daysky(30,140,.16,3.2,.5);rn=np.random.default_rng(3);w=land.leafmat((.75,.68,.70),(.92,.88,.88));land.leafmesh(np.stack([rn.uniform(-3,3,9000),rn.uniform(2.2,5,9000),rn.normal(.25,.55,9000)],1),rn.normal(size=(9000,3)),.05,w,2,.8);g=land.leafmat();land.leafmesh(np.stack([rn.uniform(-3,3,5000),rn.uniform(2.2,5,5000),rn.normal(.1,.6,5000)],1),rn.normal(size=(5000,3)),.05,g,3);land.far((.07,.12,.04),-1.5)
@@ -83,23 +83,37 @@ def G():  # blossom with nobody visiting
     def up(t): shotcam(c,(.10-.07*t,-.50+.03*t,.12),(.01,0,.035),t,36,(0,-.03,.04),.2,0,7)
     return up,D
 def H():  # no visit, no fruit: the petals fall
-    orchard_bg();o,F=bough(3,11);area((-.4,-.5,.5),(0,0,.03),.3,7,(1,.92,.82));c=cam((0,-.5,.1),(0,0,.03),36,.5,3.2);D=1.95;pm=petalmat((.93,.90,.90),(.90,.70,.74),13);w=[m.node_tree.nodes['wilt'] for m in bpy.data.materials if m.name.startswith('pet')]
+    orchard_bg();o,F=bough(3,30);area((-.4,-.5,.5),(0,0,.03),.3,7,(1,.92,.82));c=cam((0,-.5,.1),(0,0,.03),36,.5,3.2);D=1.95;pm=petalmat((.93,.90,.90),(.90,.70,.74),13);w=[m.node_tree.nodes['wilt'] for m in bpy.data.materials if m.name.startswith('pet')]
     pt=petals(1,13,pm,.5,1,2,1.2,.1,.86);pt.hide_render=True;rn=np.random.default_rng(6);P=[(link(bpy.data.objects.new('p',pt.data)),F[int(rn.integers(len(F)))],rn.uniform(.05,1.2),V(rn.normal(0,1,3)),rn.uniform(0,6.28,3)) for i in range(70)]
     def up(t):
         for x in w: x.outputs[0].default_value=.85*sm((t-.15)/1.3)
-        for i,(e,p,d) in enumerate(F): k=sm((t-.1-.05*(i%5))/1.0);e.scale=[.001*(1-.42*k)]*3
-        for o_,(e,p,d),g,v,r in P: u=t-g;o_.hide_render=u<0;u=max(0,u);o_.location=p+d*.035+V((v.x*.03*u+.02*math.sin(u*5+r[0]),v.y*.03*u,-.10*u-.10*u*u));o_.rotation_euler=(r[0]+u*3,r[1]+u*2.2,r[2]);o_.scale=[.00085]*3
+        for i,(e,p,d) in enumerate(F): k=sm((t-.1-.05*(i%5))/1.0);e.scale=[.00145*(1-.42*k)]*3
+        for o_,(e,p,d),g,v,r in P: u=t-g;o_.hide_render=u<0;u=max(0,u);o_.location=p+d*.035+V((v.x*.03*u+.02*math.sin(u*5+r[0]),v.y*.03*u,-.10*u-.10*u*u));o_.rotation_euler=(r[0]+u*3,r[1]+u*2.2,r[2]);o_.scale=[.0012]*3
         shotcam(c,(-.08+.05*t,-.50+.02*t,.11),(.0,0,.02),t,38,(0,-.03,.03),.2,0,8)
     return up,D
 def crate(loc,w=.36,d=.28,h=.13,rz=0,wd=None,tilt=0):
     wd=wd or wood((.42,.27,.14),(.28,.16,.08),2,.6);P=[box(w,d,.008,wd,(0,0,.004)),box(.014,d,h,wd,(-w/2,0,h/2)),box(.014,d,h,wd,(w/2,0,h/2))]+[box(w,.010,h*.42,wd,(0,s*d/2,z)) for s in(-1,1) for z in(h*.24,h*.76)];return par(P,empty(loc,(tilt,0,rz)))
-def pile(src,n,w,d,R,z0,seed,sc=1,up_=.35):  # fruit heaped in a crate
-    rn=np.random.default_rng(seed);S_=share(src);[setattr(q,'hide_render',True) for q in src.children];L_=[];tries=0
-    while len(L_)<n and tries<6000:
-        tries+=1;x,y=rn.uniform(-w/2+R,w/2-R),rn.uniform(-d/2+R,d/2-R);z=0
-        for a,b,c_ in L_: q=(2*R*.97)**2-(x-a)**2-(y-b)**2;z=max(z,c_+math.sqrt(q)) if q>0 else z
-        if z<up_*(1+len(L_)/n): L_.append((x,y,z))
-    return [copy(S_,(x,y,z0+z),(rn.uniform(-35,35),rn.uniform(-35,35),rn.uniform(0,360)),sc) for x,y,z in L_]
+def pile(src,n,w,d,R,z0,seed,sc=1,up_=.35):  # fruit dropped into a crate until it lies still
+    rn=np.random.default_rng(seed);S_=share(src);[setattr(q,'hide_render',True) for q in src.children]
+    if n>100:
+        L_=[];tries=0
+        while len(L_)<n and tries<9000:
+            tries+=1;x,y=rn.uniform(-w/2+R,w/2-R),rn.uniform(-d/2+R,d/2-R);z=0
+            for a,b,c_ in L_: q=(2*R*.97)**2-(x-a)**2-(y-b)**2;z=max(z,c_+math.sqrt(q)) if q>0 else z
+            if z<up_*(1+len(L_)/n): L_.append((x,y,z))
+        return [copy(S_,(x,y,z0+z),(rn.uniform(-35,35),rn.uniform(-35,35),rn.uniform(0,360)),sc) for x,y,z in L_]
+    S=bpy.context.scene;bpy.ops.rigidbody.world_add();rw=S.rigidbody_world;rw.point_cache.frame_end=110;rw.substeps_per_frame=12;k=10.;tmp=[]   # ten times real size: steadier
+    def rb(o,ty,sh,m=1): bpy.context.view_layer.objects.active=o;bpy.ops.object.select_all(action='DESELECT');o.select_set(True);bpy.ops.rigidbody.object_add(type=ty);o.rigid_body.collision_shape=sh;o.rigid_body.friction=.6;o.rigid_body.restitution=.05;o.rigid_body.mass=m;o.rigid_body.linear_damping=.25;o.rigid_body.angular_damping=.5;o.hide_render=True;tmp.append(o)
+    for a,b,c_,p in((w,d,.1,(0,0,-.05)),(.1,d*3,3,(-w/2-.05,0,1.5)),(.1,d*3,3,(w/2+.05,0,1.5)),(w*3,.1,3,(0,-d/2-.05,1.5)),(w*3,.1,3,(0,d/2+.05,1.5))): rb(box(a*k if a!=.1 else .1*k,b*k if b!=.1 else .1*k,c_*(k if c_==.1 else 1),None,tuple(q*k if i<2 or c_==.1 else q for i,q in enumerate(p)),bev=0),'PASSIVE','BOX')
+    B_=[]
+    for i in range(n): me=bpy.data.meshes.new('s');bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=2,radius=R*.985*k);bm.to_mesh(me);bm.free();o=link(bpy.data.objects.new('s',me));o.location=(rn.uniform(-w/2+R,w/2-R)*k,rn.uniform(-d/2+R,d/2-R)*k,(R+.02+.9*R*i)*k);o.rotation_euler=rn.uniform(0,6.28,3);rb(o,'ACTIVE','SPHERE');B_.append(o)
+    for f in range(1,111): S.frame_set(f)
+    dg=bpy.context.evaluated_depsgraph_get();M=[o.evaluated_get(dg).matrix_world.copy() for o in B_];bpy.ops.rigidbody.world_remove();[bpy.data.objects.remove(o) for o in tmp];S.frame_set(1);R_=[]
+    for m in M:
+        t=m.to_translation()/k
+        if abs(t.x)>w/2 or abs(t.y)>d/2 or t.z>.6: continue
+        q=m.to_quaternion();up=q@V((0,0,1));q=q if up.z>-.2 else q@Quaternion((1,0,0),math.pi);e=copy(S_,(0,0,0),(0,0,0),sc);e.rotation_euler=q.to_euler();e.location=t+V((0,0,z0))-(q@V((0,0,R*.93)));R_.append(e)
+    return R_
 def I1():  # three of four crates light up
     world((.35,.42,.5),.12);box(4,3,.05,wood((.16,.085,.04),(.08,.04,.02),1,.4),(0,0,-.025));Q=[(-.215,.18),(.215,.18),(-.215,-.18),(.215,-.18)];X=[]
     for i,(x,y) in enumerate(Q):
@@ -108,9 +122,9 @@ def I1():  # three of four crates light up
         if i==3: me=[wheat(.42,j) for j in range(4)];rn=np.random.default_rng(1);[setattr(link(bpy.data.objects.new('w',me[j%4])),'matrix_world',Matrix.Translation((x-.17+.002*(j%9)+rn.uniform(0,.05),y+rn.uniform(-.12,.12),.02+rn.uniform(0,.08)))@Euler((rn.normal(0,.12),math.pi/2+rn.normal(0,.10),rn.normal(0,.12))).to_matrix().to_4x4()) for j in range(110)]
         l=area((x,y-.12,.95),(x,y,.05),.16,0,(1,.88,.66),70);X.append(l);
         for o in F: o.location=V(o.location)+V((x,y,0))
-    area((-1.4,-1.2,1.8),(0,0,0),.8,9,(.7,.82,1));B_=[bee(.0032,.5) for _ in range(3)];c=cam((0,-1,1.3),(0,0,0),40,1.5,5);D=3.05
+    area((-1.4,-1.2,1.8),(0,0,0),.8,14,(.7,.82,1));B_=[bee(.0032,.5) for _ in range(3)];c=cam((0,-1,1.3),(0,0,0),40,1.5,5);D=3.05
     def up(t):
-        for i,l in enumerate(X): l.data.energy=(15*sm((t-.15-.28*i)/.14)) if i<3 else 1.5*(1-sm((t-1.2)/.3))
+        for i,l in enumerate(X): l.data.energy=(2.6*sm((t-.15-.28*i)/.14)) if i<3 else .35*(1-sm((t-1.2)/.3))
         for i,(b,D_) in enumerate(B_): k=sm((t-.1-.28*i)/.4);x,y=Q[i];b.location=V((x+.35,y+.2,.75)).lerp(V((x+.03,y-.03,.215+.03*(i==1))),k)+V((.02*math.sin(t*3+i*2),.02*math.cos(t*2.6+i),.012*math.sin(t*6+i)));b.rotation_euler=(rad(-6),0,rad(40*math.sin(t*1.5+i*2)));D_['wings'].beat(t*151+i)
         shotcam(c,(.10-.06*t,-.95+.03*t,1.42),(0,-.045,.0),t,45,(0,-.05,.1),.5,0,9)
     return up,D
@@ -134,7 +148,7 @@ def J():  # the fruit shelf starts to empty
     def up(t):
         n=int(len(al)*.86*cl((t-.35)/1.6)**1.1)
         for i,j in enumerate(od): hide(al[j],i<n)
-        s=sm((t-1.0)/.3);h.reset();h.stand();h.head(4,0,lr(-14,16,sm((t-.2)/1.6)));q=h.fk('wrist.R')[1];h.arm('R',V(q).lerp(V((-.13,.02,h.hgt-.02)),s),pole=(-1,-.1,.2),fingers=V((0,-.1,-1)).lerp(V((.75,.35,.45)),s),palm=V((1,0,0)).lerp(V((.35,.3,-.9)),s));h.curl('R',16,10);h.apply();shotcam(c,(.55-.10*t,-3.1+.12*t,1.62),(.05,.1,1.0),t,48,(0,.1,1.0),.7,0,11)
+        s=sm((t-1.0)/.3);h.reset();h.stand();h.head(4,0,lr(-14,16,sm((t-.2)/1.6)));q=h.fk('wrist.R')[1];h.arm('R',V(q).lerp(V((-.12,.06,h.hgt+.045)),s),pole=(-1,-.1,.2),fingers=V((0,-.1,-1)).lerp(V((.75,.35,.45)),s),palm=V((1,0,0)).lerp(V((.35,.3,-.9)),s));h.curl('R',16,10);h.apply();shotcam(c,(.55-.10*t,-3.1+.12*t,1.62),(.05,.1,1.0),t,48,(0,.1,1.0),.7,0,11)
     return up,D
 def K_(k):  # apples, melons, almonds: each disappears
     world((.30,.34,.4),.16);box(3,2,.05,wood((.22,.12,.06),(.12,.06,.03),1,.35),(0,.2,-.025));wall(5,2.7,paint((.10,.15,.13)),(0,1.5,-.5),0);area((-.6,-.7,.9),(0,0,.08),.4,15,(1,.88,.70));area((.8,.5,.7),(0,0,.08),.35,13,(.55,.76,1));crate((0,0,0),.40,.30,.10);S_=pile(apple(),17,.38,.28,.041,.01,3,1,.10) if k==0 else pile(melon(.068),6,.38,.28,.068,.01,2,1,.07) if k==1 else pile(almond(.030),520,.38,.28,.0095,.012,3,1,.06);S_.sort(key=lambda e:-e.location.z);c=cam((0,-.6,.4),(0,0,.08),36,.7,3.2);D=(.75,.90,.85)[k]
@@ -146,21 +160,23 @@ def K_(k):  # apples, melons, almonds: each disappears
 def K1(): return K_(0)
 def K2(): return K_(1)
 def K3(): return K_(2)
+def petal_(e,k):  # smaller petals: every leaf shrinks towards its root
+    o=[q for q in e.children if q.type=='MESH'][-1];v=np.empty(len(o.data.vertices)*3,np.float32);o.data.vertices.foreach_get('co',v);v=v.reshape(-1,4,3);v=v[:,:1]+(v-v[:,:1])*k;o.data.vertices.foreach_set('co',v.ravel());o.data.update()
 def L1():  # farmers up in the pear trees
     land.daysky(28,130,.15,3.4,.5);land.grid(-30,30,-4,60,80,120,lambda X,Y:.25*land.pnoise(X*.12,Y*.12)-.03*Y,land.ground((.10,.12,.05),(.20,.15,.08),2,.05));w=land.leafmat((.78,.72,.73),(.93,.90,.90));g=land.leafmat((.06,.14,.03),(.14,.24,.06))
-    for i,(x,y,h) in enumerate(((.95,.75,3.0),(-2.4,4.5,3.3),(1.8,6.5,3.4),(-1.0,9.5,3.3),(4.4,10,3.5),(-5,9,3.4),(1.6,14,3.6),(-3,15,3.6))): land.tree((x,y,-.03*y),h,i+2,mat=w,leaves=9000 if i<2 else 5000,crown=.4);land.tree((x,y,-.03*y),h,i+2,mat=g,leaves=1800)
+    for i,(x,y,h) in enumerate(((1.28,.80,3.0),(-2.4,4.5,3.3),(1.8,6.5,3.4),(-1.0,9.5,3.3),(4.4,10,3.5),(-5,9,3.4),(1.6,14,3.6),(-3,15,3.6))): petal_(land.tree((x,y,-.03*y),h,i+2,mat=w,leaves=26000 if i<1 else 9000,crown=.4),.40 if i<1 else .6);petal_(land.tree((x,y,-.03*y),h,i+2,mat=g,leaves=4000),.6)
     h=make('farmer');lz=.78;wd=wood((.45,.33,.20),(.30,.21,.12),2,.7,'Z');L_=empty((0,.16,0),(-8,0,0));par([box(.05,.06,2.4,wd,(s*.23,0,1.2)) for s in(-1,1)]+[box(.44,.05,.035,wd,(0,0,.27+.28*i)) for i in range(8)],L_);h.rig.location=(0,-.02,lz);st=cyl(.007,.007,.62,wood((.5,.38,.2),(.4,.28,.14),3,.5,'Z'),(0,0,0));tip=ball(.016,plain((.85,.75,.5),.9),(0,0,0),(1,1,1.7));area((-1.8,-2.2,2.8),(0,0,2.0),1.2,90,(1,.92,.8));c=cam((0,-3,1.8),(0,0,1.8),40,2.6,3.6);D=2.65
     def up(t):
         w=math.sin(t*7);h.reset();h.stand();h.spine(-2,0,-10);h.head(-10,0,-16);h.look(-4,-4);hp=V((-.34,-.22,1.48+.02*w));hold(h,'R',V((-.32,-.20,1.45+lz-.0+.02*w)),pole=(-1,.3,-.5),fingers=(-.35,-.35,.85),palm=(.3,-.8,-.2));h.curl('R',62,36);a=V((-.32,-.26,1.52+lz+.02*w));d=V((-.50+.05*w,.30,.80)).normalized()
-        d=V((.55+.05*w,.30,.78)).normalized();st.location=a+d*.18;st.rotation_euler=d.to_track_quat('Z','Y').to_euler();tip.location=a+d*.50;tip.rotation_euler=st.rotation_euler;hold(h,'L',V((.25,.10,1.18+lz)),pole=(1,.3,-.5),fingers=(-.2,.6,.4),palm=(-.6,.3,-.5));h.curl('L',50,30);h.expr({'calm':1},eyebrows_up=.2,eye_closure=blink(t,1.2));h.apply();shotcam(c,(-.9+.12*t,-2.7+.10*t,1.75),(.12,.1,2.05),t,52,face_at(h),.8,0,15)
+        d=V((.55+.05*w,.30,.78)).normalized();st.location=a+d*.18;st.rotation_euler=d.to_track_quat('Z','Y').to_euler();tip.location=a+d*.50;tip.rotation_euler=st.rotation_euler;hold(h,'L',V((.25,.10,1.18+lz)),pole=(1,.3,-.5),fingers=(-.2,.6,.4),palm=(-.6,.3,-.5));h.curl('L',50,30);h.expr({'calm':1},eyebrows_up=.2,eye_closure=blink(t,1.2));h.apply();shotcam(c,(-.75+.12*t,-2.15+.08*t,1.95),(.10,.1,2.12),t,52,face_at(h),.8,0,15)
     return up,D
 def L2():  # by hand, with a little brush
-    orchard_bg();o,F=bough(5,13,.15);h=make('farmer');h.rig.location=(-.42,.30,-1.36);h.rig.rotation_euler=(0,0,rad(38));br=par([cyl(.0032,.0045,.17,wood((.55,.34,.14),(.4,.22,.08),3,.4,'Z'),(0,0,.115)),cyl(.0048,.0040,.026,plain((.75,.62,.3),.25,1),(0,0,.022)),lathe([(0,-.024),(.0022,-.018),(.0050,-.004),(.0046,.010),(0,.012)],plain((.75,.62,.42),.9))],empty());area((-.4,-.5,.5),(0,0,.03),.3,8,(1,.92,.82));c=cam((0,-.5,.1),(0,0,.03),36,.5,3.4);D=3.05;pm=plain((.95,.65,.12),.8);rn=np.random.default_rng(3);G=[(ball(.0007,pm),rn.uniform(0,2.6),V(rn.normal(0,1,3))) for _ in range(60)]
+    orchard_bg();o,F=bough(5,27,.15);h=make('farmer');h.rig.location=(-.42,.30,-1.36);h.rig.rotation_euler=(0,0,rad(38));br=par([cyl(.0032,.0045,.17,wood((.55,.34,.14),(.4,.22,.08),3,.4,'Z'),(0,0,.115)),cyl(.0048,.0040,.026,plain((.75,.62,.3),.25,1),(0,0,.022)),lathe([(0,-.024),(.0022,-.018),(.0050,-.004),(.0046,.010),(0,.012)],plain((.75,.62,.42),.9))],empty());area((-.4,-.5,.5),(0,0,.03),.3,8,(1,.92,.82));c=cam((0,-.5,.1),(0,0,.03),36,.5,3.4);D=3.05;pm=plain((.95,.65,.12),.8);rn=np.random.default_rng(3);G=[(ball(.0007,pm),rn.uniform(0,2.6),V(rn.normal(0,1,3))) for _ in range(60)]
     T=max(F,key=lambda f:-f[0].location.y-abs(f[0].location.x)*1.0)[0].location.copy()
     def up(t):
         w=math.sin(t*13);u=math.sin(t*2.1);tp=T+V((.004*w,-.010,.006+.003*math.cos(t*13)));d=V((-.42+.05*w,-.62,.52)).normalized();br.location=tp+d*.024;br.rotation_euler=d.to_track_quat('Z','Y').to_euler();gp=tp+d*.125;h.reset();h.stand();h.spine(6,0,0);h.head(10,0,0);h.look(6,0);hold(h,'R',gp+V((-.085,.045,-.015)),pole=(-1,.4,-.6),fingers=(.86,-.42,.12),palm=(.15,.35,-.9));h.curl('R',46,34);h.expr({'calm':1});h.apply()
         for o_,s,v in G: q=t-s;o_.hide_render=not 0<q<.8;o_.location=tp+v*.004+V((0,0,-.05*max(0,q)**1.5))
-        shotcam(c,(.13-.04*t,-.44+.02*t,.10),(-.015,0,.035),t,38,T,.2,0,16)
+        shotcam(c,(.09-.04*t,-.47+.02*t,.11),(-.045,0,.050),t,38,T,.2,0,16)
     return up,D
 def M1():  # the price tag
     world((.35,.38,.42),.18);box(3,2,.05,wood((.22,.12,.06),(.12,.06,.03),1,.35),(0,.2,-.025));wall(5,2.7,paint((.10,.15,.13)),(0,1.5,-.5),0);a=apple(R=.052);a.location=(-.055,.02,0);T_=[pic(.15,.10,MY+f'be_tag{i}.png',(.075,-.055,.062),(82,0,-6)) for i in range(3)];box(.156,.004,.106,plain((.7,.68,.62),.6),(.0755,-.051,.062),(-8,0,-6));area((-.4,-.5,.6),(0,0,.05),.3,8,(1,.88,.72));area((.5,.3,.5),(0,0,.05),.25,7,(.6,.8,1));c=cam((0,-.5,.2),(0,0,.06),36,.5,4);D=1.65

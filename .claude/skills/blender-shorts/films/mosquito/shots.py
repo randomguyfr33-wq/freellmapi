@@ -88,7 +88,7 @@ def F1():  # buzzing at the ear
     def up(t):
         h.reset();h.head(6,8*sm((t-.7)/.3),6-14*sm((t-.75)/.25));h.look(0,0);
         lie(h)
-        w=sm((t-.65)/.2);h.expr({'sleep':1-w,'angry':1.0*w},eyebrows_up=.0);h.apply();u=t*2.1;C0=V((-.80+.05*t,.27,1.00));p=C0.lerp(V((-.10,.62,.775)),.52)+V((.02*math.sin(u*2.2),.05*math.sin(u*1.3+.5),.022*math.sin(u*3.1)));m.location=p;m.rotation_euler=(rad(-8),0,rad(205+30*math.sin(u*1.3)));D['wings'].beat(t*151);shotcam(c,C0,(-.10,.63,.765),t,34,p.lerp(V((-.10,.65,.76)),.35),.5,0,5)
+        w=sm((t-.65)/.2);h.expr({'sleep':1-w,'angry':1.0*w},eyebrows_up=.0);h.apply();u=t*2.1;C0=V((-.80+.05*t,.27,1.00));p=C0.lerp(V((-.10,.62,.775)),.52)+V((.02*math.sin(u*2.2),.05*math.sin(u*1.3+.5),.055+.022*math.sin(u*3.1)));m.location=p;m.rotation_euler=(rad(-8),0,rad(205+30*math.sin(u*1.3)));D['wings'].beat(t*151);shotcam(c,C0,(-.10,.63,.765),t,34,p.lerp(V((-.10,.65,.76)),.35),.5,0,5)
     return up,T_
 def F2():  # three in the morning
     bedroom();h=make('guy');h.rig.rotation_euler=(rad(-90),0,0);h.rig.location=(0,.74-h.eyeh.z-.05,.645);soft(.68,.44,.19,fabric((.60,.62,.66)),(0,.76,.60),dent=(0,-.02,.055),seed=2);h.reset();lie(h);h.apply();cover(h);area((1.75,-.9,1.75),(0,.6,.6),1.0,58,(.50,.68,1.0));area((-1.5,-.5,1.7),(0,.75,.65),.9,12,(.62,.74,1));area((1.2,1.1,1.5),(.1,.75,.65),.35,6,(1,.62,.32));m,D=mosquito(.0045,'fly',0,fine=.3);c=cam((-.98,.12,1.05),(0,.7,.7),30,1.1,4.0);T_=1.45
@@ -104,9 +104,9 @@ def G1():  # much bigger than that: face to face
 def G2():  # deadlier than a lion: a real lion skull (public domain scan)
     world((.03,.04,.06),.6);e,ms=scan('lionskull',.34,faces=260000);M=ms[0];bpy.context.view_layer.update();e.rotation_euler=(0,0,rad(SK));m,D=mosquito(.0060,'bite',.3,fine=.6);D['wings'].still(64,12,0);box(3,3,.04,plain((.03,.028,.028),.4,0,.3),(0,.6,-.022),bev=0);area((-.7,-.9,.8),(0,0,.1),.4,17,(1,.80,.58));area((.8,.4,.7),(0,0,.1),.35,20,(.45,.64,1));area((.3,-1.0,.1),(0,0,.1),.3,3,(1,.9,.8));c=cam((0,-1.5,1),(0,-.4,.95),30,1,4.5);T_=1.65
     bv=BVHTree.FromPolygons([tuple(e.rotation_euler.to_matrix()@v.co) for v in M.data.vertices],[tuple(p.vertices) for p in M.data.polygons]);hit=bv.ray_cast(V((.0,-.045,.6)),V((0,0,-1)))[0] or V((0,-.05,.2));m.location=hit;m.rotation_euler=(0,0,rad(30))
-    def up(t): k=sm(t/T_);D['head'].rotation_euler=(rad(4*math.sin(t*6)),0,rad(10*math.sin(t*2)));p=V((lr(.26,.15,k),lr(-.62,-.36,k),lr(.27,.245,k)));shotcam(c,p,V((0,0,lr(.10,.15,k))).lerp(hit,.35+.4*k),t,40,hit+V((0,-.01,.01)),.3,0,8)
+    def up(t): k=sm(t/T_);D['head'].rotation_euler=(rad(4*math.sin(t*6)),0,rad(10*math.sin(t*2)));p=V((lr(.18,.10,k),lr(-.86,-.60,k),lr(.30,.28,k)));shotcam(c,p,V((0,0,lr(.10,.15,k))).lerp(hit,.35+.4*k),t,38,hit+V((0,-.01,.01)),.3,0,8)
     return up,T_
-SK=0
+SK=38
 def G3():  # on the planet
     land.space_world(1.0,60) if 0 else space_world(1.1,60);sd=V((-.7,-.5,.45));sun(sd,4.0,(1,.96,.9));E_,a,k=earth(26,(6,62,-9),sd,12,20,200);m,D=mosquito(1,'fly',0);area((-14,-10,12),(0,0,0),8,4200,(1,.93,.84));area((12,10,9),(0,0,0),7,5200,(.45,.7,1));c=cam((0,-14,0),(0,0,0),40,13,40);T_=2.4
     def up(t): m.location=(-.4+.3*math.sin(t*3),0,.8+.3*math.sin(t*5));m.rotation_euler=(rad(-10),rad(4*math.sin(t*3)),rad(32+3*t));D['wings'].beat(t*151);a.rotation_euler.rotate_axis('Z',0) if 0 else None;shotcam(c,(1.2-.8*t,-17+.8*t,.8),(0,0,-.6),t,46,(-.2,-1,.6),6,0,9)
@@ -217,18 +217,21 @@ def fish(L_=1,c1=(.10,.12,.07),c2=(.55,.50,.34)):  # minnow, nose to -y; bend(t)
         mo.scale=(1+.5*gape,.9,.6+1.5*gape)
     return e,bend
 def larva(mat,hm):  # mosquito baby, hangs from the water by its tail
-    e=empty();S_=[];pr=[.13,.17,.092,.088,.084,.080,.076,.070,.06]
-    for i,r in enumerate(pr): o=ball(r,mat,(0,0,0),(1,1,1.0 if i<2 else 1.75));o.parent=e;S_.append(o)
-    H=[limb([(0,0,0),V((math.cos(a),math.sin(a),-.1))*.30,V((math.cos(a),math.sin(a),-.3))*.55],[.008,.006,.002],hm,S_[1 if i<8 else 0 if i<12 else 4],2) for i,a in enumerate(np.linspace(0,6.28,16))];tb=limb([(0,0,0),(0,0,.42)],[.05,.03],hm,e)
+    e=empty();hd=ball(.15,mat,(0,0,0),(1.1,.9,1));th=ball(.20,mat,(0,0,0),(1.05,.9,1.0));hd.parent=th.parent=e;ab=limb([(0,0,-.2*i) for i in range(9)],[.050,.075,.085,.092,.098,.105,.115,.13,.15],mat,e);H=[]
+    for i,a in enumerate(np.linspace(0,6.28,22)): d=V((math.cos(a),math.sin(a),0));H.append(limb([(0,0,0),d*.30+V((0,0,-.10)),d*.50+V((0,0,-.24))],[.008,.006,.002],hm,[th,hd][i%2],2))
+    G=[limb([(0,0,0),V((s*.18,.02,.04)),V((s*.30,.03,.10))],[.007,.005,.002],hm,e,2) for i in range(6) for s in(-1,1)];tb=limb([(0,0,0),(0,0,.42)],[.045,.028],hm,e)
+    for a in range(5): limb([(0,0,.42),(.09*math.cos(a*1.26),.09*math.sin(a*1.26),.45)],[.012,.004],hm,e,2)
     def pose(ph,amp):
-        p=V((0,0,-.45));d=0;L_=[]
-        for i in range(9): L_.append(p.copy());d+=amp*math.sin(ph-i*.55);p=p+V((math.sin(d),0,-math.cos(d)))*.225
-        for o,q in zip(S_,reversed(L_)): o.location=q
+        p=V((0,0,-.40));d=0;P=[]
+        for i in range(11): P.append(p.copy());d+=amp*math.sin(ph-i*.5);p=p+V((math.sin(d),0,-math.cos(d)))*.19
+        for q,c_ in zip(ab.data.splines[0].points,P): q.co=(*c_,1)
+        th.location=P[9];hd.location=P[10]
+        for i,g in enumerate(G): g.location=P[1+(i//2)]
     return e,pose
 def K2():  # fish eat their babies: seen under water, centimetres
     world((.02,.07,.06),1);sf,t,b=newmat('sf');N=t.nodes;L=t.links;n=N.new('ShaderNodeTexNoise');n.noise_dimensions='4D';n.inputs['Scale'].default_value=.55;tc=N.new('ShaderNodeTexCoord');L.new(tc.outputs['Object'],n.inputs['Vector']);_nm(b,L,n.outputs[0],.8,.6);b.inputs['Base Color'].default_value=(.10,.25,.20,1);b.inputs['Emission Color'].default_value=(.30,.62,.50,1);b.inputs['Emission Strength'].default_value=.55;b.inputs['Roughness'].default_value=.1;floor(120,120,sf,(0,30,4.05));rn=np.random.default_rng(4);wm=land.grassmat((.03,.10,.03),(.10,.20,.05));land.blades(np.stack([rn.uniform(-9,9,240),rn.uniform(3,14,240),np.full(240,-9.)],1),10,wm,.16,.18,3,8)
     lm=plain((.16,.11,.06),.35,0,.5);hm=plain((.07,.045,.025),.6);La=[]
-    for i,(x,y) in enumerate(((-.9,0),(.6,.6),(1.8,-.2),(-2.1,.8),(-.1,1.9),(2.7,1.6),(-3.0,2.4))): e,p=larva(lm,hm);e.location=(x,y,4.0);e.scale=[1.15]*3;La.append((e,p,i))
+    for i,(x,y) in enumerate(((-.9,0),(.6,.6),(1.8,-.2),(-2.1,.8),(-.1,1.9),(2.7,1.6),(-3.0,2.4))): e,p=larva(lm,hm);e.location=(x,y,4.0);e.scale=[1.0]*3;La.append((e,p,i))
     fi,bend=fish(7.0);area((-6,-8,9),(0,0,1),6,900,(.85,1,.9));area((6,3,12),(0,0,1),8,1500,(.75,1,.9));area((3,-9,-1),(0,0,1),4,120,(.8,1,.9));mo=[ball(rn.uniform(.012,.035),plain((.5,.6,.45),.7),(rn.uniform(-5,5),rn.uniform(-5,5),rn.uniform(-6,4))) for i in range(70)];c=cam((0,-14,1),(0,0,1),42,13,8);D=1.75;hz_=0
     def up(t):
         n.inputs['W'].default_value=t*.6;g=sm((t-.10)/.75);tgt=V((-.9,0,2.9))
@@ -273,7 +276,7 @@ def K3():  # a bat takes one in the night
         k=sm(t/1.25);p=V((1.7,3.2,.85)).lerp(V((-.05,-.35,.05)),k)+V((-.9,-1.3,-.3))*max(0,t-1.25);e.location=p;e.rotation_euler=(rad(lr(-6,4,k)),rad(10*math.sin(t*2)),rad(lr(-34,-14,k)));flap(t*20,max(0,1-abs(t-1.05)/.4));q=V((-.32,-1.02+.0*t,.05+.05*math.sin(t*9)));m.location=q;m.rotation_euler=(rad(-8),0,rad(60));D['wings'].beat(t*151);[setattr(o,'hide_render',True) for o in m.children_recursive] if t>1.22 else [setattr(o,'hide_render',False) for o in m.children_recursive if o.name[:3] in('fur','l','l.0','s','s.0','c','c.0') or o.type=='CURVE' or o.type=='MESH' or o.type=='CURVES'];shotcam(c,(-.5+.2*t,-4.3,-.15),(-.05,0,.12),t,44,(-.2,-.7,.05),.9,0,19)
     return up,T_
 def lab():
-    world((.45,.55,.65),.22);wl=paint((.55,.58,.58));wall(5,2.7,wl,(0,1.5,0),0,(-.9,1.55,1.3,1.1),plain((.6,.6,.58),.5));wall(5,2.7,wl,(2.2,0,0),-90);floor(6,5,plain((.32,.34,.34),.25,0,.3));pic(5,5,TXT+'garden.png',(-1.2,4.2,1.9),(90,0,0),em=2.0);wt=plain((.62,.64,.64),.35);box(4.4,.55,.9,wt,(.0,1.2,.45));box(4.4,.6,.04,plain((.05,.055,.06),.25,0,.4),(0,1.18,.92))
+    world((.45,.55,.65),.22);box(6,6,.05,plain((.6,.62,.62),.9),(0,0,2.72),bev=0);wall(6,2.7,paint((.55,.58,.58)),(-2.6,0,0),90);wl=paint((.55,.58,.58));wall(5,2.7,wl,(0,1.5,0),0,(-.9,1.55,1.3,1.1),plain((.6,.6,.58),.5));wall(5,2.7,wl,(2.2,0,0),-90);floor(6,5,plain((.32,.34,.34),.25,0,.3));pic(5,5,TXT+'garden.png',(-1.2,4.2,1.9),(90,0,0),em=2.0);wt=plain((.62,.64,.64),.35);box(4.4,.55,.9,wt,(.0,1.2,.45));box(4.4,.6,.04,plain((.05,.055,.06),.25,0,.4),(0,1.18,.92))
     for z in(1.65,2.05): box(1.5,.28,.03,wt,(1.1,1.35,z))
     for i in range(14): x=.45+(i%7)*.21;z=1.67+.40*(i//7);cl_=[(.10,.30,.45),(.55,.25,.05),(.10,.35,.18),(.5,.08,.08)][i%4];lathe([(0,0),(.04,0),(.042,.02),(.042,.10),(.018,.14),(.018,.18),(0,.18)],plain(cl_,.12,0,1),(x,1.33,z))
     bk=plain((.04,.042,.046),.35,0,.5);wt2=plain((.7,.71,.7),.3,0,.5);M=par([box(.18,.24,.03,bk,(0,0,.015),bev=.012),box(.06,.06,.30,wt2,(0,.08,.17),bev=.02),box(.15,.15,.015,bk,(0,-.02,.13)),cyl(.030,.030,.13,wt2,(0,-.03,.27),(-0,0,0)),cyl(.016,.012,.05,bk,(0,-.03,.19)),cyl(.017,.017,.09,bk,(0,-.075,.36),(35,0,0)),box(.06,.13,.05,wt2,(0,.02,.31),bev=.02)],empty((-.45,1.10,.94)));M.scale=[1.25]*3
@@ -288,7 +291,7 @@ def L2():  # many said ...
     def up(t):
         for i,(h,x,y) in enumerate(H):
             g=sm((t-.10-.16*i)/.28);h.reset();h.stand();h.head(-3+4*math.sin(t*6+i)*g,0,-8*x);a=h.fk('wrist.R')[1];h.arm('R',V(a).lerp(V((-.30,-.10,h.hgt-.04)),g),pole=(-.7,.5,-1),fingers=V((0,-.1,-1)).lerp(V((.02,-.05,1)),g),palm=V((1,0,0)).lerp(V((.1,-1,0)),g));h.curl('R',8,8,3);h.expr({'smile':.8*g,'calm':1-g},eye_closure=blink(t,.5+.3*i));h.apply()
-        shotcam(c,(.05,-2.75+.1*t,1.55),(-.02,.1,1.42),t,46,face_at(H[0][0]),.7,0,21)
+        shotcam(c,(.03,-2.85+.1*t,1.55),(-.01,.1,1.42),t,49,face_at(H[0][0]),.7,0,21)
     return up,D
 def L3():  # other food: a bird with a fly
     land.daysky(32,130,.16,3.6,.5);bg(((.03,.09,.02),(.22,.34,.08)),7,30,4,(.3,.9),5,4,(.4,1.1));e,ms=scan('beeeater',.26);f,fm=scan('fly',.030);area((-.6,-.7,.7),(0,0,.15),.4,9,(1,.93,.82));c=cam((0,-1,.2),(0,0,.15),30,.8,3.2);D=2.3
@@ -314,15 +317,15 @@ def tower():
 def tset():
     world((.40,.45,.5),.18);box(2.4,1.6,.05,wood((.20,.10,.05),(.10,.045,.02),1,.3),(0,.2,-.0255));wall(5,2.7,paint((.13,.18,.20)),(0,1.8,-.8),0);area((-.9,-1.0,1.3),(0,0,.25),.5,26,(1,.86,.68));area((1.0,.4,1.0),(0,0,.25),.4,20,(.5,.7,1))
 def M2():  # one piece is pulled out
-    tset();B_=tower();h=make('woman');h.rig.location=(-.10,.95,-.85);p0=V(B_[13].location);c=cam((0,-1,.4),(0,0,.25),36,1,2.6);D=1.75
+    tset();B_=tower();h=make('woman');h.rig.location=(-.10,1.30,-.98);p0=V(B_[13].location);c=cam((0,-1,.4),(0,0,.25),36,1,2.6);D=1.75
     def up(t):
         k=sm((t-.35)/1.1)*.17;B_[13].location=p0+V((0,-k,0));B_[13].location.x=p0.x;g=B_[13].location+V((0,-BD/2,0));w=.12*math.sin(t*22)*(t>1.0)
         for i,o in enumerate(B_): 
             if i>14: o.rotation_euler.y=rad(w*(i//3-4)*.12)
-        h.reset();sit(h,.13,-.40,.42,16);h.spine(20,0,0);h.head(6,0,0);h.look(6,0);h.expr({'worry':.6},mouth_compression=.4);hold(h,'R',(-.30,.32,.03),pole=(-1,.4,-.2),fingers=(.2,-1,0),palm=(0,0,-1));hold(h,'L',(.30,.32,.03),pole=(1,.4,-.2),fingers=(-.2,-1,0),palm=(0,0,-1));h.apply();shotcam(c,(.30-.04*t,-.78,.36),(.0,0,.245),t,40,(0,-.10,.24),.5,0,24)
+        h.reset();sit(h,.13,-.40,.42,16);h.spine(20,0,0);h.head(6,0,0);h.look(6,0);h.expr({'worry':.6},mouth_compression=.4);hold(h,'R',(-.36,.86,.03),pole=(-1,.4,-.2),fingers=(.2,-1,0),palm=(0,0,-1));hold(h,'L',(.22,.86,.03),pole=(1,.4,-.2),fingers=(-.2,-1,0),palm=(0,0,-1));h.apply();shotcam(c,(.30-.04*t,-.78,.36),(.0,0,.245),t,40,(0,-.10,.24),.5,0,24)
     return up,D
 def M3():  # and it all comes down
-    tset();B_=tower();S=bpy.context.scene;bpy.ops.rigidbody.world_add();rw=S.rigidbody_world;rw.point_cache.frame_end=90;rw.substeps_per_frame=20;S.gravity=(2.6,-1.6,-9.2);rw.solver_iterations=30
+    tset();B_=tower();S=bpy.context.scene;bpy.ops.rigidbody.world_add();rw=S.rigidbody_world;rw.point_cache.frame_end=90;rw.substeps_per_frame=20;S.gravity=(1.5,-1.1,-9.5);rw.solver_iterations=30
     g=box(2.4,1.6,.05,None,(0,.2,-.0255));g.hide_render=True
     def rb(o,ty):
         bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.rigidbody.object_add(type=ty);o.rigid_body.friction=.55;o.rigid_body.collision_shape='BOX';o.rigid_body.mass=.08;o.rigid_body.use_margin=True;o.rigid_body.collision_margin=.0004;o.select_set(False)
@@ -334,13 +337,13 @@ def M3():  # and it all comes down
     for f in range(1,72): S.frame_set(f);bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();R.append([o.evaluated_get(dg).matrix_world.copy() for o in O])
     bpy.ops.rigidbody.world_remove()
     for o in O: o.rotation_mode='QUATERNION'
-    h=make('woman');h.rig.location=(-.10,1.0,-.85);c=cam((0,-1,.4),(0,0,.25),36,1,3.2);D=2.6
+    h=make('woman');h.rig.location=(-.10,1.30,-.98);c=cam((0,-1,.4),(0,0,.25),36,1,3.2);D=2.6
     def up(t):
-        f=min(len(R)-1,int(round(t*24*1.0)))
-        for o,m in zip(O,R[f]): o.location=m.to_translation();o.rotation_quaternion=m.to_quaternion()
-        n=sm((t-.35)/.3);h.reset();sit(h,.13,-.40,.42,lr(16,0,n));h.spine(lr(20,2,n),0,0);h.head(4,0,0);h.look(8,0);h.expr({'shock':1.0*n,'worry':1-n})
-        for sd,s in(('L',1),('R',-1)): fa=face_at(h);hold(h,sd,V((s*.30,.34,.03)).lerp(fa+V((s*.115,-.02,-.11)),n),pole=(s,.3,-.5),fingers=V((-s*.2,-1,0)).lerp(V((-s*.10,.15,1)),n),palm=V((0,0,-1)).lerp(V((-s,.35,0)),n));h.curl(sd,12,8)
-        h.apply();shotcam(c,(.22,-.98,.42),(.0,.05,.27),t,46,(0,0,.22),.6,0,25)
+        f=max(0,min(len(R)-1,(t-.30)*24*.62));f,q_=int(f),f-int(f)
+        for o,m,m2 in zip(O,R[f],R[min(len(R)-1,f+1)]): o.location=m.to_translation().lerp(m2.to_translation(),q_);o.rotation_quaternion=m.to_quaternion().slerp(m2.to_quaternion(),q_)
+        n=sm((t-.55)/.3);h.reset();sit(h,.13,-.40,.42,lr(16,0,n));h.spine(lr(20,2,n),0,0);h.head(4,0,0);h.look(8,0);h.expr({'shock':1.0*n,'worry':1-n})
+        for sd,s in(('L',1),('R',-1)): fa=face_at(h);hold(h,sd,V((s*.30,.86,.03)).lerp(fa+V((s*.115,-.02,-.11)),n),pole=(s,.3,-.5),fingers=V((-s*.2,-1,0)).lerp(V((-s*.10,.15,1)),n),palm=V((0,0,-1)).lerp(V((-s,.35,0)),n));h.curl(sd,12,8)
+        h.apply();shotcam(c,(.20,-1.12,.42),(.0,.05,.26),t,48,(0,0,.22),.6,0,25)
     return up,D
 def drawer(n,m,cols,fine,seed=2):  # pinned collection seen from above, millimetres
     world((.5,.5,.48),.35);box(400,400,2,paint((.62,.60,.54),.95,.5,3),(0,0,-1.6),bev=0);rn=np.random.default_rng(seed);R=[];P=[mosquito(1,'fly',0,fine=fine)[0] for _ in range(1)]
