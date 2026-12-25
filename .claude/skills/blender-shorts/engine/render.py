@@ -18,6 +18,8 @@ def good(p):  # a finished PNG ends with IEND
     try:
         with open(p, 'rb') as f: f.seek(-12, 2); return b'IEND' in f.read()
     except OSError: return False
+def rough_ok(n, i):  # a rough frame made after the last change to the film's shots
+    p = f'{W}/draft/{n}_{i:04d}.png'; return good(p) and os.path.getmtime(p) > os.path.getmtime(F + '/shots.py')
 SPP = 3                                     # light samples a pixel; a film can change single shots with SPP={'B':8} in shots.py
 def quality(S, spp):                        # the final look: full HD with the thorough denoiser. Measured with people in the picture: about 115 CPU seconds a frame
     from setup import cyc, bpy
@@ -36,7 +38,7 @@ elif mode in ('one', 'still', 'rough', 'hdone'):
     if mode in ('still', 'hdone'):
         for t in sys.argv[4].split(','): up(float(t)); shot(f'{W}/st/{n}_{t}.png' if mode == 'still' else f'{W}/hd/{n}_{t}.png')
     elif mode == 'rough':
-        for f in jobs()[n][::4]: up(f / 24 * M.SPEED); shot(f'{W}/draft/{n}_{f:04d}.png')
+        for f in [i for i in jobs()[n][::4] if not rough_ok(n, i)]: up(f / 24 * M.SPEED); shot(f'{W}/draft/{n}_{f:04d}.png')
     else:
         for f in jobs()[n]:
             o = f'{W}/fr/{n}_{f:04d}.png'
@@ -47,7 +49,7 @@ else:
     try: open('/proc/self/autogroup', 'w').write('-10' if mode == 'all' else '7')   # the final render goes first, tests only get what it leaves over (plain `nice` does nothing between two background commands)
     except OSError: pass
     os.makedirs(W + '/st', exist_ok=True); os.makedirs(W + '/fr', exist_ok=True); os.makedirs(W + '/log', exist_ok=True); os.makedirs(W + '/draft', exist_ok=True); os.makedirs(W + '/hd', exist_ok=True); hd = mode == 'hd'; st = mode in ('st', 'hd'); dr = mode == 'draft'; env = {**os.environ, 'UNTIL': str(time.time() + 60 * float(os.environ.get('MINUTES', 115)))}
-    A = [a.split() for a in sys.argv[3:]] if st else [[n] for n, q in jobs().items() if dr or not all(good(f'{W}/fr/{n}_{i:04d}.png') for i in q)]; P = 1 if hd else 2 if st else int(sys.argv[3]) if len(sys.argv) > 3 else 3 if dr else 2; late = []; run = []; bad = []; old = time.time()
+    A = [a.split() for a in sys.argv[3:]] if st else [[n] for n, q in jobs().items() if not (all(rough_ok(n, i) for i in q[::4]) if dr else all(good(f'{W}/fr/{n}_{i:04d}.png') for i in q))]; P = 1 if hd else 2 if st else int(sys.argv[3]) if len(sys.argv) > 3 else 3 if dr else 2; late = []; run = []; bad = []; old = time.time()
     def reap(block):
         while [q for q in run if q[1].poll() is None] and (block or sum(q[1].poll() is None for q in run) >= P): time.sleep(.5)
         for q in [q for q in run if q[1].poll() is not None]: run.remove(q); q[1].returncode and (late if q[1].returncode == 3 else bad).append(q[0])
