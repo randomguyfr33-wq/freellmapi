@@ -188,7 +188,7 @@ def make(n,**k):  # skin pores fade out unless it is a close-up (hi=1): in hard 
     for m in bpy.data.materials:
         if m.name.startswith(n+'_skin'):
             for q in m.node_tree.nodes:
-                if q.type=='BUMP': q.inputs['Strength'].default_value=.05 if k.get('hi') else .0
+                if q.type=='BUMP': q.inputs['Strength'].default_value=.12 if k.get('hi') else .04
     e0=h.expr
     def expr(mix,frame=None,**x):  # a wider mouth than this pushes the gums through the cheek
         o=sum(h.EX[a].get('mouth-open',0)*w for a,w in mix.items());x['mouth_open']=min(.62,o+x.get('mouth_open',0))-o

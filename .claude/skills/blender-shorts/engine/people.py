@@ -48,10 +48,17 @@ def texmat(n,d,kind,tint=None,rough=None):
         x=N.new('ShaderNodeMix');x.data_type='RGBA';x.blend_type='MULTIPLY';x.inputs['Factor'].default_value=1;L.new(c,x.inputs[6]);x.inputs[7].default_value=(*tint,1);c=x.outputs[2]
     if kind=='skin':
         h=N.new('ShaderNodeHueSaturation');h.inputs['Saturation'].default_value=1.12;h.inputs['Value'].default_value=.78;L.new(c,h.inputs['Color']);c=h.outputs['Color']
-        b.inputs['Subsurface Weight'].default_value=.12;b.inputs['Subsurface Radius'].default_value=(1,.35,.2);b.inputs['Subsurface Scale'].default_value=.012;b.inputs['Roughness'].default_value=.52;b.inputs['Specular IOR Level'].default_value=.38
-        nz=N.new('ShaderNodeTexNoise');nz.inputs['Scale'].default_value=420;nz.inputs['Detail'].default_value=2;tc=N.new('ShaderNodeTexCoord');L.new(tc.outputs['Object'],nz.inputs['Vector']);bp=N.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.10;bp.inputs['Distance'].default_value=.001;L.new(nz.outputs[0],bp.inputs['Height']);L.new(bp.outputs[0],b.inputs['Normal'])
+        b.inputs['Subsurface Weight'].default_value=.12;b.inputs['Subsurface Radius'].default_value=(1,.35,.2);b.inputs['Subsurface Scale'].default_value=.012;b.inputs['Specular IOR Level'].default_value=.42
+        # pores and uneven shine, fixed to the skin's own map so they move with the face
+        tc=N.new('ShaderNodeTexCoord');vo=N.new('ShaderNodeTexVoronoi');vo.voronoi_dimensions='2D';vo.feature='SMOOTH_F1';vo.inputs['Scale'].default_value=620;vo.inputs['Smoothness'].default_value=.6;nz=N.new('ShaderNodeTexNoise');nz.noise_dimensions='2D';nz.inputs['Scale'].default_value=95;nz.inputs['Detail'].default_value=5;nz.inputs['Roughness'].default_value=.62
+        for q in(vo,nz): L.new(tc.outputs['UV'],q.inputs['Vector'])
+        ad=N.new('ShaderNodeMath');ad.operation='MULTIPLY_ADD';ad.inputs[1].default_value=.55;L.new(vo.outputs[0],ad.inputs[0]);L.new(nz.outputs[0],ad.inputs[2]);bp=N.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.15;bp.inputs['Distance'].default_value=.0010;L.new(ad.outputs[0],bp.inputs['Height']);L.new(bp.outputs[0],b.inputs['Normal'])
+        ro=N.new('ShaderNodeMath');ro.operation='MULTIPLY_ADD';ro.inputs[1].default_value=.34;ro.inputs[2].default_value=.31;L.new(nz.outputs[0],ro.inputs[0]);L.new(ro.outputs[0],b.inputs['Roughness'])
     else: b.inputs['Roughness'].default_value=rough or d.get('roughness',.8)
     L.new(c,b.inputs['Base Color'])
+    if kind=='teeth':  # clean ivory enamel instead of the painted dark sides; the gums keep their colour
+        h=N.new('ShaderNodeSeparateColor');h.mode='HSV';L.new(c,h.inputs[0]);f=N.new('ShaderNodeMapRange');f.inputs[1].default_value=.18;f.inputs[2].default_value=.42;L.new(h.outputs[1],f.inputs[0]);v=N.new('ShaderNodeMapRange');v.inputs[1].default_value=.15;v.inputs[2].default_value=.75;v.inputs[3].default_value=.66;v.inputs[4].default_value=.95;L.new(h.outputs[2],v.inputs[0])
+        w=N.new('ShaderNodeVectorMath');w.operation='SCALE';w.inputs[0].default_value=(.80,.745,.65);L.new(v.outputs[0],w.inputs[3]);x=N.new('ShaderNodeMix');x.data_type='RGBA';L.new(f.outputs[0],x.inputs[0]);L.new(w.outputs[0],x.inputs[6]);L.new(c,x.inputs[7]);L.new(x.outputs[2],b.inputs['Base Color'])
     if d.get('alpha') in('mask','blend') or kind in('hair','eye'): L.new(a.outputs['Alpha'],b.inputs['Alpha'])
     if kind=='eye': b.inputs['Roughness'].default_value=.12;b.inputs['Coat Weight'].default_value=1;b.inputs['Coat Roughness'].default_value=.02
     if d.get('normal') and kind!='hair':
@@ -99,6 +106,7 @@ class Human:
         fac=[('eyes',CAT['eyeMesh'],dict(find('eyes',c.get('eyes','brown'))['material']),'eye',None),('brow',find('eyebrows',c.get('brow','eyebrow001'))['file'],find('eyebrows',c.get('brow','eyebrow001'))['material'],'hair',c.get('browc')),('lash',find('eyelashes',c.get('lash','eyelashes01'))['file'],find('eyelashes',c.get('lash','eyelashes01'))['material'],'hair',None),('teeth',find('teeth','teeth_base')['file'],find('teeth','teeth_base')['material'],'teeth',None),('tongue',CAT['tongue']['file'],CAT['tongue']['material'],'teeth',None)]
         for n,f,d,k,t in fac:
             M,A=pack(f);o,u=mkmesh(f'{name}_{n}',yz(fit(M,A,p)),A,texmat(f'{name}_{n}',d,k,t,.35 if k=='teeth' else None));s._bind(o,s._pw(A)[u],1);setattr(s,n,o);s._keys(o,E,u,(M,A))
+            if n=='teeth': s._closegaps(o)
         for q,M,A,k,t in prox:
             o,u=mkmesh(f"{name}_{q['id']}",yz(fit(M,A,p)),A,texmat(f"{name}_{q['id']}",q['material'],k,t));s._bind(o,s._pw(A)[u],1);s.parts.append(o)
         if c.get('hair'):
@@ -111,6 +119,17 @@ class Human:
             for i in ix: g.add([int(i)],float(W[i,j]),'REPLACE')
         o.parent=s.rig;a=o.modifiers.new('arm','ARMATURE');a.object=s.rig;a.use_deform_preserve_volume=False
         if sub: q=o.modifiers.new('sub','SUBSURF');q.levels=0;q.render_levels=sub
+    def _closegaps(s,o,k=1.10):  # each tooth a little wider so no dark slits show between them
+        me=o.data;n=len(me.vertices);v=np.zeros(n*3,np.float32);me.vertices.foreach_get('co',v);v=v.reshape(-1,3);g=list(range(n))
+        def f(i):
+            while g[i]!=i: g[i]=g[g[i]];i=g[i]
+            return i
+        for e in me.edges: a,b=f(e.vertices[0]),f(e.vertices[1]);g[a]=b
+        l=np.array([f(i) for i in range(n)]);d=np.zeros_like(v)
+        for i in np.unique(l):
+            m=l==i;q=v[m]
+            if np.ptp(q,0).max()<.016: d[m,:2]=(q[:,:2]-q[:,:2].mean(0))*(k-1)
+        for b in me.shape_keys.key_blocks: w=np.zeros(n*3,np.float32);b.data.foreach_get('co',w);b.data.foreach_set('co',(w.reshape(-1,3)+d).ravel())
     def _keys(s,o,E,used,px):
         o.shape_key_add(name='Basis');b=yz(s.p) if px is None else yz(fit(*px,s.p))
         for u,i,d in E:
