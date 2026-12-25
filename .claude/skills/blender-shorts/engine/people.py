@@ -97,6 +97,10 @@ class Human:
         for kind,ids in(('outfits',c.get('outfit',[])),('shoes',c.get('shoes',[]))):
             for it in ([ids] if isinstance(ids,(str,tuple)) else ids):
                 i,t=(it if isinstance(it,tuple) else (it,None));q=find(kind,i);M,A=pack(q['file']);d=A['deleteVerts'];hide[d[d<19158]]=False;q={**q,'material':{**q['material'],**({'diffuse':c['tex'][i]} if i in c.get('tex',{}) else {})}};prox.append((q,M,A,'cloth',t))
+        H_=p[:13380,1].max()
+        for q,M,A,k,t in prox:  # no leg under long trousers: it pokes through the cloth when the knee bends
+            v=fit(M,A,p);b=v[:,1].min()
+            if 'suit' in q['id'] and b<.12*H_: hide[:13380][(p[:13380,1]>b+.025*H_)&(p[:13380,1]<.40*H_)&(np.abs(p[:13380,0])<.16*H_)]=False
         E=[(u,)+target('expression/units/caucasian/'+u) for u in UN]
         sk=c.get('skin','young_caucasian_male');mat=texmat(name+'_skin',find('skins',sk)['material'],'skin',c.get('tone'))
         if c.get('bare'): 

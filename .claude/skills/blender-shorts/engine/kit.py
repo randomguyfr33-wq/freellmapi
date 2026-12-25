@@ -9,7 +9,7 @@ def once(f):
     def g(*a,**k):
         q=(f.__name__,a,tuple(k.items()))
         try:
-            if q in _m and _m[q].name: return _m[q]
+            if q in _m and getattr(_m[q],'name',1): return _m[q]
         except ReferenceError: pass
         _m[q]=f(*a,**k);return _m[q]
     return g
