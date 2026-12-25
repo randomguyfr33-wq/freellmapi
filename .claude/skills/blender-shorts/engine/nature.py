@@ -109,7 +109,7 @@ def _cartex(plate):
     g=np.maximum(g,ln(rbox(y,Z,1.47,.84,.075,.075,.03),.003)*side*(x<0));top=u>.70;g=np.maximum(g,ln(rbox(AX,y,0,-1.55,.69,.56,.10),.004)*top*(y<-.9));g=np.maximum(g,ln(np.abs(y)-1.93+.10*(Z>.62),.0035)*side*(Z>.40)*(Z<.66+.3*(y>0))*(np.abs(y)<2.05))
     blk=np.maximum(blk,mk(Z-.315-.0*y,.004)*(u<.45));
     for yw in YW: d=np.hypot(y-yw,Z-WR);blk=np.maximum(blk,mk(d-.425,.004)*side)
-    under=(u>.74)&(y>-.97)&(y<1.99);blk=np.maximum(blk,under*1.0);Image.fromarray((under*255).astype('uint8')).save(MY+q+'_l.png')
+    under=(u>.775)&(y>-.97)&(y<1.99);blk=np.maximum(blk,under*1.0);Image.fromarray((under*255).astype('uint8')).save(MY+q+'_l.png')
     f=(y<-1.5);r=(y>1.5);lampw=np.zeros_like(g);lampr=np.zeros_like(g);lampo=np.zeros_like(g);chrome=np.zeros_like(g)
     # front: grille, lower intake, plate, headlights measured round the corner
     s=AX+np.where(f,(y+2.2)*.75,0);gr=mk(poly(s,Z,[(-.05,.655),(.44,.675),(.40,.575),(.33,.545),(-.05,.545)]))*f*(y<-2.02);blk=np.maximum(blk,gr);chrome=np.maximum(chrome,gr*(np.abs(((Z*42)%1)-.5)<.12));lo=mk(poly(s,Z,[(-.05,.43),(.62,.44),(.56,.335),(-.05,.32)]))*f*(y<-1.98);blk=np.maximum(blk,lo)
@@ -223,7 +223,7 @@ def sheet(f,nx,ny,mat,smooth=True):  # f(u,v) arrays 0..1 -> x,y,z
     U,W_=np.meshgrid(np.linspace(0,1,nx),np.linspace(0,1,ny));X,Y,Z=f(U,W_);v=np.stack([X,Y,Z],-1).reshape(-1,3);i=np.arange(nx*ny).reshape(ny,nx);F=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4);me=bpy.data.meshes.new('sh');me.from_pydata(v.tolist(),[],F.tolist());return obj(me,mat,smooth=smooth)
 def samp(a,x,y):
     from scipy.ndimage import map_coordinates as mc
-    h,w=a.shape;return mc(a,[y*h,x*w],order=1,mode='grid-wrap')
+    h,w=a.shape;x=np.asarray(x,float);y=np.asarray(y,float);r=mc(a,[np.atleast_1d(y*h),np.atleast_1d(x*w)],order=1,mode='grid-wrap');return r if x.ndim else r[0]
 def cloudsea(z=-40,size=900,h=26,seed=4,hz=(.80,.88,1.0),d=(120,480),n=420):
     A=fbm(1024,1024,seed,beta=2.1);B=1-np.abs(fbm(1024,1024,seed+1,beta=1.7)-.5)*3.2;C=1-np.abs(fbm(1024,1024,seed+2,beta=1.4)-.5)*2.4
     m,t,b=newmat('cl');b.inputs['Base Color'].default_value=(.93,.94,.96,1);b.inputs['Roughness'].default_value=1;b.inputs['Specular IOR Level'].default_value=0;b.inputs['Emission Color'].default_value=(.62,.74,.95,1);b.inputs['Emission Strength'].default_value=.22;haze(m,hz,*d)

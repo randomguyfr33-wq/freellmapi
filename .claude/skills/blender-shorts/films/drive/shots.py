@@ -79,8 +79,8 @@ def G(jetty=1):  # as high as a passenger jet
     def up(t): r.location=(0,(t*26.8)%12,0);roll(D,t*80);j.location=(-44+7.5*t,62-0*t,15+1.5*t);j.rotation_euler=(rad(-2),rad(3),rad(97));C0=(-7.8,3.4,-1.2);A0=(0,.9,1.3);j.location=aim(C0,A0,-14+11*t,5+2*t,92);j.rotation_euler=(rad(-3),rad(8),rad(8));shotcam(c,V(C0)+V((.3*t,0,.2*t)),A0,t,50,(0,.8,0),.7,0,3)
     return up,D_
 def G2():  # car on the climbing road, clouds below, seen from its side
-    hdri('sky',.9,0,cam=[(-1,(.55,.68,.90)),(-.03,(.80,.88,1.0)),(.03,(.72,.84,1.0)),(.25,(.24,.44,.82)),(.7,(.05,.14,.42)),(1,(.02,.06,.24))]);sun((.6,.5,.55),4.2,(1,.93,.82));cloudsea(-45,1500,34,9,(.80,.88,1),(200,1300));u=empty((0,0,0),(-90,0,0));r=road(None,-60,120,w=3.3,cx=0);r.parent=u;e,D=autocar();e.parent=u;h,f=crew(e);c=cam((0,8,2),(0,0,1),50,6,8);D_=1.8
-    def up(t): r.location=(0,(t*26.8)%12,0);roll(D,t*80);z=lr(-2,2.5,t/D_);u.location=(0,0,z);shotcam(c,(7.6-.5*t,3.0,-1.6+.5*t),(0,.7,.2),t,50,(0,.8,z),.8,0,4)
+    hdri('sky',.9,0,cam=[(-1,(.55,.68,.90)),(-.03,(.80,.88,1.0)),(.03,(.72,.84,1.0)),(.25,(.24,.44,.82)),(.7,(.05,.14,.42)),(1,(.02,.06,.24))]);sun((.6,.5,.55),4.2,(1,.93,.82));cs=cloudsea(-45,1500,34,9,(.80,.88,1),(200,1300));u=empty((0,0,0),(-90,0,0));r=road(None,-60,120,w=3.3,cx=0);r.parent=u;e,D=autocar();e.parent=u;h,f=crew(e);c=cam((0,8,2),(0,0,1),50,6,8);D_=1.8
+    def up(t): r.location=(0,(t*26.8)%12,0);roll(D,t*80);z=lr(-1.1,.7,t/D_);cs.location=(0,0,-6*t);u.location=(0,0,z);shotcam(c,(7.6-.5*t,3.0,-1.6+.5*t),(0,.7,.2),t,50,(0,.8,z),.8,0,4)
     return up,D_
 def H():  # a passenger on the plane cannot believe it
     hdri('sky',.55,40);w=plain((.70,.71,.73),.32,0,.8);k=[];W_=sheet(lambda U,W_:(.10-.055*((W_-.5)*2.6)**2,(U-.5)*4,(W_-.5)*2.6+1.2),3,40,w);so=W_.modifiers.new('s','SOLIDIFY');so.thickness=.05
@@ -90,7 +90,7 @@ def H():  # a passenger on the plane cannot believe it
     dk=plain((.05,.055,.065),.8);box(.1,5,3,dk,(-1.5,0,1.2),bev=0);box(.5,.14,.9,fabric((.05,.08,.16),400),(-.62,.30,.75),(-10,0,58),bev=.06,seg=5)
     for z in(.72,1.72):
         for i in range(60): ball(.006,plain((.5,.51,.53),.3,.8),(.10-.055*(z-1.2)**2/.0+0 if 0 else .101-.055*((z-1.2))**2,-1.8+i*.06,z))
-    h=make('wo2');h.rig.location=(-.34,0,-.045);h.rig.rotation_euler=(0,0,rad(90));area((1.7,-.9,1.7),(0,0,1.22),.8,36,(1,.95,.88));area((-.5,-.8,1.6),(-.3,0,1.25),.3,5,(1,.85,.65));c=cam((1,-.4,1.2),(0,0,1.2),40,1,3.5);D=1.6
+    h=make('wo2');h.rig.location=(-.34,.06,-.045);h.rig.rotation_euler=(0,0,rad(90));area((1.7,-.9,1.7),(0,0,1.22),.8,36,(1,.95,.88));area((-.5,-.8,1.6),(-.3,0,1.25),.3,5,(1,.85,.65));c=cam((1,-.4,1.2),(0,0,1.2),40,1,3.5);D=1.6
     def up(t):
         n=sm((t-.15)/.4);h.reset();sit(h,.13,-.30,.42,0);h.spine(lr(0,8,n),0,0);h.head(lr(6,-2,n),0,lr(-22,-6,n));h.look(0,lr(-8,-4,n))
         for sd,s in(('L',1),('R',-1)): h.arm(sd,V((s*.16,-.20,1.0)),pole=(s,.6,-.5),fingers=(-s*.25,-1,-.12),palm=(0,0,-1));h.curl(sd,16,8)
@@ -116,7 +116,7 @@ def C2():  # sixty miles an hour
     return up,D
 def F1():  # engine warning light
     world((.03,.04,.06),.3);box(.9,.10,.6,plain((.014,.015,.017),.5),(0,.06,0),bev=.03);on_=pic(.13,.13,MY+'dr_engine.png',(0,.004,0),em=3);nd=on_.data.materials[0].node_tree.nodes['Principled BSDF'];box(.17,.012,.17,plain((.004,.004,.005),.12,0,1),(0,.012,0),bev=.01);area((-.4,-.5,.5),(0,0,0),.3,1.6,(1,.85,.7));c=cam((0,-.5,0),(0,0,0),30,.5,3);D=1.0
-    def up(t): nd.inputs['Emission Strength'].default_value=5 if (t*3.2)%1<.6 else .05;shotcam(c,(.05,-.34+.03*t,.03),(0,0,0),t,34,(0,0,0),.4,4,8)
+    def up(t): nd.inputs['Emission Strength'].default_value=1.7 if (t*3.2)%1<.6 else .05;shotcam(c,(.05,-.34+.03*t,.03),(0,0,0),t,34,(0,0,0),.4,4,8)
     return up,D
 def F2():  # and let's pretend the engine works
     e,wh=inside('desert');h=make('guy');seat(h,0,None,.24);k=make('friend');seat(k,-.78,None,.24,-.53);c=cam((0,-1,1.2),(0,0,1.1),40,1,2.2);D=1.5
@@ -142,7 +142,7 @@ def E():  # snacks ready
     par(st+pops,bw);one=par([ball(.009,pm,(0,0,0)),ball(.008,pm,(.007,.004,.003)),ball(.008,pm,(-.005,.005,.005))],empty());c=cam((0,-1,1.2),(0,0,1.1),40,1,2.2);D=1.35
     def up(t):
         sidepose(k,(4,0,2),(6,-4));drivepose(h,WC,t,0,(3,0),(2,0,-4));h.expr({'smile':.6});b=V((-.76,-.12,.62));bw.location=b;g=kf(t,(0,.0),(.18,0),(.62,1),(.80,1),(1.25,.1));mo=face_at(k)+V((0,-.055,-.085));hp=(b+V((-.02,.02,.20))).lerp(mo+V((-.105,-.085,-.095)),g);hold(k,'L',b+V((.125,.05,.05)),pole=(1,.4,-.6),fingers=(-.45,-.85,.0),palm=(-.8,0,.35));k.curl('L',30,16);hold(k,'R',hp,pole=(-1,.3,-.7),fingers=V((.45,-.55,-.65)).lerp(V((.70,.42,.55)),g),palm=V((.3,.9,-.2)).lerp(V((.3,.8,-.6)),g));k.curl('R',44,24)
-        one.location=mo+V((-.004,-.012,-.004));one.hide_render=not(.40<t<.68);k.expr({'grin':.75*(1-g)},mouth_open=.42*g+.12*(t>.8)*(1+math.sin(t*20))/2,eyebrows_up=.4);h.apply();k.apply();f=face_at(k);shotcam(c,(-.66+.03*t,-.98,1.24),(-.76,.15,.99),t,48,f,.7,0,11)
+        one.location=mo+V((-.004,-.012,-.004));[setattr(q,'hide_render',not(.40<t<.70)) for q in one.children];k.expr({'grin':.75*(1-g)},mouth_open=.42*g+.12*(t>.8)*(1+math.sin(t*20))/2,eyebrows_up=.4);h.apply();k.apply();f=face_at(k);shotcam(c,(-.66+.03*t,-.98,1.24),(-.76,.15,.99),t,48,f,.7,0,11)
     return up,D
 def J1():  # spit starts to boil: his face
     e,wh=inside('sky');k=make('friend',hi=1);seat(k,-.78,None,.24,-.53);c=cam((0,-1,1.2),(0,0,1.1),40,1,2.0);D=1.4
@@ -161,7 +161,7 @@ def J2():  # water boiling cold in the cup holder
 # ---- space ----
 def rigup(side=1,k=1.0,kc=(1,.96,.9),rc=(.45,.65,1)):  # car on the thin glowing road through space; side = where the camera is
     area((side*6.5,5.5,4),(0,.8,0),3,420*k,kc);area((side*5,3,-6),(0,.8,-1),3,150*k,kc);area((-side*5,4,3),(0,.8,0),2.5,260*k,rc)
-    u=empty((0,0,0),(-90,0,0));R=road(None,-70,150,w=3.3,cx=0,glowy=1);R.parent=u;e,D=autocar(lights=1.6);e.parent=u;return u,R,e,D
+    u=empty((0,0,0),(-90,0,0));R=road(None,-70,150,w=3.3,cx=0,glowy=1);R.parent=u;[setattr(q,'visible_shadow',False) for q in R.children];e,D=autocar(lights=1.6);e.parent=u;return u,R,e,D
 def K_():  # after one hour the ground is a planet
     sd=(-.5,.55,.6);spacelight(sd,4.6);E_,a,k=earth(420,(60,-120,-452),sd,30,-100);u,R,e,D=rigup(-1);h,f=crew(e);area((4,5,-3),(0,.8,0),4,120,(.4,.6,1));c=cam((0,8,2),(0,0,1),50,6,8);T_=1.9
     def up(t): R.location=(0,(t*26.8)%12,0);roll(D,t*80);k.rotation_euler=(0,0,.002*t);shotcam(c,(-6.8+.5*t,3.9,3.3-.2*t),(0,.45,-.1),t,54,(0,.8,0),.7,0,14)

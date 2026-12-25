@@ -33,7 +33,8 @@ for p in takes:   # cut each take into lines at the silence before the line's fi
 def score(x): f = pitch(x); s = 12 * np.log2(f / np.median(f)); return s.std() + .12 * np.ptp(np.percentile(s, [5, 95]))
 parts = []
 for i in range(len(L)):
-    x = max((s[i] for s in seg), key=score); x = x / np.sqrt(np.mean(x[abs(x) > .01] ** 2)) * .12; S = D.silences(x, 38, .07)
+    x = seg[g['TAKE'][i]][i] if i in g.get('TAKE', {}) else max((s[i] for s in seg), key=score);   # TAKE={line: 0 or 1} in script.py picks a take by hand
+    x = x / np.sqrt(np.mean(x[abs(x) > .01] ** 2)) * .12; S = D.silences(x, 38, .07)
     a = S[0][1] - .02 if S and S[0][0] < .02 else 0; b = S[-1][0] + .05 if S and S[-1][1] > len(x) / SR - .03 else len(x) / SR; parts.append(D.tighten(x[int(max(0, a) * SR):int(b * SR)]))
 mid = np.median(np.concatenate([pitch(p) for p in parts])); out = []; T = []; t = 0
 for p in parts:
