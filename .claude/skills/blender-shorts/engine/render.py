@@ -22,6 +22,13 @@ SPP = 6                                     # light samples a pixel; a film can 
 def quality(S, spp):                        # the final look: full HD with the thorough denoiser. Measured: about 24 s a frame, 11 h a film
     from setup import cyc, bpy
     cyc(1080, 1920, spp); C = S.cycles; C.use_adaptive_sampling = False; C.sampling_pattern = 'BLUE_NOISE'; C.max_bounces = 5; C.diffuse_bounces = 3; C.denoising_prefilter = 'FAST'; C.denoising_quality = 'HIGH'
+    keep = set()                            # sparks, stars, streaks, smoke and glows are seen but need not light the scene: sampling each as a lamp is slow
+    for o in bpy.data.objects:
+        if o.type != 'MESH': continue
+        d = sorted(o.dimensions)
+        for m in o.data.materials:
+            if m and d[1] > .045 and len(o.data.polygons) < 6000 and m.name.split('.')[0] in ('g', 'pic', 'winlit', 'shade', 'lava'): keep.add(m.name)
+    for m in bpy.data.materials: m.cycles.emission_sampling = 'AUTO' if m.name in keep else 'NONE'
     C.use_light_tree = sum(o.type == 'LIGHT' for o in bpy.data.objects) + sum(o.type == 'MESH' and any(m and m.name.startswith('g') for m in o.data.materials) for o in bpy.data.objects) > 12   # the light tree only pays off with many lights
 if __name__ != '__main__': pass
 elif mode == 'status':
