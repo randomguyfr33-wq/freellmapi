@@ -21,7 +21,7 @@ def good(p):  # a finished PNG ends with IEND
 SPP = 6                                     # light samples a pixel; a film can change single shots with SPP={'B':8} in shots.py
 def quality(S, spp):                        # the final look: full HD with the thorough denoiser. Measured: about 24 s a frame, 11 h a film
     from setup import cyc, bpy
-    cyc(1080, 1920, spp); C = S.cycles; C.use_adaptive_sampling = False; C.sampling_pattern = 'BLUE_NOISE'; C.max_bounces = 5; C.diffuse_bounces = 3; C.denoising_prefilter = 'FAST'; C.denoising_quality = 'HIGH'
+    cyc(1080, 1920, spp); C = S.cycles; C.use_adaptive_sampling = False; C.sampling_pattern = 'BLUE_NOISE'; C.max_bounces = 5; C.diffuse_bounces = 3; C.denoising_prefilter = 'FAST'; C.denoising_quality = os.environ.get('DQ', 'HIGH')
     keep = set()                            # sparks, stars, streaks, smoke and glows are seen but need not light the scene: sampling each as a lamp is slow
     for o in bpy.data.objects:
         if o.type != 'MESH': continue
