@@ -18,10 +18,10 @@ def good(p):  # a finished PNG ends with IEND
     try:
         with open(p, 'rb') as f: f.seek(-12, 2); return b'IEND' in f.read()
     except OSError: return False
-SPP = 6                                     # light samples a pixel; a film can change single shots with SPP={'B':8} in shots.py
-def quality(S, spp):                        # the final look: full HD with the thorough denoiser. Measured: about 24 s a frame, 11 h a film
+SPP = 4                                     # light samples a pixel; a film can change single shots with SPP={'B':8} in shots.py
+def quality(S, spp, hi=False):                        # the final look: full HD with the thorough denoiser. Measured: about 24 s a frame, 11 h a film
     from setup import cyc, bpy
-    cyc(1080, 1920, spp); C = S.cycles; C.use_adaptive_sampling = False; C.sampling_pattern = 'BLUE_NOISE'; C.max_bounces = 5; C.diffuse_bounces = 3; C.denoising_prefilter = 'FAST'; C.denoising_quality = os.environ.get('DQ', 'HIGH')
+    cyc(1080, 1920, spp); C = S.cycles; C.use_adaptive_sampling = False; C.sampling_pattern = 'BLUE_NOISE'; C.max_bounces = 5 if hi else 4; C.diffuse_bounces = 3 if hi else 2; C.denoising_prefilter = 'FAST'; C.denoising_quality = 'HIGH' if hi else 'BALANCED'
     keep = set()                            # sparks, stars, streaks, smoke and glows are seen but need not light the scene: sampling each as a lamp is slow
     for o in bpy.data.objects:
         if o.type != 'MESH': continue
@@ -38,7 +38,7 @@ elif mode == 'status':
 elif mode in ('one', 'still', 'rough', 'hdone'):
     sys.path[:0] = [E, F]; import shots as M; from setup import *
     n = sys.argv[3]; clear(); up, D = M.FN[n](); S = bpy.context.scene
-    if mode in ('one', 'hdone'): quality(S, getattr(M, 'SPP', {}).get(n, SPP))
+    if mode in ('one', 'hdone'): hi = n in getattr(M, 'HI', ()); quality(S, getattr(M, 'SPP', {}).get(n, 6 if hi else SPP), hi)   # HI={'D1',...} in shots.py: 6 samples and one more light bounce
     else: cyc(360, 640, 6 if mode == 'still' else 4); S.cycles.use_adaptive_sampling = False; S.cycles.denoising_prefilter = 'FAST'; S.cycles.denoising_quality = 'BALANCED'
     if mode in ('still', 'hdone'):
         for t in sys.argv[4].split(','): up(float(t)); shot(f'{W}/st/{n}_{t}.png' if mode == 'still' else f'{W}/hd/{n}_{t}.png')
