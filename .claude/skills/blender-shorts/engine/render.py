@@ -44,7 +44,7 @@ elif mode in ('one', 'still', 'rough', 'hdone'):
             if time.time() > float(os.environ.get('UNTIL', 9e12)): sys.exit(3)
             up(f / 24 * M.SPEED); shot(o)
 else:
-    try: open('/proc/self/autogroup', 'w').write('-10' if mode == 'all' else '19')   # the final render goes first, tests only get what it leaves over (plain `nice` does nothing between two background commands)
+    try: open('/proc/self/autogroup', 'w').write('-5' if mode == 'all' else '0')   # the final render goes first, tests only get what it leaves over (plain `nice` does nothing between two background commands)
     except OSError: pass
     os.makedirs(W + '/st', exist_ok=True); os.makedirs(W + '/fr', exist_ok=True); os.makedirs(W + '/log', exist_ok=True); os.makedirs(W + '/draft', exist_ok=True); os.makedirs(W + '/hd', exist_ok=True); hd = mode == 'hd'; st = mode in ('st', 'hd'); dr = mode == 'draft'; env = {**os.environ, 'UNTIL': str(time.time() + 60 * float(os.environ.get('MINUTES', 115)))}
     A = [a.split() for a in sys.argv[3:]] if st else [[n] for n in jobs()]; P = 1 if hd else 2 if st else int(sys.argv[3]) if len(sys.argv) > 3 else 3 if dr else 2; late = []; run = []; bad = []; old = time.time()

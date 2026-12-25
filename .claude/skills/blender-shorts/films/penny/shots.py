@@ -184,7 +184,7 @@ def tide(W,N,ob,seed=0,span=8,lump=.10,front=.55,pw=1.25):  # a sheet of coins p
         z=h(x,u);e=.02;nr=np.stack([-(h(x+e,u)-h(x-e,u))/(2*e),-(h(x,u+e)-h(x,u-e))/(2*e),np.ones(N)],-1);Qt=quats(nr,24,np.random.default_rng(seed+1));tm=np.exp(-u/.45)+.25*(j[:,1]>.7);Qt=_q2(spinq(np.stack([-np.ones(N),s0[:,0]*.4,s0[:,1]*.4],-1),tm*s*5*(j[:,2]+.4)),Qt);y=yf+edge(x)+u;xx=x if wide is None else x*wide(y);hop=np.exp(-u/.35)*.10*H*np.abs(np.sin(s*6+j[:,0]*6.28))
         zz=base+np.maximum(.002,z-j[:,0]*sz*.9)+hop;zz=np.where(y>ymax,-9,zz);setpts(o,np.stack([xx,y,zz],-1),Qt);G=np.stack([gx.ravel(),yf+edge(gx.ravel())+gu.ravel(),base+h(gx.ravel(),gu.ravel())-sz*1.1-.004],-1)
         if wide is not None: G[:,0]*=wide(G[:,1])
-        G[G[:,1]>ymax-(.2 if ymax<90 else 0),2]=-9;un.data.vertices.foreach_set('co',G.astype(np.float32).ravel());un.data.update()
+        G[G[:,1]>ymax-(.36 if ymax<90 else 0),2]=-9;un.data.vertices.foreach_set('co',G.astype(np.float32).ravel());un.data.update()
     f.objs=[o,un];return f
 def spray(n,ob,src,vel,seed=0,T=(0,1),floor_=0,g=9.8,sc=None):  # coins thrown through the air; src(rn,n), vel(rn,n) give arrays
     rn=np.random.default_rng(seed);p=src(rn,n);v=vel(rn,n);e=rn.uniform(T[0],T[1],n);ax=rn.normal(0,1,(n,3));w=rn.uniform(8,30,n);o=instances(np.zeros((n,3)),np.tile([1.,0,0,0],(n,1)),ob,sc)
@@ -240,7 +240,7 @@ def L():  # day twenty-eight: it comes out of the windows
         g=sm(t/D);P(lr(3.6,5.6,g),t*.32,lr(.72,1,g),lr(.66,1,g));[q(lr(1.0,1.9,g),t*.45,lr(.5,1,g),lr(.55,1,g)) for q in PW];[q(t) for q in SP];k=t/D;shotcam(c,(lr(.9,-.1,k),lr(-1.6,.2,k),lr(1.25,1.55,k)),(-.1,hy,lr(2.75,2.65,k)),t,lr(50,49,k),(0,hy-2,2),1.4,lr(-1.5,1,k),22)
     return up,D
 def M1():  # day thirty: the mountain grows over the house
-    hy=yard();doorgap(hy);daycard(30,(.10,.25,.0),-8,.76);K=[cluster(46,.042,i) for i in range(2)];F=cone(5.2,10.8,.07,5,.07);P=[livepile((0,hy-.9,.05),62000,k,F,(0,2*math.pi),i,tilt=11,sink=.02) for i,k in enumerate(K)];c=cam((0,-1,1.4),(0,.3,1.1),40,2,9);D=3.5;S=spray(2600,K[0],lambda r,n:np.stack([r.normal(0,1.6,n),r.uniform(hy-3,hy-.5,n),r.uniform(.5,3.2,n)],-1),lambda r,n:np.stack([r.normal(0,2.2,n),r.normal(-1.6,1.4,n),r.uniform(2,6.5,n)],-1),4,(-.8,3.0),.1,sc=np.full(2600,.42))
+    hy=yard();doorgap(hy);daycard(30,(.0,.25,.0),-7,.76);K=[cluster(46,.042,i) for i in range(2)];F=cone(5.2,10.8,.07,5,.07);P=[livepile((0,hy-.9,.05),62000,k,F,(0,2*math.pi),i,tilt=11,sink=.02) for i,k in enumerate(K)];c=cam((0,-1,1.4),(0,.3,1.1),40,2,9);D=3.5;S=spray(2600,K[0],lambda r,n:np.stack([r.normal(0,1.6,n),r.uniform(hy-3,hy-.5,n),r.uniform(.5,3.2,n)],-1),lambda r,n:np.stack([r.normal(0,2.2,n),r.normal(-1.6,1.4,n),r.uniform(2,6.5,n)],-1),4,(-.8,3.0),.1,sc=np.full(2600,.42))
     def up(t):
         g=.42+.58*sm(t/2.6);[p(10.8*g**.62,t*.10+i*.5,g,g**.62) for i,p in enumerate(P)];S(t);k=sm(t/D);shotcam(c,(lr(-.5,-1.1,k),lr(-2.6,-6.2,k),lr(.75,1.5,k)),(0,hy-2,lr(1.9,2.9,k)),t,lr(48,50,k),(0,lr(4,hy-6,k),1.5),1.5+1.0*(t<2.6),lr(1.5,-1,k),23)
     return up,D

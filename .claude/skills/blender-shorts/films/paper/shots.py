@@ -191,12 +191,13 @@ def M3():  # half, half, half
         u=t/D;r=sm((t-1.6)/1.2);shotcam(c,V((lr(-.03,.02,u),-.40,.43)).lerp(V((.115,-.20,.115)),r),V((-.005,.012,0)).lerp(V((.105,-.030,.006)),r),t,lr(45,36,r),None,.25,lr(-3,2,u),91)
     return up,D
 # ---- the record
+def student(): return make('woman',age=19,tex={'female_casualsuit01':'wtee_teal.jpg'},hair=('ponytail01',(.16,.085,.045)))
 def longsheet(W,y0,y1,z,x=0,n=400,amp=.006,mat=None):
     ys=np.linspace(y0,y1,n);v=[];rn=np.random.default_rng(3);ph=rn.uniform(0,6,4)
     for y in ys: a=sum(math.sin(y*k+p) for k,p in zip((2.1,5.3,9.7,17.0),ph))*amp/2;v+=[(x-W/2+.01*math.sin(y*1.3),y,z+.004+max(0,a)),(x+W/2+.01*math.sin(y*1.3),y,z+.004+max(0,a*.7+.001))]
     me=bpy.data.meshes.new('ls');me.from_pydata(v,[],[(2*i,2*i+1,2*i+3,2*i+2) for i in range(n-1)]);return obj(me,mat or white(),smooth=True)
 def N1():  # a very long corridor and a very long sheet
-    hall(26,True);[bpy.data.objects.remove(o) for o in []];sh=longsheet(.50,-12.5,11.5,.012);a=make('randy',outfit='male_casualsuit06',tex={'male_casualsuit06':'tee_green.jpg'});a.rig.location=(0,-2.1,0);a.rig.rotation_euler=(0,0,rad(180));area((0,-5.4,2.3),(0,-2,.6),.7,60,(1,.90,.76));area((0,-1.0,2.4),(0,-2.2,.8),.5,34,(1,.88,.72));c=cam((0,-1,1.4),(0,.3,1.1),40,1.5,3.4);D=3.35;rl=par([cyl(.085,.085,.50,white(),(0,0,0),(0,90,0),64)],empty((0,-1.45,.10)))
+    hall(26,True);[bpy.data.objects.remove(o) for o in []];sh=longsheet(.50,-12.5,11.5,.012);a=student();a.rig.location=(0,-2.1,0);a.rig.rotation_euler=(0,0,rad(180));area((0,-5.4,2.3),(0,-2,.6),.7,60,(1,.90,.76));area((0,-1.0,2.4),(0,-2.2,.8),.5,34,(1,.88,.72));c=cam((0,-1,1.4),(0,.3,1.1),40,1.5,3.4);D=3.35;rl=par([cyl(.085,.085,.50,white(),(0,0,0),(0,90,0),64)],empty((0,-1.45,.10)))
     def up(t):
         y=-2.6+1.15*t;a.rig.location=(0,y,0);walk(a,t*.95,step=.26,lift=.08,arms=.05,lean=30,drop=.10);a.head(-6,0,0);rl.location=(0,y+.66,.10);rl.rotation_euler=(-t*9,0,0)
         for sd,s in(('L',1),('R',-1)): hold(a,sd,(-s*.20*-1*-1,y+.50,.30),pole=(-s,-.6,.1),fingers=(0,.55,-.8),palm=(0,.8,.5));a.curl(sd,18,12)
@@ -204,7 +205,7 @@ def N1():  # a very long corridor and a very long sheet
         a.apply();u=t/D;shotcam(c,(lr(.42,.20,u),y-2.7,lr(1.25,1.45,u)),(0,y+1.4,.62),t,56,(0,y,.6),1.0,lr(3,-1,u),92)
     return up,D
 def N2():  # twelve folds
-    hall(14,True);lines(.006);G=ream(.80,.55,.38,(0,0,.012),4);a=make('randy',outfit='male_casualsuit06',tex={'male_casualsuit06':'tee_green.jpg'});a.rig.location=(0,.62,0);C=folds_card('12',(.30,-.42,.012),-14,.26);area((-.5,-1.9,2.2),(0,0,.5),.6,46,(1,.90,.76));area((.6,-1.6,1.4),(0,.2,.9),.5,16,(.7,.82,1));c=cam((0,-1,1.4),(0,.3,1.1),40,1.2,3.0);D=2.55
+    hall(14,True);lines(.006);G=ream(.80,.55,.38,(0,0,.012),4);a=student();a.rig.location=(0,.62,0);C=folds_card('12',(.30,-.42,.012),-14,.26);area((-.5,-1.9,2.2),(0,0,.5),.6,46,(1,.90,.76));area((.6,-1.6,1.4),(0,.2,.9),.5,16,(.7,.82,1));c=cam((0,-1,1.4),(0,.3,1.1),40,1.2,3.0);D=2.55
     def up(t):
         k=sm((t-.10)/.30);r=sm((t-1.15)/.35);a.reset();a.stand();a.loc=V((0,.10,-.30*(1-r)));a.rot('root',34*(1-r),0,0)
         for sd,s in(('L',1),('R',-1)): h_=a.H['foot.'+sd];a.leg(sd,(s*.16,h_.y,h_.z),pole=(s*.4,-1,0),foot=(0,0,s*14))
@@ -223,7 +224,7 @@ def O(): # four thousand feet of paper, right down the street and out of town
         for q in ch(s): n=link(bpy.data.objects.new('hc',q.data));n.matrix_local=q.matrix_local;n.parent=p
     for s in(-1,1): box(1600,6,.10,soil(),(0,s*(y+3),.05),bev=0)
     for k in range(16): tree((8+k*26,y+2.2,0),6,2.0,seed=k%4) if k<5 else None
-    S_=longsheet(1.5,-60,1160,.004,n=1600,amp=.05);S_.rotation_euler=(0,0,rad(-90));S_.location=(0,-1.9,.004);h=make('randy',outfit='male_casualsuit06',tex={'male_casualsuit06':'tee_green.jpg'});h.rig.location=(1.2,.1,0);h.rig.rotation_euler=(0,0,rad(84));c=cam((0,-1,1.4),(0,.3,1.1),40,3,14);c.data.clip_end=4000;D=3.4
+    S_=longsheet(1.5,-60,1160,.004,n=1600,amp=.05);S_.rotation_euler=(0,0,rad(-90));S_.location=(0,-1.9,.004);h=student();h.rig.location=(1.2,.1,0);h.rig.rotation_euler=(0,0,rad(84));c=cam((0,-1,1.4),(0,.3,1.1),40,3,14);c.data.clip_end=4000;D=3.4
     def up(t): h.reset();h.stand();k=sm((t-.2)/.4);[ (hold(h,sd,V(h.rig.location)+V((.06,-s*.30*-1,1.06)),pole=(-.4,s,-.6),fingers=(.4,s*.9,.2),palm=(.4,-.2,1)),h.curl(sd,12,6)) for sd,s in(('L',1),('R',-1))] if False else None;h.head(-4,0,0);h.apply();u=sm(t/D);shotcam(c,(lr(-3.6,-11,u),lr(-2.6,-1.6,u),lr(1.7,13.5,u)),(lr(9,44,u),lr(-1.3,-.6,u),lr(.9,.0,u)),t,lr(54,50,u),None,.8,lr(-3,0,u),94)
     return up,D
 # ---- your turn
