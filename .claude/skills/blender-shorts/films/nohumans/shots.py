@@ -107,7 +107,7 @@ def F2():  # over the platform
         shotcam(c,(-1.5+.1*t,-2.1+.12*t,1.02),(.35,4.5,.65),t,58,(-.6,1.2,.4),.9,0,11)
     return up,D
 def F3():  # full tunnel
-    water,L_=station_();[setattr(l.data,'energy',26) for l in L_];area((1.8,1.5,.45),(1.5,5,1),.7,60,(1,.88,.62));area((-2.0,-1.5,2.8),(0,4,1),.8,80,(.35,.65,.8));c=cam((0,-2,1.4),(1,5,.2),50,4,4);D=3.1
+    water,L_=station_();[setattr(l.data,'energy',150) for l in L_];area((1.8,1.5,.45),(1.5,5,1),.7,200,(1,.88,.62));area((-2.0,-1.5,2.8),(0,4,1),.8,420,(.35,.65,.8));c=cam((0,-2,1.4),(1,5,.2),50,4,4);D=3.1
     def up(t): water(lr(.92,1.28,t/3.1),t);shotcam(c,(.2+.12*t,-1.6+.22*t,1.95),(1.6,6.2,1.05),t,54,(1.6,5,1.2),1.0,1.5*math.sin(t*.9),12)
     return up,D
 def G1():  # weeds push up through the street
@@ -161,7 +161,7 @@ def H2():  # and nobody puts the fires out
 def paws(name): return scan(name,.42)
 def I1():  # your dog is confused
     daylight(30,150);avenue(0,0,6,4,cars=1);e,dp=quad('dog',1.0);dp(0,0,0);sg=empty((-7.4,1.0,.16));e.parent=sg;area((-9,-1.5,1.6),(-7.4,1,.4),.8,40,(1,.92,.8));le=plain((.30,.03,.03),.6);tube([(-7.36,.70,.17),(-7.2,.4,.165),(-6.9,.35,.165),(-6.75,.0,.165),(-7.0,-.3,.165)],.007,le);c=cam((0,-1,.6),(-7.4,1,.4),36,2,3);D=2.4
-    def up(t): sg.rotation_euler=(0,0,rad(-24));dp(t,0,0,lr(-38,30,sm((t-.55)/.35))-46*sm((t-1.45)/.35),6+5*math.sin(t*2),0);shotcam(c,(-7.62+.10*t,-1.05+.06*t,.72),(-7.40,1.0,.56),t,50,(-7.5,.55,.75),.5,0,17)
+    def up(t): sg.rotation_euler=(0,0,rad(-24));dp(t,0,0,lr(-38,30,sm((t-.55)/.35))-46*sm((t-1.45)/.35),6+5*math.sin(t*2),0);shotcam(c,(-7.72+.10*t,-1.20+.06*t,.72),(-7.56,1.0,.56),t,52,(-7.5,.55,.75),.5,0,17)
     return up,D
 def I2():  # your cat? fine
     sets.livingroom();e,p=quad('cat',1.5);p(0,0,0);box(1.5,1.0,.40,wood(),(0,-1.0,.20),bev=.02);e.location=(0,-1.05,.40);pw=soft(1.0,.80,.10,fabric((.30,.05,.06)),(0,-1.05,.46),seed=3);cr=plain((.85,.55,.12),.2,1);area((-1.3,-2.6,1.7),(0,-1.1,.6),.8,40,(1,.90,.76));area((1.4,-.5,1.5),(0,-1.1,.6),.5,18,(.6,.76,1));c=cam((0,-2,.8),(0,-1,.6),40,1,2.6);D=2.05;e.location.z=.50
