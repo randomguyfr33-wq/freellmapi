@@ -1,0 +1,5 @@
+# Facts checked (25 Dec 2026)
+- Sunlight and the Sun's pull both take about 8 min 20 s to reach us, then Earth leaves in a straight line at about 18 miles a second: https://earthsky.org/space/sun-light-motion-change/ , https://wtamu.edu/~cbaird/sq/mobile/2013/04/30/what-is-the-speed-of-gravity/index.html
+- Plants stop at once, most small ones die in weeks, large trees could last for years; below freezing within about a week; about -100 degrees F within a year; seas freeze from the top and the ice keeps the water below warm: https://www.popsci.com/science/article/2013-07/if-sun-went-out-how-long-could-life-earth-survive/ , https://experts.caltech.edu/news/caltech-question-month-if-sun-ceased-exist-right-now-how-long-would-mankind-survive-would
+- Underground heat (Iceland) as a refuge, deep volcanic water staying liquid longest: https://www.livescience.com/planet-earth/what-would-happen-to-earth-if-the-sun-suddenly-vanished , same popsci piece
+Pictures: NASA maps, public domain. People: CC0. Space sizes are not to scale.

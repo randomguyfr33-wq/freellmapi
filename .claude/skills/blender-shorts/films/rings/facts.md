@@ -1,0 +1,5 @@
+# Facts checked (25 Dec 2026)
+- Rings always in the same place in the sky, day and night; a rainbow-like arch at middle latitudes, a thin bright line overhead at the equator; bright at night: https://www.planetary.org/articles/20130626-earths-skies-saturns-rings , https://gizmodo.com/if-earth-had-a-ring-like-saturn-508750253 , https://space.com/what-if-earth-had-rings.html
+- Shadow of the rings and possible cooling: https://research.monash.edu/en/publications/evidence-suggesting-that-earth-had-a-ring-in-the-ordovician/
+- Ring idea, 466 million years ago, asteroid torn apart, 21 craters all within 30 degrees of the ancient equator, chance about 1 in 25 million (P = 4e-8), not proven: https://www.monash.edu/science/news-events/news/2024/earth-may-have-had-a-ring-system-466-million-years-ago , https://lens.monash.edu/@science/2024/09/26/1387020/hidden-craters-reveal-earth-may-once-have-had-a-ring-like-saturn , https://eos.org/articles/a-close-asteroid-encounter-may-have-once-given-earth-a-ring
+The ancient map and crater spots in the film are an artist's picture, not data. People: CC0. Maps: NASA, public domain.
