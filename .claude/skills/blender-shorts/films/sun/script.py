@@ -1,0 +1,28 @@
+# spoken text; caption chunks split by |  (spoken~shown)
+L=["What if the Sun|suddenly disappeared?",
+"Here's the scary part.|For eight minutes,~For 8 minutes,|you wouldn't|even notice.",
+"The sky looks normal.|Birds are singing.|Nobody has a clue.",
+"That's how long|sunlight takes|to travel to Earth.",
+"Then the sky|goes black.|The Moon|goes dark too.",
+"Plants stop growing|right away.|Most small ones|die in weeks.|Big trees|could last for years.",
+"And with nothing|holding us in orbit,|Earth flies off|in a straight line,|at eighteen miles~at 18 miles|a second.",
+"Within about a week,|the surface drops|below freezing.",
+"People could hang on|for a while|in places with|underground heat,|like Iceland.",
+"Within a year,|it's minus one hundred~it's -100|degrees.",
+"The oceans freeze|from the top down.|But that ice|works like a blanket.",
+"Deep below,|near hot|volcanic vents,|water could stay liquid|for a very,|very long time.",
+"So the last life|on Earth|might be tiny creatures|that never saw|the Sun at all."]
+# the same words, directed for the narrator
+ACTED=["[excited] What if the SUN suddenly DISAPPEARED?!",
+"[mischievously] Here's the SCARY part! For EIGHT minutes, you wouldn't even NOTICE!",
+"[happy] The sky looks NORMAL! BIRDS are SINGING! NOBODY has a CLUE!",
+"[excited] That's how LONG sunlight takes to TRAVEL to EARTH!",
+"[surprised] THEN the sky goes BLACK! The MOON goes dark TOO!",
+"[excited] PLANTS stop growing right AWAY! Most SMALL ones die in WEEKS! BIG trees could last for YEARS!",
+"[amazed] And with NOTHING holding us in ORBIT, Earth flies OFF in a STRAIGHT line, at EIGHTEEN miles a SECOND!",
+"[excited] Within about a WEEK, the surface drops below FREEZING!",
+"[excited] PEOPLE could hang ON for a while in places with UNDERGROUND heat, like ICELAND!",
+"[surprised] Within a YEAR, it's MINUS one HUNDRED degrees!",
+"[excited] The OCEANS freeze from the TOP down! But that ICE works like a BLANKET!",
+"[amazed] Deep BELOW, near HOT volcanic VENTS, water could stay LIQUID for a VERY, VERY long time!",
+"[excited] So the LAST life on Earth might be TINY creatures that NEVER saw the SUN at ALL!"]
