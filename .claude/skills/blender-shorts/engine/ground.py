@@ -182,6 +182,18 @@ def streaks(n,R,L,col=(1,.55,.25),s=3,seed=0,r=(.004,.012),ln=(1.5,5)):  # light
     for i in range(n): a=g.uniform(0,6.283);q=g.uniform(*R);o=box(g.uniform(*r),g.uniform(*r),g.uniform(*ln),glow(tuple(min(1,c*g.choice((.6,1,1))) for c in col),s*float(g.choice((.4,1,2)))),(q*math.cos(a),q*math.sin(a),0),bev=0);S.append((o,g.uniform(0,L)))
     return S
 # ---- people helpers
+_make=make
+def make(n,**k):  # skin pores fade out unless it is a close-up (hi=1): in hard sun they turn into speckles
+    h=_make(n,**k)
+    for m in bpy.data.materials:
+        if m.name.startswith(n+'_skin'):
+            for q in m.node_tree.nodes:
+                if q.type=='BUMP': q.inputs['Strength'].default_value=.05 if k.get('hi') else .0
+    e0=h.expr
+    def expr(mix,frame=None,**x):  # a wider mouth than this pushes the gums through the cheek
+        o=sum(h.EX[a].get('mouth-open',0)*w for a,w in mix.items());x['mouth_open']=min(.62,o+x.get('mouth_open',0))-o
+        r_=sum(h.EX[a].get('mouth-retraction',0)*w for a,w in mix.items());x['mouth_retraction']=min(.35,r_+x.get('mouth_retraction',0))-r_;e0(mix,frame,**x)
+    h.expr=expr;return h
 def onhead(h,o,off=(0,0,0),rot=(0,0,0)):  # fix a prop to the head; off is measured from the point between the eyes
     b=h.rig.data.bones['head'];o.parent=h.rig;o.parent_type='BONE';o.parent_bone='head';o.matrix_parent_inverse=(b.matrix_local@Matrix.Translation((0,b.length,0))).inverted();o.location=h.eyeh+V(off);o.rotation_euler=[rad(q) for q in rot];return o
 def hardhat(h,c=(.75,.42,.03)):
@@ -191,6 +203,11 @@ def fall(h,t,amp=1,seed=0):  # skydiver on his back or belly: limbs spread and f
     for sd,s in(('L',1),('R',-1)):
         a=math.sin(t*9+s*1.3+seed)*amp;b=math.cos(t*8+s+seed)*amp;q,p=h.fk('upperarm01.'+sd);h.arm(sd,p+V((s*(.42+.05*a),-.22+.10*b,.16+.14*a)),pole=(s*.4,.7,-.6),fingers=(s*.8,-.35,.45),palm=(0,-1,.1));h.curl(sd,14+8*b,6,6);f=h.H['foot.'+sd];h.leg(sd,(s*(.26+.05*b),-.30+.16*a,f.z+.24+.06*b),pole=(s*.4,-1,0),foot=(32,0,s*10))
 def tex(f): return TEX+f
+def disc(r,f,loc,rot=(90,0,0),em=0,ro=.4):  # round picture
+    o=pic(2*r,2*r,f,loc,rot,em,ro);me=o.data;bm=bmesh.new();bmesh.ops.create_circle(bm,cap_ends=True,radius=r,segments=64);uv=bm.loops.layers.uv.new()
+    for q in bm.faces:
+        for l in q.loops: l[uv].uv=(l.vert.co.x/(2*r)+.5,l.vert.co.y/(2*r)+.5)
+    bm.to_mesh(me);bm.free();return o
 # ---- the planet: public domain NASA Blue Marble, city lights and clouds (see earthtex in setup)
 def pmat(day='earth_day.jpg',sea=True,night=0,rot=0,warm=0,relief=.6):
     m,t,b=newmat('earth');a=nd(t,'TexImage');a.image=bpy.data.images.load(TEX+day,check_existing=True);t.links.new(mixc(t,1,a.outputs[0],(.92,.95,1.0),'MULTIPLY') if not warm else mixc(t,warm,a.outputs[0],(.35,.22,.12)),b.inputs['Base Color']);b.inputs['Roughness'].default_value=.75
@@ -218,7 +235,7 @@ def earth(loc=(0,0,0),R=1,lon=0,tilt=0,sun=(1,-.6,.35),clouds=1,night=0,cut=None
     if clouds: P.append(sph(R*1.006,cloudm(clouds),192,96,rg))
     if cut:
         m,t,q=newmat('inside');tc=nd(t,'TexCoord').outputs['Object'];ln=nd(t,'VectorMath',operation='LENGTH');t.links.new(tc,ln.inputs[0]);r=mth(t,'DIVIDE',ln.outputs['Value'],R);nz=fbm(t,tc,5/R,9,.6,.6);rr=mth(t,'ADD',r,mth(t,'MULTIPLY',mth(t,'SUBTRACT',nz,.5),.03))
-        col=ramp(t,rr,((0,(1,.86,.55)),(.185,(1,.80,.42)),(.20,(1,.45,.10)),(.53,(.90,.24,.04)),(.555,(.42,.075,.025)),(.80,(.23,.055,.025)),(.965,(.12,.045,.03)),(.985,(.20,.13,.09))));em=ramp(t,rr,((0,(1,.78,.42)),(.185,(1,.66,.28)),(.20,(1,.33,.05)),(.53,(.75,.13,.012)),(.56,(.18,.018,.003)),(.80,(.03,.003,.001)),(.9,(0,0,0))));sh=ramp(t,nz,((.3,(.45,.45,.45)),(.7,(1.25,1.25,1.25))));t.links.new(mixc(t,1,col,sh,'MULTIPLY'),q.inputs['Base Color']);t.links.new(mixc(t,1,em,sh,'MULTIPLY'),q.inputs['Emission Color']);q.inputs['Emission Strength'].default_value=2.6*glowk;q.inputs['Roughness'].default_value=.8;bump(t,q,nz,.7,.03*R)
+        col=ramp(t,rr,((0,(1,.86,.55)),(.185,(1,.80,.42)),(.20,(1,.45,.10)),(.53,(.90,.24,.04)),(.555,(.42,.075,.025)),(.80,(.23,.055,.025)),(.965,(.12,.045,.03)),(.985,(.20,.13,.09))));em=ramp(t,rr,((0,(1,.78,.42)),(.185,(1,.66,.28)),(.20,(1,.33,.05)),(.53,(.75,.13,.012)),(.56,(.18,.018,.003)),(.80,(.03,.003,.001)),(.9,(0,0,0))));sh=ramp(t,nz,((.3,(.45,.45,.45)),(.7,(1.25,1.25,1.25))));t.links.new(mixc(t,1,col,sh,'MULTIPLY'),q.inputs['Base Color']);t.links.new(mixc(t,1,em,sh,'MULTIPLY'),q.inputs['Emission Color']);q.inputs['Emission Strength'].default_value=1.7*glowk;q.inputs['Roughness'].default_value=.8;bump(t,q,nz,.6,.010*R)
         for L in(a,b):
             n=64;rs=np.linspace(0,R,24);w=np.linspace(-np.pi/2,np.pi/2,n+1);W,Q=np.meshgrid(w,rs);v=np.stack([Q*np.cos(W)*math.cos(rad(L)),Q*np.cos(W)*math.sin(rad(L)),Q*np.sin(W)],-1).reshape(-1,3);i=np.arange(24*(n+1)).reshape(24,n+1);f=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4);P.append(mesh(v,f,m))
     P.append(air(R,sun=sun,rg=rg));par(P,e);return e,P
@@ -245,7 +262,7 @@ def plane_(c=(.80,.81,.82),stripe=(.05,.16,.30)):  # airliner, nose to -y, about
     fn=wing(0,5.8,0,4.2,5.2,2.2,0,0,.09,st);fn.rotation_euler=(0,rad(-90),0);fn.location=(0,12.3,1.2);P.append(fn);return par(P,empty())
 def cabin(night=0):  # window seats of an airliner; passenger sits at x=0 facing -y, window wall at x=.62
     wl=plain((.52,.52,.50) ,.55);bl=fabric((.045,.075,.13),420);gr=plain((.30,.31,.33),.5);P=[]
-    for y in(.0,-.86,.86):
+    for y in(.0,.86):
         for x in(0,-.52,-1.04): P+=[box(.46,.46,.14,bl,(x,y+.02,.42),bev=.05,seg=4),box(.46,.12,.78,bl,(x,y+.30,.82),(-9,0,0),bev=.05,seg=4),box(.32,.09,.17,fabric((.40,.41,.42),300),(x,y+.33,1.13),(-9,0,0),bev=.03,seg=4)]
         for x in(-.26,-.78,.26): P.append(box(.05,.42,.05,gr,(x,y+.02,.62),bev=.018))
         P.append(box(1.5,.30,.02,gr,(-.52,y+.42,.78),(80,0,0),bev=.01))

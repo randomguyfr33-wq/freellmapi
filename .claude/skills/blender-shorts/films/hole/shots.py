@@ -3,7 +3,7 @@ from ground import *
 HR=.62  # radius of the hole
 def _rim(X,Y): r=np.hypot(X,Y);return .30*np.exp(-((r-1.25)/.36)**2)*(1+.55*fb(X*1.6+4,Y*1.6,4))+.03*fb(X*.7,Y*.7,4)*np.clip(r-1.5,0,1)
 def holeground(mat_grass,R=HR,far=45,seed=0,glowc=(1,.30,.06),depth=26,glo=1.5):
-    n=180;rs=np.concatenate([np.linspace(R,2.6,46),np.geomspace(2.75,far,40)]);a=np.linspace(0,2*np.pi,n,endpoint=False);RR,A=np.meshgrid(rs,a);w=np.clip(1-(RR-R)/.35,0,1);rr=RR+w*.07*np.sin(A*5+1)+w*.05*pn(np.cos(A)*4+9,np.sin(A)*4);rr[:,0]*=.995;X=rr*np.cos(A);Y=rr*np.sin(A);Z=_rim(X,Y)-.05*w;Z[:,0]-=.55
+    n=180;rs=np.concatenate([np.linspace(R,2.6,46),np.geomspace(2.75,far,40)]);a=np.linspace(0,2*np.pi,n,endpoint=False);RR,A=np.meshgrid(rs,a);w=np.clip(1-(RR-R)/.35,0,1);rr=RR+w*.025*np.sin(A*3+1)+w*.04*pn(np.cos(A)*4+9,np.sin(A)*4);rr[:,0]*=.995;X=rr*np.cos(A);Y=rr*np.sin(A);Z=_rim(X,Y)-.05*w;Z[:,0]-=.55
     v=np.stack([X,Y,Z],-1).reshape(-1,3);m=len(rs);i=np.arange(n*m).reshape(n,m);j=np.roll(i,-1,0);f=np.stack([i[:,:-1],i[:,1:],j[:,1:],j[:,:-1]],-1).reshape(-1,4)
     k,t,b=newmat('mixg');tc=nd(t,'TexCoord').outputs['Object'];ln=nd(t,'VectorMath',operation='LENGTH');t.links.new(tc,ln.inputs[0]);q=fbm(t,tc,2.4,9,.65);e=mth(t,'ADD',ln.outputs['Value'],mth(t,'MULTIPLY',mth(t,'SUBTRACT',q,.5),2.2));s=ramp(t,mth(t,'DIVIDE',e,4),((.46,(0,0,0)),(.53,(1,1,1))));dc=ramp(t,q,((.3,(.055,.033,.02)),(.7,(.15,.092,.052))));gc=ramp(t,fbm(t,tc,.6,8,.7),((.3,mat_grass[1]),(.7,mat_grass[0])));t.links.new(mixc(t,s,dc,gc),b.inputs['Base Color']);b.inputs['Roughness'].default_value=.95;b.inputs['Specular IOR Level'].default_value=.15;vo=nd(t,'TexVoronoi');vo.inputs['Scale'].default_value=16;t.links.new(tc,vo.inputs['Vector']);bump(t,b,mth(t,'ADD',mth(t,'MULTIPLY',q,1.5),mth(t,'MULTIPLY',vo.outputs[0],-.4)),.9,.05)
     G=mesh(v,f,k);shaft(R*1.05,depth,top=-.30,glo=glo,glowc=glowc)
@@ -11,7 +11,7 @@ def holeground(mat_grass,R=HR,far=45,seed=0,glowc=(1,.30,.06),depth=26,glo=1.5):
     for q in range(46): a=g.uniform(0,6.28);r=g.uniform(.95,2.1);x,y=r*math.cos(a),r*math.sin(a);o=puff(cl,q,3,.3);o.location=(x,y,float(_rim(np.array(x),np.array(y)))+.01);s=g.uniform(.015,.065);o.scale=(s*1.2,s,s*.8);o.rotation_euler=(a,r,a)
     return G
 def shaft(R,depth,top=0,glo=1.5,glowc=(1,.30,.06),n=96,bore=0):
-    zs=np.concatenate([np.linspace(0,3,50),np.linspace(3.1,depth,90)]);a=np.linspace(0,2*np.pi,n,endpoint=False);Z,A=np.meshgrid(zs,a);r=R*(1+.10*fb(np.cos(A)*2+Z*.35,np.sin(A)*2+Z*.9,5)*np.clip(Z*1.5,.15,1)+(.07*np.sin(A*5+1)/R+.05*pn(np.cos(A)*4+9,np.sin(A)*4)/R)*np.exp(-Z*2)+.05*np.exp(-Z*3));v=np.stack([r*np.cos(A),r*np.sin(A),top-Z],-1).reshape(-1,3);m=len(zs);i=np.arange(n*m).reshape(n,m);j=np.roll(i,-1,0);f=np.stack([i[:,:-1],j[:,:-1],j[:,1:],i[:,1:]],-1).reshape(-1,4)
+    zs=np.concatenate([np.linspace(0,3,50),np.linspace(3.1,depth,90)]);a=np.linspace(0,2*np.pi,n,endpoint=False);Z,A=np.meshgrid(zs,a);r=R*(1+.10*fb(np.cos(A)*2+Z*.35,np.sin(A)*2+Z*.9,5)*np.clip(Z*1.5,.15,1)+(.025*np.sin(A*3+1)/R+.04*pn(np.cos(A)*4+9,np.sin(A)*4)/R)*np.exp(-Z*2)+.05*np.exp(-Z*3));v=np.stack([r*np.cos(A),r*np.sin(A),top-Z],-1).reshape(-1,3);m=len(zs);i=np.arange(n*m).reshape(n,m);j=np.roll(i,-1,0);f=np.stack([i[:,:-1],j[:,:-1],j[:,1:],i[:,1:]],-1).reshape(-1,4)
     k,t,b=newmat('sh');tc=nd(t,'TexCoord').outputs['Object'];mp=nd(t,'Mapping');mp.inputs['Scale'].default_value=(1,1,4);t.links.new(tc,mp.inputs[0]);q=fbm(t,mp.outputs[0],1.5,11,.65,.3);x=nd(t,'SeparateXYZ');t.links.new(tc,x.inputs[0]);d=mth(t,'DIVIDE',mth(t,'MULTIPLY',x.outputs[2],-1),depth);c=ramp(t,d,((0,(.11,.066,.038)),(.05,(.15,.085,.045)),(.14,(.16,.12,.09)),(.5,(.10,.085,.08)),(1,(.09,.05,.04))));t.links.new(mixc(t,1,c,ramp(t,q,((.3,(.4,.4,.4)),(.7,(1.4,1.4,1.4)))),'MULTIPLY'),b.inputs['Base Color']);b.inputs['Roughness'].default_value=.95;bump(t,b,q,1,.10)
     if glo: t.links.new(ramp(t,d,((.25,(0,0,0)),(.7,tuple(y*.25 for y in glowc)),(1,glowc))),b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=glo;o=cyl(R*1.1,R*1.1,.05,glow(glowc,glo*4),(0,0,top-depth),n=48)
     return mesh(v,f,k)
@@ -73,7 +73,7 @@ def longshaft(R,L,stretch=1,heat=0,seed=0):
     if heat: t.links.new(ramp(t,q,((.50,(0,0,0)),(.60,(.9,.13,.012)),(.74,(1,.50,.12)))),b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=heat
     return mesh(v,f,k)
 def D1():  # falling away from us
-    world((.02,.02,.03),1);w=longshaft(1.75,120,4);S=streaks(70,(1.45,1.62),60,(1,.62,.36),3,1,(.004,.010),(1.2,4));h=make('guy');area((.5,-.6,4.0),(0,0,0),1.0,130,(.62,.76,1));area((0,.4,-7),(0,0,0),2.2,420,(1,.45,.15));c=cam((0,0,3.4),(0,0,0),40,3,3);D=2.55;bt=cyl(2.6,2.6,.1,glow((1,.36,.07),5),(0,0,-34))
+    world((.02,.02,.03),1);w=longshaft(1.75,120,4);S=streaks(70,(1.45,1.62),60,(1,.62,.36),3,1,(.004,.010),(1.2,4));h=make('guy');area((.5,-.6,4.0),(0,0,0),1.0,130,(.62,.76,1));area((0,.4,-7),(0,0,0),2.2,420,(1,.45,.15));c=cam((0,0,3.4),(0,0,0),40,3,3);D=2.55;bt=cyl(2.6,2.6,.1,glow((1,.36,.07),5),(0,0,-34));area((0,0,-33),(0,0,0),2.5,5000,(1,.40,.12))
     def up(t):
         v=26*t+9*t*t;w.location.z=-40+v
         for o,z in S: o.location.z=(z+v*1.3)%60-46
@@ -84,7 +84,7 @@ def D2():  # close on his face
     def up(t):
         v=60*t;w.location.z=-30+v*.8
         for o,z in S: o.location.z=(z+v*1.4)%50-25
-        fall(h,t,.8,1);sh=math.sin(t*41)*.5;h.head(4+2*math.sin(t*6),4*math.sin(t*5)+sh,-6);h.look(3+4*math.sin(t*4),4*math.sin(t*3));h.expr({'shock':1.0},mouth_open=.35+.10*math.sin(t*17),mouth_retraction=.35+.15*math.sin(t*37),eye_opened_up=.2,eye_closure=blink(t,1.1)*.8);h.rig.rotation_euler=(rad(30),rad(8*math.sin(t*2)),0);h.rig.location=(0,0,0);h.apply();f=face_at(h);h.rig.location=-f;shotcam(c,(.16,-.86+.10*t,-.28),(0,0,-.055),t,36,(0,0,0),3.2,6*math.sin(t*2.2),7)
+        fall(h,t,.8,1);sh=math.sin(t*41)*.5;h.head(4+2*math.sin(t*6),4*math.sin(t*5)+sh,-6);h.look(3+4*math.sin(t*4),4*math.sin(t*3));h.expr({'shock':1.0},mouth_open=.12+.08*math.sin(t*17),mouth_retraction=.10+.06*math.sin(t*37),eye_opened_up=.2,eye_closure=blink(t,1.1)*.8);h.rig.rotation_euler=(rad(30),rad(8*math.sin(t*2)),0);h.rig.location=(0,0,0);h.apply();f=face_at(h);h.rig.location=-f;shotcam(c,(.16,-.86+.10*t,-.28),(0,0,-.055),t,36,(0,0,0),3.2,6*math.sin(t*2.2),7)
     return up,D
 def D3():  # side on, a blur
     world((.02,.02,.03),1);w=longshaft(2.3,170,16,seed=3);S=streaks(120,(1.2,2.1),70,(1,.60,.32),6,4,(.004,.014),(4,11));h=make('guy');area((-1.0,-1.8,1.4),(0,0,0),.8,70,(.75,.85,1));area((.3,.6,-1.7),(0,0,0),.8,90,(1,.42,.14));c=cam((0,-1.8,0),(0,0,0),50,2,2.8);D=1.2
@@ -96,7 +96,7 @@ def D3():  # side on, a blur
         h.expr({'shock':.9},mouth_open=.2);h.rig.rotation_euler=(rad(4),rad(8*math.sin(t*3)),rad(28));h.rig.location=(0,0,-1.15+.1*math.sin(t*4));h.apply();shotcam(c,(0,-1.95,-.15),(0,0,.02),t,62,(0,-.1,.4),3.4,5*math.sin(t*3),8)
     return up,D
 def E2():  # slowing down, past the glow, on the way up
-    world((.03,.015,.01),1);w=longshaft(1.8,60,1.6,heat=2.2,seed=5);h=make('guy');area((0,-.2,-3.4),(0,0,0),1.6,150,(1,.42,.12));area((-.8,-1.2,2.0),(0,0,.4),.8,42,(1,.78,.58));c=cam((0,-1.4,1.8),(0,0,0),50,2,2.6);D=2.2;bt=cyl(2.6,2.6,.1,glow((1,.55,.18),7),(0,0,-16));g=np.random.default_rng(4);E_=[(ball(float(g.uniform(.004,.012)),glow((1,.5,.14),12)),g.uniform(-1.2,1.2),g.uniform(-1.2,1.2),g.uniform(0,5),g.uniform(.6,1.4)) for _ in range(60)]
+    world((.03,.015,.01),1);w=longshaft(2.5,60,1.6,heat=1.6,seed=5);h=make('guy');area((0,-.2,-3.4),(0,0,0),1.6,150,(1,.42,.12));area((-.8,-1.2,2.0),(0,0,.4),.8,42,(1,.78,.58));c=cam((0,-1.4,1.8),(0,0,0),50,2,2.6);D=2.2;bt=cyl(2.6,2.6,.1,glow((1,.55,.18),7),(0,0,-16));g=np.random.default_rng(4);E_=[(ball(float(g.uniform(.004,.012)),glow((1,.5,.14),12)),g.uniform(-1.2,1.2),g.uniform(-1.2,1.2),g.uniform(0,5),g.uniform(.6,1.4)) for _ in range(60)]
     def up(t):
         v=14*t-2.6*t*t;w.location.z=8-v
         for o,x,y,z,q in E_: o.location=(x,y,(z-v*.22*q)%5-2.4)
@@ -105,13 +105,13 @@ def E2():  # slowing down, past the glow, on the way up
         h.expr({'shock':.45,'smile':.3},eyebrows_up=.4);h.rig.rotation_euler=(rad(8),rad(5*math.sin(t*1.8)),rad(-14+10*t));h.rig.location=(0,.1,-1.35+.12*math.sin(t*1.2));h.apply();shotcam(c,(.22,-1.75,1.15),(0,0,.0),t,56,face_at(h),1.8,4*math.sin(t*1.6),9)
     return up,D
 def sheep(loc,rz=0,seed=0):
-    w=puffmat((.62,.59,.52),(.36,.33,.28),sc=9);k=plain((.03,.026,.024),.7);b=puff(w,seed,5,.20);b.scale=(.31,.50,.30);b.location=(0,0,.62);t_=puff(w,seed+1,4,.2);t_.scale=(.14,.14,.12);t_.location=(0,-.44,.93);hd=ball(.11,k,(0,-.56,.84),(.8,1.5,.95));hd.rotation_euler=(rad(28),0,0);P=[b,t_,hd]+[cyl(.032,.026,.42,k,(x,y,.21),n=12) for x in(-.13,.13) for y in(-.27,.27)]+[ball(.05,k,(s*.12,-.47,.90),(1.5,.5,.6)) for s in(-1,1)]+[ball(.013,plain((.9,.75,.2),.1,0,1),(s*.062,-.655,.875)) for s in(-1,1)];return par(P,empty(loc,(0,0,rz)))
+    w=puffmat((.62,.59,.52),(.36,.33,.28),sc=9);k=plain((.03,.026,.024),.7);b=puff(w,seed,5,.20);b.scale=(.31,.50,.30);b.location=(0,0,.62);t_=puff(w,seed+1,4,.2);t_.scale=(.14,.14,.12);t_.location=(0,-.44,.93);hd=ball(.11,k,(0,-.56,.84),(.8,1.5,.95));hd.rotation_euler=(rad(28),0,0);P=[b,t_,hd]+[cyl(.034,.026,.60,k,(x,y,.30),n=12) for x in(-.13,.13) for y in(-.27,.27)]+[ball(.05,k,(s*.12,-.47,.90),(1.5,.5,.6)) for s in(-1,1)]+[ball(.013,plain((.9,.75,.2),.1,0,1),(s*.062,-.655,.875)) for s in(-1,1)];return par(P,empty(loc,(0,0,rz)))
 def hillside(blades=60000,sunaz=-50,el=22):
-    sky(el,sunaz,.17,.45,.52,5.0,seed=4);g2=((.11,.15,.035),(.045,.075,.018));holeground(g2);hm=lawn((.085,.13,.035),(.045,.075,.02),.12);grid(np.linspace(-260,260,130),np.linspace(26,420,110),lambda X,Y:-3+np.clip((Y-26)/200,0,1)**1.1*(24+22*fb(X*.011+2,Y*.010,5)*2.2)+3*fb(X*.03,Y*.03,3),hm)
+    sky(el,sunaz,.17,.45,.52,5.0,seed=4);g2=((.11,.15,.035),(.045,.075,.018));holeground(g2);hm=lawn((.085,.13,.035),(.045,.075,.02),.12);grid(np.linspace(-260,260,300),np.linspace(26,420,240),lambda X,Y:-3+np.clip((Y-26)/200,0,1)**1.1*(24+22*fb(X*.011+2,Y*.010,5)*2.2)+3*fb(X*.03,Y*.03,3),hm)
     def wh(g,n): x=g.uniform(-3.6,3.6,n);y=g.uniform(-4.2,4,n);r=np.hypot(x,y);k=r+.5*fb(x*1.2,y*1.2,3)>1.95;return x[k],y[k]
     grass(blades,wh,(.06,.16),.0022,(.15,.20,.04),(.05,.085,.018),z=lambda x,y:_rim(x,y));[tree((x,y,0),h_,s,n=6000,leaf=(.05,.10,.03)) for x,y,h_,s in((-11,30,6,11),(13,38,7,12),(4,52,7,13),(-22,46,8,14))]
 def F1():
-    hillside();h=make('guy');S=[sheep((-2.5,3.3,0),150,0),sheep((2.4,3.9,0),-140,2),sheep((-.6,6.4,0),170,4),sheep((4.6,8,0),120,1)];dg=dirt((.16,.10,.058),(.06,.036,.021),4);cl=[puff(dg,i,3,.3) for i in range(40)];g=np.random.default_rng(3);C=[(g.uniform(0,6.28),g.uniform(.3,1.6),g.uniform(2.4,4.8),g.uniform(.012,.05),g.uniform(-5,5,3)) for _ in cl];c=cam((0,-4,1),(0,0,1),45,4,3.2);D=2.05
+    hillside();h=make('guy');S=[sheep((-1.45,2.9,0),38,0),sheep((1.6,3.6,0),-42,2),sheep((-.5,6.4,0),70,4),sheep((3.0,8,0),-60,1)];dg=dirt((.16,.10,.058),(.06,.036,.021),4);cl=[puff(dg,i,3,.3) for i in range(40)];g=np.random.default_rng(3);C=[(g.uniform(0,6.28),g.uniform(.3,1.6),g.uniform(2.4,4.8),g.uniform(.012,.05),g.uniform(-5,5,3)) for _ in cl];c=cam((0,-4,1),(0,0,1),45,4,3.2);D=2.05
     def up(t):
         z=-1.95+3.9*t-1.75*t*t;h.rig.location=(0,.0,z);h.rig.rotation_euler=(0,rad(6*math.sin(t*3)),rad(-6+16*t));h.reset();u=sm((t-.25)/.5);h.spine(-8*u,0,0);h.head(4-12*u,0,8*math.sin(t*2.4))
         for sd,s in(('L',1),('R',-1)): b=math.sin(t*10+s*1.4);q,p=h.fk('upperarm01.'+sd);h.arm(sd,(p+V((s*.06,-.05,.52))).lerp(p+V((s*.44,-.12,.20+.12*b)),u),pole=(s,.5,.0),fingers=V((0,0,1)).lerp(V((s*.8,-.2,.5)),u),palm=(0,-1,.1));h.curl(sd,14,8,5);f=h.H['foot.'+sd];h.leg(sd,(s*.13,f.y-.10*b*u-.05,f.z+(.16+.08*b)*u),pole=(s*.2,-1,0),foot=(26,0,s*8))
@@ -122,7 +122,7 @@ def F1():
     return up,D
 def F2():  # the stopwatch
     sky(26,-50,.17,.45,.52,5.0,seed=4);g2=((.11,.15,.035),(.045,.075,.018));floor(14,14,lawn(*g2));grass(26000,lambda g,n:(g.uniform(-.9,.9,n),g.uniform(-.5,1.3,n)),(.03,.09),.0016,(.15,.20,.04),(.05,.085,.018));bk=plain((.02,.021,.024),.45,0,.3);yl=plain((.75,.45,.02),.4);P=[cyl(.085,.085,.03,bk,(0,0,0),(90,0,0),64),cyl(.090,.090,.018,yl,(0,.004,0),(90,0,0),64),cyl(.012,.012,.03,yl,(0,0,.10),n=24),cyl(.010,.010,.025,bk,(.062,0,.078),(0,40,0),24),box(.128,.004,.062,plain((.004,.006,.005),.1,0,1),(0,-.0155,0),bev=.004)]
-    scr=[pic(.118,.052,TEX+f'sw{i}.png',(0,-.0182,0),(90,0,0),em=1.5) for i in range(24)];tb=tube([(-.03,0,.115),(-.10,.02,.13),(-.16,.05,.05),(-.15,.05,-.06)],.004,yl);w=par(P+scr+[tb],empty((0,0,.105),(-16,0,8)));c=cam((0,-.5,.2),(0,0,.1),30,.5,2.6);D=2.1
+    scr=[pic(.118,.052,TEX+f'sw{i}.png',(0,-.0182,0),(90,0,0),em=1.5) for i in range(24)];w=par(P+scr,empty((0,0,.105),(-16,0,8)));c=cam((0,-.5,.2),(0,0,.1),30,.5,2.6);D=2.1
     def up(t):
         n=min(23,int(t/1.0*23)) if t<1.0 else 23
         for i,o in enumerate(scr): o.hide_render=i!=n
@@ -130,55 +130,55 @@ def F2():  # the stopwatch
     return up,D
 def G1():  # pumping the air out
     garden(42000);ch=plain((.55,.56,.58),.35,.9);yl=plain((.62,.34,.02),.4,.0,.4);bk=plain((.02,.02,.022),.6);cyl(.86,.90,.07,ch,(0,0,.18),n=64);cyl(.20,.20,.16,ch,(0,0,.27),n=40);[cyl(.028,.028,.03,bk,(.76*math.cos(a),.76*math.sin(a),.23),n=6) for a in np.linspace(0,6.283,13)[:-1]]
-    ho=tube([(0,0,.30),(0,0,.95),(.35,.35,1.25),(.9,.8,1.0),(1.25,1.1,.75)],.105,plain((.10,.10,.105),.5));rb=[]
-    pm=empty((1.75,1.45,0),(0,0,-22));P=[box(1.5,.8,.75,yl,(0,0,.66),bev=.05,seg=4),box(1.6,.9,.10,bk,(0,0,.24)),cyl(.27,.27,.06,bk,(-.32,-.42,.66),(90,0,0),48),box(.42,.02,.30,plain((.16,.17,.18),.4,.6),(.40,-.41,.72),bev=.01),cyl(.05,.05,.5,ch,(.5,.15,1.25)),box(.3,.02,.05,glow((.2,1,.3),2),(.40,-.425,.92),bev=.01)]+[box(.42,.012,.02,bk,(.40,-.425,.62+.06*i)) for i in range(5)]
-    fan=empty((-.32,-.455,.66));F_=[box(.05,.01,.22,ch,(.11*math.sin(a),0,.11*math.cos(a)),(0,math.degrees(a),18)) for a in np.linspace(0,6.283,7)[:-1]];par(F_,fan);wh=[cyl(.19,.19,.12,bk,(x,y,.19),(90,0,0),32) for x in(-.55,.55) for y in(-.42,.42)];par(P+wh+[fan],pm);gd=pic(.30,.30,TEX+'vac.png',(0,-.46,.335),(68,0,0),em=.15);nd_=box(.008,.004,.11,plain((.7,.04,.02),.4),(0,0,.045),bev=.001);ne=par([nd_],empty((0,-.468,.338),(-22,0,0)));cyl(.17,.17,.05,bk,(0,-.435,.325),(68,0,0),48)
-    h=make('guy');h.rig.location=(-1.18,.75,.02);h.rig.rotation_euler=(0,0,rad(34));c=cam((0,-4,1),(0,0,1),45,4,3.0);D=3.1
+    ho=tube([(0,0,.30),(0,0,.95),(.15,.45,1.30),(.42,1.1,1.25),(.55,1.6,.95)],.105,plain((.10,.10,.105),.5));rb=[]
+    pm=empty((1.05,2.0,0),(0,0,-16));P=[box(1.5,.8,.75,yl,(0,0,.66),bev=.05,seg=4),box(1.6,.9,.10,bk,(0,0,.24)),cyl(.27,.27,.06,bk,(-.32,-.42,.66),(90,0,0),48),box(.42,.02,.30,plain((.16,.17,.18),.4,.6),(.40,-.41,.72),bev=.01),cyl(.05,.05,.5,ch,(.5,.15,1.25)),box(.3,.02,.05,glow((.2,1,.3),2),(.40,-.425,.92),bev=.01)]+[box(.42,.012,.02,bk,(.40,-.425,.62+.06*i)) for i in range(5)]
+    fan=empty((-.32,-.455,.66));F_=[box(.05,.01,.22,ch,(.11*math.sin(a),0,.11*math.cos(a)),(0,math.degrees(a),0)) for a in np.linspace(0,6.283,7)[:-1]]+[cyl(.045,.045,.03,ch,(0,-.005,0),(90,0,0),24)];par(F_,fan);wh=[cyl(.19,.19,.12,bk,(x,y,.19),(90,0,0),32) for x in(-.55,.55) for y in(-.42,.42)];par(P+wh+[fan],pm);gd=disc(.155,TEX+'vac.png',(0,-.4725,.385),(68,0,0),em=.15);nd_=box(.008,.004,.11,plain((.7,.04,.02),.4),(0,0,.045),bev=.001);ne=par([nd_],empty((0,-.482,.389),(-22,0,0)));cyl(.17,.17,.05,bk,(0,-.445,.375),(68,0,0),48)
+    h=make('guy');h.rig.location=(-.86,1.12,.04);h.rig.rotation_euler=(0,0,rad(22));c=cam((0,-4,1),(0,0,1),45,4,3.0);D=3.1
     def up(t):
-        j=.006*math.sin(t*70);pm.location=(1.75+j,1.45,.004*math.sin(t*83));fan.rotation_euler=(0,-t*21,0);ne.rotation_euler=(rad(-22),rad(lr(120,-128,sm((t-.4)/2.0))+2*math.sin(t*31)),0);h.reset();h.stand();h.spine(6,0,0);w=sm((t-1.9)/.35);h.head(lr(12,-2,w),0,lr(-16,-14,w));h.look(lr(8,0,w),lr(-6,2,w))
+        j=.006*math.sin(t*70);pm.location=(1.05+j,2.0,.004*math.sin(t*83));fan.rotation_euler=(0,-t*21,0);ne.rotation_euler=(rad(-22),rad(lr(120,-128,sm((t-.4)/2.0))+2*math.sin(t*31)),0);h.reset();h.stand();h.spine(6,0,0);w=sm((t-1.9)/.35);h.head(lr(12,-2,w),0,lr(-16,-14,w));h.look(lr(8,0,w),lr(-6,2,w))
         q,p=h.fk('upperarm01.R');h.arm('R',V((-.18,-.12,1.0)).lerp(p+V((-.06,-.36,-.10)),w),pole=(-1,.4,-.6),fingers=V((.3,-.6,-.7)).lerp(V((.75,-.65,.05)),w),palm=V((.8,.2,-.3)).lerp(V((.65,.75,0)),w));h.curl('R',lr(20,74,w),lr(8,-22,w));h.arm('L',(.27,.02,.93),pole=(1,.6,0),fingers=(-.8,-.45,-.35),palm=(-.55,.8,0));h.curl('L',30,14)
-        h.expr({'calm':1-w,'smile':.8*w},eye_closure=blink(t,1.1,2.4));h.apply();k=t/D;shotcam(c,(lr(-.55,-.25,k),lr(-3.9,-3.55,k),lr(1.35,1.25,k)),(lr(-.05,.05,k),.35,.88),t,48,(-.7,.4,1.1),.7,0,12)
+        h.expr({'calm':1-w,'smile':.8*w},eye_closure=blink(t,1.1,2.4));h.apply();k=t/D;shotcam(c,(lr(-.45,-.20,k),lr(-3.9,-3.55,k),lr(1.55,1.45,k)),(lr(-.04,.02,k),.55,.86),t,50,(-.7,1.0,1.1),.7,0,12)
     return up,D
 def G2():  # stuck in the middle
-    world((.03,.015,.01),1);w=longshaft(1.9,40,1.1,heat=2.6,seed=8);h=make('guy');area((0,-.3,-2.6),(0,0,0),1.8,80,(1,.45,.14));area((0,.3,3.2),(0,0,0),1.6,60,(1,.5,.18));area((-.7,-1.5,.6),(0,0,.2),.7,24,(1,.82,.66));c=cam((0,-1.6,.2),(0,0,0),50,2,2.6);D=2.75
+    world((.03,.015,.01),1);w=longshaft(3.0,40,1.1,heat=1.7,seed=8);h=make('guy');area((0,-.3,-2.6),(0,0,0),1.8,80,(1,.45,.14));area((0,.3,3.2),(0,0,0),1.6,60,(1,.5,.18));area((-.7,-1.5,.6),(0,0,.2),.7,24,(1,.82,.66));c=cam((0,-1.6,.2),(0,0,0),50,2,2.6);D=2.75
     def up(t):
         y=.17*math.sin(t*2.6);h.reset();h.spine(8,4*math.sin(t*1.3),0);h.rot('root',0,0,0);tr=sm((t-.9)/.4);h.head(4,0,lr(24,-24,tr));h.look(2,lr(9,-9,tr))
         for sd,s in(('L',1),('R',-1)): b=math.sin(t*2.1+s);q,p=h.fk('upperarm01.'+sd);h.arm(sd,p+V((s*(.36+.02*b),-.20,-.10+.05*b)),pole=(s*.6,.6,-.6),fingers=(s*.75,-.55,.2),palm=(0,-.35,.95));h.curl(sd,16,8,4);f=h.H['foot.'+sd];h.leg(sd,(s*.17,f.y-.20+.05*b,f.z+.26+.03*b*s),pole=(s*.4,-1,0),foot=(26,0,s*10))
-        h.expr({'confused':1.0,'worry':.25},mouth_compression=.25,eye_closure=blink(t,.95,2.1));h.rig.rotation_euler=(rad(6),rad(9*math.sin(t*.9)),rad(8*math.sin(t*.8)));h.rig.location=(0,0,-1.12+y);h.apply();shotcam(c,(.12,-2.1+.12*t,.22),(0,0,.0),t,50,face_at(h),.8,3*math.sin(t),13)
+        h.expr({'confused':1.0,'worry':.25},mouth_compression=.25,eye_closure=blink(t,.95,2.1));h.rig.rotation_euler=(rad(6),rad(9*math.sin(t*.9)),rad(8*math.sin(t*.8)));h.rig.location=(0,0,-1.12+y);h.apply();f=face_at(h);shotcam(c,(.12+f.x*.7,-2.1+.12*t,.22),(f.x*.7,0,.05),t,50,f,.8,3*math.sin(t),13)
     return up,D
 def clouds(z=-9,seed=0,ext=420,amp=9,c=(.86,.87,.90)):
-    m,t,b=newmat('cd');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=1;b.inputs['Specular IOR Level'].default_value=0;v=nd(t,'TexCoord').outputs['Object'];bump(t,b,fbm(t,v,.12,9,.62),1,3.0)
+    m,t,b=newmat('cd');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=1;b.inputs['Specular IOR Level'].default_value=0;v=nd(t,'TexCoord').outputs['Object'];bump(t,b,fbm(t,v,.09,5,.5),.5,2.0)
     def H(X,Y): q=fb(X*.012+seed,Y*.012,6,.55);bl=1-np.abs(pn(X*.06,Y*.06));b2=1-np.abs(pn(X*.15+9,Y*.15));return z+amp*(1.6*q+.62*bl**2+.28*b2**2)-amp*.7
     return grid(np.linspace(-ext,ext,420),np.linspace(-70,ext*2.2,460),H,m)
 def H1():
     sky(9,200,.13,.40,.56,5.2,cs=.8,soft=1);clouds(-20);p=plane_();c=cam((30,-40,6),(0,0,0),30,50,20);D=1.75
-    def up(t): p.location=(0,-6*t,0);p.rotation_euler=(rad(-1.5),rad(3+math.sin(t)),rad(0));k=t/D;shotcam(c,(lr(-24,-26,k),lr(-34,-40,k),lr(4,3,k)),(0,lr(-3.5,-9,k),-.3),t,47,(0,0,0),3,-3,14)
+    def up(t): p.location=(0,-6*t,0);p.rotation_euler=(rad(-1.5),rad(3+math.sin(t)),rad(0));k=t/D;shotcam(c,(lr(-15,-17,k),lr(-52,-58,k),lr(7,6,k)),(-1,lr(-3.5,-11,k),-1.5),t,43,(0,0,0),3,-3,14)
     return up,D
 def seat(h,f=-.40): h.rig.location=(0,.10,-.40);h.reset();sit(h,.11,f,.40,-6)
 def H2():  # hours and hours
-    cabin();world((.55,.68,.9),.5);area((1.6,-.6,1.6),(0,0,1.0),.9,60,(1,.90,.78));area((-1.3,-1.2,1.9),(0,.1,1.0),.8,13,(1,.86,.70));box(.1,9,9,glow((.55,.72,1),1.6),(4,0,1),bev=0);h=make('guy');c=cam((0,-1.3,1.2),(0,0,1),40,1.3,2.0);D=1.45
+    cabin();world((.55,.68,.9),.5);area((1.6,-.6,1.6),(0,0,1.0),.9,60,(1,.90,.78));area((-1.3,-1.2,1.9),(0,.1,1.0),.8,34,(1,.86,.70));box(.1,9,9,glow((.55,.72,1),1.6),(4,0,1),bev=0);h=make('guy');c=cam((0,-1.3,1.2),(0,0,1),40,1.3,2.0);D=1.45
     def up(t):
         seat(h);h.spine(10,6,0);n=math.sin(t*1.8);h.head(6+2*n,14,-6);h.look(6,-3);rest(h,.17,-.20,.60)
-        for s,sd in((1,'L'),(-1,'R')): h.arm(sd,(s*.10,-.24,1.05),pole=(s,.5,-.5),fingers=(-s*.55,-.8,-.1),palm=(0,0,-1));h.curl(sd,18,8)
+        for s,sd in((1,'L'),(-1,'R')): h.arm(sd,(s*.115,-.17,1.155),pole=(s,.5,-.3),fingers=(-s*.62,-.75,-.22),palm=(0,0,-1));h.curl(sd,18,8)
         y=kf(t,(0,.0),(.35,1),(1.0,1),(1.4,.3));h.expr({'tired':1.0*(1-y),'yawn':y});h.apply();shotcam(c,(-.42,-1.12+.05*t,1.30),(.05,.0,1.02),t,46,face_at(h),.5,1,15)
     return up,D
 def I1():  # grabs the edge
     hillside(70000,-50,24);h=make('guy',hi=1);area((.9,-2.2,1.2),(0,0,.5),.8,18,(1,.9,.78));c=cam((0,-2,.5),(0,0,.3),45,2,2.4);D=1.7
     def up(t):
-        g=sm((t-.10)/.18);dr=kf(t,(0,.30),(.28,.0),(.42,-.09),(.60,-.05),(1.7,-.10));h.rig.location=(0,.06,-1.20+dr);h.reset();h.spine(8,0,0);h.head(-13,3*math.sin(t*3),0);h.look(-3,0)
+        g=sm((t-.10)/.18);dr=kf(t,(0,.30),(.28,.0),(.42,-.09),(.60,-.05),(1.7,-.10));h.rig.location=(0,-.24,-1.20+dr);h.reset();h.spine(8,0,0);h.head(-13,3*math.sin(t*3),0);h.look(-3,0)
         for sd,s in(('L',1),('R',-1)): q=V((s*.30,-.74,.115));hold(h,sd,(V((s*.36,-.45,.72))).lerp(q,g),pole=(s*1.0,.4,-.35),fingers=V((0,-.4,1)).lerp(V((-s*.12,-1,-.10)),g),palm=V((0,-1,0)).lerp(V((0,-.10,-1)),g));h.curl(sd,lr(6,20,g),8,5);f=h.H['foot.'+sd];h.leg(sd,(s*.12,f.y+.08*math.sin(t*9+s),f.z+.05),foot=(30,0,0))
         h.expr({'shock':.75*(1-sm((t-.5)/.4)),'worry':1.0*sm((t-.5)/.4)},mouth_parling=.6*sm((t-.5)/.4),nose_compression=.4*g,mouth_retraction=.4*g);h.apply();k=t/D;shotcam(c,(lr(.35,.25,k),lr(-2.35,-2.1,k),lr(.66,.62,k)),(0,-.1,.40),t,38,face_at(h),1.2,0,16)
     return up,D
 def I2():  # and slips
     h=None;sky(24,-50,.17,.45,.52,5.0,seed=4);holeground(((.11,.15,.035),(.045,.075,.018)),glo=2.4);h=make('guy');area((0,-.3,2.6),(0,0,0),1,60,(.75,.86,1));area((0,.0,-4),(0,0,0),.8,60,(1,.45,.14));c=cam((0,-.4,2.3),(0,0,0),45,2,2.6);D=2.3
     def up(t):
-        g=1-sm((t-.40)/.16);k=max(0,t-.45);z=-1.22-4.2*k*k-.4*k;h.rig.location=(0,.05,z);h.reset();h.spine(6-10*(1-g),0,0);h.head(-34*g-26*(1-g),3*math.sin(t*6),0);h.look(-8,0)
+        g=1-sm((t-.40)/.16);k=max(0,t-.45);z=-1.22-4.2*k*k-.4*k;h.rig.rotation_euler=(rad(-14*(1-g)),0,0);h.rig.location=(0,lr(-.24,.04,sm((t-.42)/.3)),z);h.reset();h.spine(6-10*(1-g),0,0);h.head(-34*g-26*(1-g),3*math.sin(t*6),0);h.look(-8,0)
         for sd,s in(('L',1),('R',-1)):
-            a=V((s*.28,-.72-.0*t,.125));q,p=h.fk('upperarm01.'+sd);b=.08*math.sin(t*13+s)
+            a=V((s*.29,-.74,.115));q,p=h.fk('upperarm01.'+sd);b=.08*math.sin(t*13+s)
             if g>.5: hold(h,sd,a+V((0,.10*sm(t/.4),0)),pole=(s,.4,-.3),fingers=(-s*.1,-1,-.05),palm=(0,-.1,-1));h.curl(sd,22,10)
             else: h.arm(sd,p+V((s*(.22+b),-.12,.46+b)),pole=(s,.5,-.2),fingers=(s*.2,-.15,1),palm=(0,-1,.2));h.curl(sd,12,6,6)
             f=h.H['foot.'+sd];h.leg(sd,(s*.15,f.y-.06+b,f.z+.10),pole=(s*.2,-1,0),foot=(28,0,0))
-        h.expr({'shock':1.0*(1-g)+.3*g,'worry':.8*g},mouth_open=.25*(1-g));h.apply();shotcam(c,(.05,-.42,lr(2.15,1.7,sm(t/D))),(0,-.02,-1.6),t,44,face_at(h),1.5,6*t,17)
+        h.expr({'shock':1.0*(1-g)+.3*g,'worry':.8*g},mouth_open=.25*(1-g));h.apply();shotcam(c,(.12,lr(-1.42,-.80,sm((t-.3)/1.0)),lr(1.12,1.55,sm((t-.3)/1.0))),(0,lr(-.18,0,sm((t-.4)/.5)),lr(.30,-1.3,sm((t-.45)/.6))),t,46,face_at(h),1.5,6*t,17)
     return up,D
 def J1():  # a scientist with bad news
     world((.30,.34,.42),.12);wall(5,2.8,paint((.09,.13,.14)),(0,1.5,0),0);wd=wood((.20,.10,.05),(.10,.045,.02),1,.35);g=np.random.default_rng(5)
@@ -189,27 +189,27 @@ def J1():  # a scientist with bad news
             w=g.uniform(.025,.06);hh=g.uniform(.22,.36)
             if g.random()<.93: box(w,.20,hh,plain(tuple(float(q) for q in g.choice([(.22,.05,.04),(.05,.10,.16),(.10,.13,.07),(.30,.22,.10),(.06,.05,.05),(.35,.32,.26)])),.6),(x+w/2,1.33,z+hh/2),bev=.003)
             x+=w+.004
-    table((0,-.10,0),1.7,.75,.78,wd);e,P=earth((.36,-.12,1.10),.21,lon=-60,tilt=0,clouds=0,sun=(1,0,0),relief=.3);bpy.data.objects.remove(P[-1]);br=plain((.5,.34,.12),.25,1);tube([(.36+.235*math.sin(a),-.12,1.10+.235*math.cos(a)) for a in np.linspace(.2,3.34,24)],.008,br);cyl(.10,.12,.025,br,(.36,-.12,.792));cyl(.012,.012,.10,br,(.36,-.12,.84))
-    h=make('doc');h.rig.location=(-.14,.66,0);area((-1.5,-1.3,2.1),(0,.4,1.3),.9,46,(1,.86,.68));area((1.6,.2,1.9),(0,.5,1.3),.6,22,(.6,.76,1));lamp((-.62,-.05,.78),1.2);c=cam((0,-1.6,1.5),(0,.5,1.3),35,1.6,2.0);D=3.45
+    table((0,-.10,0),1.7,.75,.78,wd);e,P=earth((.31,-.10,1.03),.15,lon=-60,tilt=0,clouds=0,sun=(1,0,0),relief=.3);bpy.data.objects.remove(P[-1]);br=plain((.5,.34,.12),.25,1);tube([(.31+.17*math.sin(a),-.10,1.03+.17*math.cos(a)) for a in np.linspace(.2,3.34,24)],.008,br);cyl(.08,.10,.025,br,(.31,-.10,.792));cyl(.012,.012,.07,br,(.31,-.10,.83));area((.9,-1.2,1.2),(.31,-.1,1.03),.4,6,(1,.92,.82))
+    h=make('doc');h.rig.location=(-.06,.66,0);area((-1.5,-1.3,2.1),(0,.4,1.3),.9,46,(1,.86,.68));area((1.6,.2,1.9),(0,.5,1.3),.6,22,(.6,.76,1));lamp((-.62,-.05,.78),1.2);c=cam((0,-1.6,1.5),(0,.5,1.3),35,1.6,2.0);D=3.45
     def up(t):
         h.reset();h.stand();sh=math.sin(t*5.2)*sm((t-.7)/.3)*(1-sm((t-2.4)/.4));h.spine(6,0,0);h.head(6,0,9*sh);h.look(0,-5*sh);p=sm((t-2.1)/.4)
-        hold(h,'L',V((.20,.30,.86)).lerp(V((.235,.17,1.19)),p),pole=(1,.5,-.4),fingers=V((.1,-1,-.15)).lerp(V((.35,-.85,.12)),p),palm=V((0,0,-1)).lerp(V((-.3,-.2,-.9)),p));h.curl('L',lr(10,34,p),lr(6,20,p),0,[lr(10,4,p),lr(10,46,p),lr(10,52,p),lr(10,56,p)]);hold(h,'R',(-.40,.34,.855),pole=(-1,.5,-.4),fingers=(.1,-1,-.15),palm=(0,0,-1));h.curl('R',10,6)
-        tk=max(0,math.sin(t*12))*(t<.6 or t>2.3);h.expr({'worry':.55,'talk':.8*tk},eyebrows_up=.3,eye_closure=blink(t,.5,2.0,3.1));h.apply();k=t/D;shotcam(c,(lr(.20,.12,k),lr(-1.42,-1.18,k),1.50),(lr(.10,.08,k),.45,1.30),t,42,face_at(h),.6,0,18)
+        hold(h,'L',V((.20,.30,.86)).lerp(V((.27,.13,1.235)),p),pole=(1,.5,-.4),fingers=V((.1,-1,-.15)).lerp(V((.35,-.85,.12)),p),palm=V((0,0,-1)).lerp(V((-.3,-.2,-.9)),p));h.curl('L',lr(10,34,p),lr(6,20,p),0,[lr(10,4,p),lr(10,46,p),lr(10,52,p),lr(10,56,p)]);hold(h,'R',(-.40,.34,.855),pole=(-1,.5,-.4),fingers=(.1,-1,-.15),palm=(0,0,-1));h.curl('R',10,6)
+        tk=max(0,math.sin(t*12))*(t<.6 or t>2.3);h.expr({'worry':.55,'talk':.8*tk},eyebrows_up=.3,eye_closure=blink(t,.5,2.0,3.1));h.apply();k=t/D;shotcam(c,(lr(.20,.12,k),lr(-1.50,-1.28,k),1.48),(lr(.07,.05,k),.45,1.29),t,45,face_at(h),.6,0,18)
     return up,D
 def J2():
-    cutearth(lon=-60,glowk=1.15);c=cam((0,-3,.5),(0,0,0),30,3,6);D=1.6
+    cutearth(lon=-60,glowk=.36,pw=1.6);c=cam((0,-3,.5),(0,0,0),30,3,6);D=1.6
     def up(t): k=sm(t/D);shotcam(c,(lr(.45,.22,k),lr(-2.3,-1.15,k),lr(.5,.22,k)),(0,0,0),t,42,(0,-.1,0),.25,0,19)
     return up,D
 def J3():
-    world((0,0,0),0);stars(500,300,4);o,mp=sunball(1,5.5);H_=halo(1,face=(0,-1,0));g=np.random.default_rng(3);c=cam((0,-4,0),(0,0,0),40,4,8);D=1.8
-    for i in range(5): a=g.uniform(0,6.28);r=g.uniform(.10,.2);w=g.uniform(.12,.22);n=V((math.cos(a),0,math.sin(a)));q=V((-math.sin(a),0,math.cos(a)));tube([n*.97+q*w,n*(1+r*.8)+q*w*.9,n*(1+r*1.3),n*(1+r*.8)-q*w*.9,n*.97-q*w],.009,glow((1,.30,.05),6))
+    world((0,0,0),0);stars(500,300,4);o,mp=sunball(1,1.9);H_=halo(1,(1,.33,.05),.75,2.3,face=(0,-1,0));g=np.random.default_rng(3);c=cam((0,-4,0),(0,0,0),40,4,8);D=1.8
+    for i in range(0): a=g.uniform(0,6.28);r=g.uniform(.10,.2);w=g.uniform(.12,.22);n=V((math.cos(a),0,math.sin(a)));q=V((-math.sin(a),0,math.cos(a)));tube([n*.97+q*w,n*(1+r*.8)+q*w*.9,n*(1+r*1.3),n*(1+r*.8)-q*w*.9,n*.97-q*w],.009,glow((1,.30,.05),6))
     def up(t): mp.inputs['Location'].default_value=(0,.02*t,.05*t);o.rotation_euler=(0,0,.06*t);k=t/D;shotcam(c,(lr(.2,.0,k),lr(-3.6,-3.1,k),.1),(0,0,0),t,42,(0,-1,0),.3,2*k,20)
     return up,D
 def K1():  # what that pressure does
     world((.12,.15,.2),.25);floor(8,8,paint((.13,.13,.13),.8,.6,40));wall(8,4,paint((.10,.115,.12)),(0,2.2,0),0);n,m=128,90;a=np.linspace(0,2*np.pi,n,endpoint=False);zz=np.linspace(0,.88,m);Z,A=np.meshgrid(zz,a);R=.292+.012*np.exp(-((Z-.30)/.018)**2)+.012*np.exp(-((Z-.59)/.018)**2)+.010*np.exp(-((Z-.01)/.012)**2)+.010*np.exp(-((Z-.87)/.012)**2);mt,tt,bb=newmat('drum');v=nd(tt,'TexCoord').outputs['Object'];f_=fbm(tt,v,5,9,.7);tt.links.new(ramp(tt,f_,((.36,(.13,.05,.025)),(.44,(.02,.11,.24)),(.8,(.03,.15,.31)))),bb.inputs['Base Color']);bb.inputs['Roughness'].default_value=.38;bb.inputs['Metallic'].default_value=.35
     def ver(k):  # k 0..1 crushed
         d=k*(.62*np.abs(pn(np.cos(A)*1.7+3,np.sin(A)*1.7+Z*3.2))+.30*np.abs(pn(np.cos(A)*4,np.sin(A)*4+Z*8))+.10);r=np.clip(R*(1-.95*d-.18*k),.02,1);h=Z*(1-.36*k)+k*.03*np.sin(A*3)*Z;return np.stack([r*np.cos(A)*(1+.10*k),r*np.sin(A)*(1-.18*k),h],-1).reshape(-1,3)
-    i=np.arange(n*m).reshape(n,m);j=np.roll(i,-1,0);F=np.stack([i[:,:-1],j[:,:-1],j[:,1:],i[:,1:]],-1).reshape(-1,4);top=np.stack([i[:,-1],j[:,-1],np.full(n,n*m),np.full(n,n*m)],-1);V0=np.vstack([ver(0),[[0,0,.86]]]);o=mesh(V0,F,mt);tp=mesh(V0,np.stack([i[:,-1],j[:,-1],np.full(n,n*m)],-1),mt);pl=plain((.24,.25,.26),.35,.9);cyl(.95,1.0,.10,pl,(0,0,-.03),n=64);area((-1.6,-1.5,2.2),(0,0,.4),.7,70,(1,.84,.62));area((1.6,.9,1.6),(0,0,.5),.6,60,(.45,.66,1));area((1.2,-1.8,.6),(0,0,.4),.8,10,(1,.5,.25));du=[puff(puffmat((.30,.28,.26),(.2,.19,.18),edge=.75),i,4,.2) for i in range(10)];c=cam((0,-2,.8),(0,0,.4),35,2,2.6);D=3.0
+    i=np.arange(n*m).reshape(n,m);j=np.roll(i,-1,0);F=np.stack([i[:,:-1],j[:,:-1],j[:,1:],i[:,1:]],-1).reshape(-1,4);top=np.stack([i[:,-1],j[:,-1],np.full(n,n*m),np.full(n,n*m)],-1);V0=np.vstack([ver(0),[[0,0,.86]]]);o=mesh(V0,F,mt);tp=mesh(V0,np.stack([i[:,-1],j[:,-1],np.full(n,n*m)],-1),mt);pl=plain((.24,.25,.26),.35,.9);cyl(.95,1.0,.10,pl,(0,0,-.03),n=64);area((-1.6,-1.5,2.2),(0,0,.4),.7,120,(1,.84,.62));area((1.6,.9,1.6),(0,0,.5),.6,110,(.45,.66,1));area((1.2,-1.8,.6),(0,0,.4),.8,10,(1,.5,.25));du=[];c=cam((0,-2,.8),(0,0,.4),35,2,2.6);D=3.0
     def up(t):
         k=kf(t,(0,0),(.55,.0),(.72,.45),(1.0,.52),(1.45,.55),(1.60,.86),(3.0,1.0));q=np.vstack([ver(k),[[0,0,.86*(1-.45*k)]]]).astype(np.float32)
         for x in(o,tp): x.data.vertices.foreach_set('co',q.ravel());x.data.update()
@@ -221,8 +221,8 @@ def K2():  # what you feel now
     garden(26000);h=make('guy',hi=1);h.rig.location=(0,-2.2,0);c=cam((0,-4,1.5),(0,-2.2,1.5),35,1.5,2.0);D=1.45
     def up(t):
         h.reset();h.stand();n=sm((t-.15)/.35);h.spine(2,0,0);h.head(lr(2,10,n)-14*sm((t-.8)/.3),4*n,4);h.look(lr(0,14,n)*(1-sm((t-.8)/.3)),0)
-        for sd,s in(('L',1),('R',-1)): q,p=h.fk('upperarm01.'+sd);h.arm(sd,p+V((s*.10,-.34,-.24)),pole=(s,.6,-.6),fingers=(s*.15,-.8,.35),palm=(-s*.15,.25,1));h.curl(sd,20,10,3)
-        h.expr({'confused':1.0},eyebrows_up=.2,eye_closure=blink(t,.75));h.apply();shotcam(c,(.10,-3.75+.08*t,1.50),(0,-2.2,1.34),t,40,face_at(h),.7,0,22)
+        for sd,s in(('L',1),('R',-1)): q,p=h.fk('upperarm01.'+sd);h.arm(sd,p+V((-s*.03,-.33,-.16)),pole=(s,.6,-.6),fingers=(-s*.05,-.75,.45),palm=(-s*.15,.25,1));h.curl(sd,20,10,3)
+        h.expr({'confused':1.0},eyebrows_up=.2,eye_closure=blink(t,.75));h.apply();shotcam(c,(.10,-3.85+.08*t,1.50),(0,-2.2,1.36),t,42,face_at(h),.7,0,22)
     return up,D
 def rig_(loc=(0,0,0),H=17,lit=1):  # drilling tower
     st=plain((.40,.09,.05),.5,.3);P=[];b=2.1;tp=.7
@@ -247,11 +247,11 @@ def flakes(n,seed=1,y=(-3,6)):
     return f
 CAST['worker']=dict(male=1,age=42,muscle=.6,weight=.58,height=.55,skin='middleage_caucasian_male',eyes='blue',brow='eyebrow001',outfit='male_worksuit01',shoes='shoes02',st=dict(style='crop',color=(.05,.03,.02),seed=5,scale=.8),d={'head/head-square':.4,'eyes/*-eye-scale-incr':.35,'chin/chin-width-incr':.25})
 def L1():  # people really tried it
-    tundra();rig_((1.2,9.5,0),15);fl=flakes(150);h=make('worker');hardhat(h);h.rig.location=(-.32,0,.02);h.rig.rotation_euler=(0,0,rad(20));p=plain((.33,.10,.05),.45,.4);cyl(.11,.11,1.0,p,(.30,-.42,.5),n=32);cyl(.17,.17,.05,p,(.30,-.42,1.0),n=32);wh=empty((.30,-.42,1.13));par([tube([(.19*math.cos(a),.19*math.sin(a),0) for a in np.linspace(0,6.2832,33)],.016,plain((.60,.05,.03),.4))]+[box(.36,.022,.016,plain((.60,.05,.03),.4),(0,0,0),(0,0,a)) for a in(0,60,120)]+[cyl(.02,.02,.16,p,(0,0,-.06))],wh);area((-1.5,-1.8,2.2),(0,0,1.3),.9,80,(1,.80,.55));area((1.6,.8,1.9),(0,0,1.3),.7,30,(.5,.68,1));c=cam((0,-2.8,1.5),(0,0,1.2),45,2.8,2.2);D=2.8
+    tundra();rig_((1.2,9.5,0),15);fl=flakes(150);h=make('worker');hardhat(h);h.rig.location=(-.12,.06,.02);h.rig.rotation_euler=(0,0,rad(14));p=plain((.33,.10,.05),.45,.4);cyl(.11,.11,1.0,p,(.30,-.42,.5),n=32);cyl(.17,.17,.05,p,(.30,-.42,1.0),n=32);wh=empty((.30,-.42,1.13));par([tube([(.19*math.cos(a),.19*math.sin(a),0) for a in np.linspace(0,6.2832,33)],.016,plain((.60,.05,.03),.4))]+[box(.36,.022,.016,plain((.60,.05,.03),.4),(0,0,0),(0,0,a)) for a in(0,60,120)]+[cyl(.02,.02,.16,p,(0,0,-.06))],wh);area((-1.5,-1.8,2.2),(0,0,1.3),.9,80,(1,.80,.55));area((1.6,.8,1.9),(0,0,1.3),.7,30,(.5,.68,1));c=cam((0,-2.8,1.5),(0,0,1.2),45,2.8,2.2);D=2.8
     def up(t):
         fl(t);a=.55*math.sin(t*2.2);wh.rotation_euler=(0,0,a);h.reset();h.stand();h.spine(13,0,5*math.sin(t*2.2));h.head(8-10*sm((t-1.6)/.4),0,2);h.look(6*(1-sm((t-1.6)/.4)),0)
-        for sd,b in(('L',.15),('R',math.pi-.15)): q=V((.30+.19*math.cos(a+b),-.42+.19*math.sin(a+b),1.13));x=1 if sd=='L' else -1;hold(h,sd,q+V((x*.02,.085,.045)),pole=(x,.5,-.5),fingers=(-x*.15,-.95,-.25),palm=(0,-.2,-1));h.curl(sd,54,30)
-        h.expr({'calm':1,'angry':.25},eye_closure=blink(t,.8,2.0));h.apply();k=t/D;shotcam(c,(lr(.55,.30,k),lr(-2.75,-2.45,k),1.35),(.02,0,1.16),t,44,face_at(h),.9,0,23)
+        for sd,b in(('L',.15),('R',math.pi-.15)): q=V((.30+.19*math.cos(a+b),-.42+.19*math.sin(a+b),1.13));x=1 if sd=='L' else -1;hold(h,sd,q+V((x*.02,.095,.012)),pole=(x,.5,-.5),fingers=(-x*.15,-.95,-.22),palm=(0,-.2,-1));h.curl(sd,54,30)
+        h.expr({'calm':1,'angry':.25},eye_closure=blink(t,.8,2.0));h.apply();k=t/D;shotcam(c,(lr(.55,.30,k),lr(-2.75,-2.45,k),1.35),(.04,0,1.18),t,45,face_at(h),.9,0,23)
     return up,D
 def L2():
     tundra(4,3);r=rig_((0,16,0),17);ho=house((-8.5,21,0),0,(.30,.31,.33),9,6,3,1,(.6,.62,.66),1.3);fl=flakes(130,2,(-1,9));l=area((3,8,6),(0,16,6),2,900,(1,.72,.42));c=cam((0,-4,1.5),(0,14,7),50,18,9);D=1.35
@@ -271,12 +271,12 @@ def L3():  # the bit
     return up,D
 def M1():  # down through the layers
     world((.12,.14,.18),.35);L=60;m,t,b=newmat('strata');tc=nd(t,'TexCoord').outputs['Object'];x=nd(t,'SeparateXYZ');t.links.new(tc,x.inputs[0]);n1=fbm(t,tc,.35,5,.6);n2=fbm(t,tc,3.0,11,.66,.4);d=mth(t,'DIVIDE',mth(t,'ADD',mth(t,'MULTIPLY',x.outputs[2],-1),mth(t,'MULTIPLY',mth(t,'SUBTRACT',n1,.5),2.6)),L)
-    c0=[(.62,.64,.68),(.075,.045,.028),(.19,.115,.06),(.26,.19,.12),(.13,.10,.085),(.30,.25,.19),(.17,.13,.12),(.10,.10,.11),(.22,.15,.13),(.12,.085,.08),(.17,.09,.075)];st=[0,.012,.05,.10,.17,.26,.34,.45,.58,.72,.86];col=ramp(t,d,list(zip(st,c0)),'CONSTANT');t.links.new(mixc(t,1,col,ramp(t,n2,((.28,(.35,.35,.35)),(.72,(1.35,1.35,1.35)))),'MULTIPLY'),b.inputs['Base Color']);b.inputs['Roughness'].default_value=.9;bump(t,b,n2,1,.14)
+    c0=[(.62,.64,.68),(.085,.05,.03),(.30,.17,.08),(.42,.33,.21),(.13,.10,.085),(.45,.39,.30),(.22,.10,.07),(.09,.10,.115),(.38,.31,.25),(.12,.085,.08),(.34,.14,.09),(.10,.075,.07),(.30,.24,.20),(.20,.07,.045)];st=[0,.012,.045,.085,.14,.20,.27,.335,.41,.49,.57,.66,.75,.85];col=ramp(t,d,list(zip(st,c0)),'CONSTANT');t.links.new(mixc(t,1,col,ramp(t,n2,((.28,(.35,.35,.35)),(.72,(1.35,1.35,1.35)))),'MULTIPLY'),b.inputs['Base Color']);b.inputs['Roughness'].default_value=.9;bump(t,b,n2,.8,.05)
     for s in(-1,1): grid(np.linspace(.13,7,90),np.linspace(0,L,700),lambda X,Y:.16*fb(X*.8+s*5,Y*.8,6)+.10*np.exp(-(X-.13)/.05),m,(0,0,0),True)  # placed below
     for o,s in zip(list(bpy.data.objects)[-2:],(-1,1)):
         co=np.empty(len(o.data.vertices)*3,np.float32);o.data.vertices.foreach_get('co',co);co=co.reshape(-1,3);co=np.stack([s*co[:,0],-co[:,2],-co[:,1]],1);o.data.vertices.foreach_set('co',co.ravel());o.data.update()
         if s>0: o.data.flip_normals()
-    grid(np.linspace(-.3,.3,4),np.linspace(0,1,4),lambda X,Y:0*X,plain((.012,.01,.009),.9)).data.materials;bk=box(.5,.02,L,plain((.012,.01,.009),.9),(0,.32,-L/2),bev=0);pi=plain((.45,.46,.48),.3,1);pp=cyl(.055,.055,L,pi,(0,.10,-L/2),n=24);J_=par([cyl(.075,.075,.22,pi,(0,.10,-i*2.4),n=24) for i in range(int(L/2.4)+3)],empty());k_=area((-2.2,-3,1.2),(0,0,-.6),1.2,120,(1,.86,.66));k2=area((2.4,-2.4,-1.6),(0,0,-1),1,60,(.55,.70,1));k0=k_.location.copy(),k2.location.copy();c=cam((0,-4,0),(0,0,-1),45,4,4);D=3.2
+    grid(np.linspace(-.3,.3,4),np.linspace(0,1,4),lambda X,Y:0*X,plain((.012,.01,.009),.9)).data.materials;bk=box(.5,.02,L,plain((.012,.01,.009),.9),(0,.32,-L/2),bev=0);pi=plain((.45,.46,.48),.3,1);pp=cyl(.055,.055,L,pi,(0,.10,-L/2),n=24);J_=par([cyl(.075,.075,.22,pi,(0,.10,-i*2.4),n=24) for i in range(int(L/2.4)+3)],empty());k_=area((-2.2,-3,1.2),(0,0,-.6),1.2,230,(1,.86,.66));k2=area((2.4,-2.4,-1.6),(0,0,-1),1,120,(.55,.70,1));k0=k_.location.copy(),k2.location.copy();c=cam((0,-4,0),(0,0,-1),45,4,4);D=3.2
     def up(t):
         z=-1.2-50*sm(t/3.35)**1.0;J_.location.z=-((t*3.5)%2.4);pp.rotation_euler=(0,0,-t*8);k_.location=k0[0]+V((0,0,z));k2.location=k0[1]+V((0,0,z));k2.data.color=(1,.45,.25) if 0 else (.55,.70,1);shotcam(c,(.45,-3.9,z+.5),(0,0,z-.25),t,46,(0,0,z),.6,0,26)
     return up,D
@@ -285,17 +285,17 @@ def M2():  # how hot it is down there
     for f in bm.faces:
         for l in f.loops: l[uv].uv=(l.vert.co.x/.34+.5,l.vert.co.y/.34+.5)
     bm.to_mesh(me);bm.free();g.location.y=-.006;ne=par([box(.007,.003,.13,plain((.65,.03,.02),.4),(0,0,.05),bev=.001),cyl(.012,.012,.008,bk,(0,-.002,0),(90,0,0),24)],empty((0,-.014,0)));pi=plain((.28,.20,.16),.42,.9);cyl(.10,.10,2.4,pi,(0,.20,0),(0,90,0),40);cyl(.13,.13,.10,pi,(-.42,.20,0),(0,90,0),40);cyl(.13,.13,.10,pi,(.42,.20,0),(0,90,0),40);cyl(.03,.03,.14,br,(0,.10,0),(90,0,0),24);[cyl(.014,.014,.13,bk,(sx*.42,.20+.112*math.cos(a),.112*math.sin(a)),(0,90,0),6) for sx in(-1,1) for a in np.linspace(0,6.283,9)[:-1]]
-    pm_=puffmat((.75,.76,.78),(.5,.51,.53),edge=.93);S=[(puff(pm_,i,4,.25),(i*.37)%1.0,((i*.61)%1-.5)*.5) for i in range(12)];area((-.9,-1.1,.9),(0,0,0),.5,20,(1,.84,.62));area((1.0,-.2,.6),(0,0,0),.4,14,(.55,.72,1));area((.2,.6,-.9),(0,.4,0),.5,14,(1,.35,.10));c=cam((0,-1,0),(0,0,0),30,1,2.8);D=3.5
+    pm_=puffmat((.75,.76,.78),(.5,.51,.53),edge=.93);S=[(puff(pm_,i,4,.25),(i*.37)%1.0,((i*.61)%1-.5)*.5) for i in range(0)];area((-.9,-1.1,.9),(0,0,0),.5,20,(1,.84,.62));area((1.0,-.2,.6),(0,0,0),.4,14,(.55,.72,1));area((.2,.6,-.9),(0,.4,0),.5,14,(1,.35,.10));c=cam((0,-1,0),(0,0,0),30,1,2.8);D=3.5
     def up(t):
         a=lr(-128,-128+256*356/400,kf(t,(0,0),(.25,.1),(1.9,1.02),(2.2,.99),(3.6,1.0)))+.6*math.sin(t*23);ne.rotation_euler=(0,rad(a),0)
         for o,ph,x in S: u=(t*.45+ph)%1;s=.03+.15*u;o.location=(x+.05*math.sin(ph*20+t),.30,.12+.75*u);o.scale=(s,s,s*(1-.2*u));o.hide_render=u>.96;o.rotation_euler=(ph*7,t*.5+ph,0)
         k=t/D;shotcam(c,(lr(.20,.06,k),lr(-1.10,-.74,k),lr(.10,.03,k)),(0,0,lr(-.03,-.02,k)),t,38,(0,0,0),.4,lr(-3,0,k),27)
     return up,D
 def N1():  # nine inches
-    cm,t,b=newmat('conc');v=nd(t,'TexCoord').outputs['Object'];f=fbm(t,v,3,10,.7);t.links.new(ramp(t,f,((.3,(.12,.115,.105)),(.7,(.27,.26,.24)))),b.inputs['Base Color']);b.inputs['Roughness'].default_value=.9;bump(t,b,f,.7,.03);sky(38,-120,.15,.45,.5,4.5);R=.1143;n=96;a=np.linspace(0,2*np.pi,n,endpoint=False);rs=np.concatenate([[R,R+.001],np.geomspace(R+.01,3,30)]);RR,A=np.meshgrid(rs,a);X=RR*np.cos(A);Y=RR*np.sin(A);Z=.006*fb(X*6,Y*6,4);Z[:,0]=-.2;i=np.arange(n*len(rs)).reshape(n,-1);j=np.roll(i,-1,0);mesh(np.stack([X,Y,Z],-1).reshape(-1,3),np.stack([i[:,:-1],i[:,1:],j[:,1:],j[:,:-1]],-1).reshape(-1,4),cm);st=plain((.26,.12,.07),.6,.7);tube([((R+.005)*math.cos(q),(R+.005)*math.sin(q),.010) for q in np.linspace(0,6.2832,49)],.012,st);cyl(R,R,.01,plain((.002,.002,.002),1),(0,0,-1.3));cyl(R+.001,R+.001,1.3,plain((.05,.04,.035),.9),(0,0,-.66),caps=False);cv=par([cyl(.15,.15,.03,st,(0,0,.015),n=48)]+[cyl(.012,.012,.02,st,(.125*math.cos(q),.125*math.sin(q),.035),n=6) for q in np.linspace(0,6.283,13)[:-1]],empty((.33,.20,.012)))
+    cm,t,b=newmat('conc');v=nd(t,'TexCoord').outputs['Object'];f=fbm(t,v,3,10,.7);t.links.new(ramp(t,f,((.3,(.12,.115,.105)),(.7,(.27,.26,.24)))),b.inputs['Base Color']);b.inputs['Roughness'].default_value=.9;bump(t,b,f,.7,.03);sky(38,-120,.15,.45,.5,4.5);R=.1143;n=96;a=np.linspace(0,2*np.pi,n,endpoint=False);rs=np.concatenate([[R,R+.001],np.geomspace(R+.01,3,30)]);RR,A=np.meshgrid(rs,a);X=RR*np.cos(A);Y=RR*np.sin(A);Z=.006*fb(X*6,Y*6,4);Z[:,0]=-.2;i=np.arange(n*len(rs)).reshape(n,-1);j=np.roll(i,-1,0);mesh(np.stack([X,Y,Z],-1).reshape(-1,3),np.stack([i[:,:-1],i[:,1:],j[:,1:],j[:,:-1]],-1).reshape(-1,4),cm);st=plain((.26,.12,.07),.6,.7);tube([((R+.005)*math.cos(q),(R+.005)*math.sin(q),.010) for q in np.linspace(0,6.2832,49)],.012,st);cyl(R,R,.01,plain((.002,.002,.002),1),(0,0,-1.3));cyl(R+.006,R+.006,1.3,plain((.05,.04,.035),.9),(0,0,-.70),n=96,caps=False);cv=par([cyl(.15,.15,.03,st,(0,0,.015),n=48)]+[cyl(.012,.012,.02,st,(.125*math.cos(q),.125*math.sin(q),.035),n=6) for q in np.linspace(0,6.283,13)[:-1]],empty((.33,.20,.012)))
     yl=plain((.7,.5,.03),.4);tp=pic(.40,.036,TEX+'tape.png',(.0,-.0,.0245),(0,0,0),r=.35);tp.location=(.0857,0,.0245);bx=box(.075,.04,.075,yl,(.32,0,.040),bev=.012,seg=4)
     h=make('worker',st=None);h.rig.location=(-.02,.62,0);grass(2500,lambda g,n:(g.uniform(-1.4,1.4,n),g.uniform(.9,2.2,n)),(.03,.10),.0018);c=cam((0,-.3,1.2),(0,0,0),40,1,3);D=1.95
-    def up(t): h.reset();h.stand();h.spine(20,0,0);h.apply();s=sm(t/.7);tp.scale=(1,1,1);k=t/D;shotcam(c,(lr(.10,.05,k),lr(-.52,-.40,k),lr(1.00,.78,k)),(.02,.06,0),t,40,(0,0,.02),.7,lr(-4,0,k),28)
+    def up(t): h.reset();h.stand();h.spine(20,0,0);h.apply();s=sm(t/.7);tp.scale=(1,1,1);k=t/D;shotcam(c,(lr(.10,.05,k),lr(-.52,-.40,k),lr(1.02,.86,k)),(.035,.06,0),t,40,(0,0,.02),.7,lr(-4,0,k),28)
     return up,D
 def N2():
     sky(38,-120,.15,.45,.5,4.5);floor(20,20,rock((.22,.21,.19),(.12,.11,.10),1));[pine((x,y,0),7+i%3,i,n=1500) for i,(x,y) in enumerate(((-5,12),(-1.5,15),(3,13),(6.5,14),(-9,14)))];h=make('worker',hi=1);hardhat(h);h.rig.location=(0,.3,0);area((-.9,-1.0,1.0),(0,.2,1.5),.6,10,(1,.9,.8));c=cam((0,-.6,.5),(0,.2,1.5),45,1.3,2.4);D=1.55
@@ -308,10 +308,10 @@ def O1():
     def up(t):
         h.reset();h.stand();n=sm((t-.35)/.3);h.spine(lr(14,-3,n),0,0);h.head(lr(18,-4,n),0,lr(-6,-8,n));h.look(lr(10,0,n),0)
         for sd,s in(('L',1),('R',-1)): h.arm(sd,(s*.225,.015,.95),pole=(s*1.0,.55,.0),fingers=(-s*.75,-.55,-.35),palm=(-s*.6,.8,0));h.curl(sd,30,14)
-        h.expr({'smile':1.0*n,'calm':1-n},eyebrows_up=.4*n,eye_closure=blink(t,.4));h.apply();shotcam(c,(lr(.35,.2,t/D),-2.75+.12*t,1.10),(-.62,.55,.98),t,44,face_at(h),.7,0,30)
+        h.expr({'smile':1.0*n,'calm':1-n},eyebrows_up=.4*n,eye_closure=blink(t,.4));h.apply();shotcam(c,(lr(.35,.2,t/D),-2.75+.12*t,1.10),(-.66,.55,1.0),t,40,face_at(h),.7,0,30)
     return up,D
 def O2():  # the scratch
-    cutearth(lon=20,cut=(-50,40));b=cyl(.0035,.0035,.0045,glow((.65,.95,1),40),(0,-.012,.9985),n=16);r=tube([(.05*math.cos(a),-.03,1.0+.05*math.sin(a)) for a in np.linspace(0,6.2832,33)],.0022,glow((.7,.95,1),9));c=cam((0,-1,1.2),(0,0,1),35,1,10);D=2.95
+    cutearth(lon=20,cut=(-50,40));b=cyl(.0035,.0035,.0045,glow((.65,.95,1),40),(0,-.012,.9985),n=16);r=tube([(.042*math.cos(a),-.10,1.0+.042*math.sin(a)) for a in np.linspace(0,6.2832,33)],.0022,glow((.7,.95,1),9));r.visible_shadow=False;c=cam((0,-1,1.2),(0,0,1),35,1,10);D=2.95
     def up(t):
         k=sm((t-.35)/2.2);s=lr(.45,1.7,k);r.scale=(1,1,1)
         shotcam(c,(lr(.06,.85,k),lr(-.50,-4.3,k),lr(1.12,1.25,k)),(0,0,lr(.985,-.05,k)),t,38,(0,-.05,1),.15,0,31)
@@ -326,9 +326,9 @@ def P1():  # airport
         h.expr({'smile':1.0*n},eye_closure=blink(t,.75));h.apply();k=t/D;shotcam(c,(lr(.55,.40,k),lr(-2.9,-2.65,k),1.42),(.12,.6,1.24),t,46,face_at(h),.7,0,32)
     return up,D
 def P2():  # comfortable
-    cabin();world((.55,.68,.9),.5);area((1.6,-.7,1.7),(0,0,1.0),.9,95,(1,.82,.60));area((-1.3,-1.2,1.9),(0,.1,1.0),.8,17,(1,.88,.74));box(.1,9,9,glow((.60,.76,1),2.0),(4,0,1),bev=0);h=make('guy');mg=cyl(.032,.038,.095,plain((.75,.75,.73),.35),n=32);jc=cyl(.034,.034,.004,plain((.75,.28,.02),.15),n=32);c=cam((0,-1.3,1.2),(0,0,1),40,1.3,2.0);D=3.35
+    cabin();world((.55,.68,.9),.5);area((1.6,-.7,1.7),(0,0,1.0),.9,190,(1,.82,.60));area((-1.3,-1.2,1.9),(0,.1,1.0),.8,46,(1,.88,.74));box(.1,9,9,glow((.60,.76,1),2.0),(4,0,1),bev=0);h=make('guy');mg=cyl(.032,.038,.095,plain((.75,.75,.73),.35),n=32);jc=cyl(.034,.034,.004,plain((.75,.28,.02),.15),n=32);c=cam((0,-1.3,1.2),(0,0,1),40,1.3,2.0);D=3.35
     def up(t):
-        seat(h);h.spine(-2,0,0);n=sm((t-1.3)/.45);h.head(lr(0,-2,n),lr(0,4,n),lr(34,-8,n));h.look(0,lr(12,-2,n));h.arm('L',(.20,-.18,1.06),pole=(1,.6,-.4),fingers=(-.1,-1,-.05),palm=(0,0,-1));h.curl('L',20,10);rs=.04*math.sin(t*1.2);p=V((-.17,-.30,.93+.05*n+rs*.3));mg.location=p;jc.location=p+V((0,0,.030));hold(h,'R',p+V((-.055,.085,-.012)),pole=(-1,.5,-.6),fingers=(.42,-.9,.05),palm=(.9,.42,0));h.curl('R',46,30)
+        seat(h);h.spine(-2,0,0);n=sm((t-1.3)/.45);h.head(lr(0,-2,n),lr(0,4,n),lr(34,-8,n));h.look(0,lr(12,-2,n));h.arm('L',(.20,-.18,1.06),pole=(1,.6,-.4),fingers=(-.1,-1,-.05),palm=(0,0,-1));h.curl('L',20,10);rs=.04*math.sin(t*1.2);p=V((-.17,-.30,.93+.05*n+rs*.3));mg.location=p;jc.location=p+V((0,0,.030));hold(h,'R',p+V((-.062,.082,-.012)),pole=(-1,.5,-.6),fingers=(.30,-.95,.05),palm=(.95,.30,0));h.curl('R',40,8)
         h.expr({'smile':lr(.5,1.1,n)},eye_closure=blink(t,1.2,2.6));h.apply();k=t/D;shotcam(c,(lr(-.40,-.30,k),lr(-1.30,-1.08,k),1.28),(.05,0,1.04),t,46,face_at(h),.5,0,33)
     return up,D
 FN=dict(A=A,B=B,C1=C1,C2=C2,D1=D1,D2=D2,D3=D3,E1=E1,E2=E2,F1=F1,F2=F2,G1=G1,G2=G2,H1=H1,H2=H2,I1=I1,I2=I2,J1=J1,J2=J2,J3=J3,K1=K1,K2=K2,L1=L1,L2=L2,L3=L3,M1=M1,M2=M2,N1=N1,N2=N2,O1=O1,O2=O2,P1=P1,P2=P2)
