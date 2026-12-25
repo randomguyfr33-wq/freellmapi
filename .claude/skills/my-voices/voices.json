@@ -1,0 +1,15 @@
+{
+  "ZACH D": {
+    "for": "\"What if\" and fact shorts",
+    "voice": "Will", "voice_id": "bIHbv24MWmeRgasZH58o",
+    "delivery": "documentary",
+    "about": "Stock ElevenLabs voice Will with the animated documentary delivery (documentary-voice skill). The name is a private label: never credit or advertise it as a real narrator."
+  },
+  "KAI": {
+    "for": "\"In this town\" stories",
+    "voice": "Adam", "voice_id": "pNInz6obpgDQGcFmaJgB",
+    "delivery": "plain",
+    "model": "eleven_multilingual_v2", "stability": 0.45, "similarity_boost": 0.8, "speed": 1.1,
+    "about": "The Town Story Engine's approved Adam narrator. Do not change it without the user's say-so."
+  }
+}
