@@ -354,7 +354,7 @@ def smokemat(i,c,d,op=1.0,em=1.0):
     except ReferenceError: pass
     m=bpy.data.materials.new('smk');m.use_nodes=True;t=m.node_tree;t.nodes.remove(t.nodes['Principled BSDF']);a=nd(t,'TexImage');a.image=bpy.data.images.load(TEX+f'smoke{i}.png',check_existing=True);a.image.alpha_mode='CHANNEL_PACKED';a.image.colorspace_settings.name='Non-Color';oi=nd(t,'ObjectInfo');sp=nd(t,'SeparateColor');t.links.new(oi.outputs['Color'],sp.inputs[0]);e=nd(t,'Emission');t.links.new(ramp(t,a.outputs[0],((0,d),(.85,c))),e.inputs[0]);t.links.new(mth(t,'MULTIPLY',sp.outputs[0],em),e.inputs[1]);tr=nd(t,'BsdfTransparent');mx=nd(t,'MixShader');t.links.new(mth(t,'MULTIPLY',mth(t,'MULTIPLY',a.outputs['Alpha'],op),oi.outputs['Alpha']),mx.inputs[0]);t.links.new(tr.outputs[0],mx.inputs[1]);t.links.new(e.outputs[0],mx.inputs[2]);t.links.new(mx.outputs[0],t.nodes['Material Output'].inputs[0]);_sm[k]=m;return m
 TB=48   # how many smoke cards a ray may cross; a film full of smoke raises it (ground.TB=...)
-TBMIN=0
+TBMIN=24   # no random stopping before this many cards: smoke edges stay clean, same speed
 def tbounce(): q=bpy.context.scene.cycles;q.transparent_max_bounces=TB;q.min_transparent_bounces=TBMIN
 class Smoke:
     """n soft cards. set(i, place, radius, alpha=1, light=1, spin=0, stretch=1) each frame; c = lit colour, d = shaded colour (already as bright as they should look)"""
