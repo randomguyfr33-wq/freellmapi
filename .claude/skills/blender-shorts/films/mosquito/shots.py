@@ -6,13 +6,15 @@ import land,sets
 TXT=MY
 CAST['friend']={**CAST['friend'],'brow':'eyebrow009'}
 CAST['kid']=dict(male=1,age=9,muscle=.45,weight=.46,height=.5,race={'african':1},skin='young_african_male',eyes='darkbrown',brow='eyebrow009',outfit='male_casualsuit04',tex={'male_casualsuit04':'tee_blue.jpg'},shoes='shoes06',st=dict(style='crop',color=(.008,.006,.005),seed=9,scale=.55),d={**EY})
-CAST['mum']=dict(male=0,age=34,muscle=.45,weight=.5,height=.5,race={'african':1},skin='young_african_female',eyes='darkbrown',brow='eyebrow010',lash='eyelashes03',outfit='female_casualsuit01',tex={'female_casualsuit01':'wtee.jpg'},shoes='shoes04',hair=('braid01',(.05,.035,.03)),d={**EY})
-CAST['wo2']={**CAST['woman'],'skin':'young_asian_female','race':{'asian':1},'hair':('toigo_curled_under_bob',(.07,.05,.05)),'eyes':'darkbrown'}
+CAST['mum']=dict(male=0,age=34,muscle=.45,weight=.5,height=.5,race={'african':1},skin='young_african_female',eyes='darkbrown',brow='eyebrow010',lash='eyelashes03',outfit='female_casualsuit01',tex={'female_casualsuit01':'wtee_teal.jpg'},shoes='shoes04',hair=('braid01',(.05,.035,.03)),d={**EY})
+CAST['wo2']={**CAST['woman'],'skin':'young_asian_female','race':{'asian':1},'hair':('toigo_curled_under_bob',(.07,.05,.05)),'eyes':'darkbrown','tex':{'female_casualsuit01':'wtee_rose.jpg'}}
 CAST['sci']={**CAST['doc'],'outfit':'male_elegantsuit01'}
 def art():
     if os.path.exists(MY+'ms_clock.png'): return
     F=ImageFont.truetype(DV,1) if 0 else None;f=ImageFont.truetype(DV.replace('DejaVuSans-Bold','DejaVuSansMono-Bold'),170);im=Image.new('RGB',(512,208),(6,1,1));ImageDraw.Draw(im).text((256,100),'3:00',font=f,fill=(255,40,24),anchor='mm');g=im.filter(ImageFilter.GaussianBlur(14));Image.fromarray(np.clip(np.asarray(im).astype(int)+np.asarray(g),0,255).astype('uint8')).save(MY+'ms_clock.png')
     if not os.path.exists(MY+'tee_blue.jpg'): A=np.asarray(Image.open(MY+'tee_red.jpg').convert('RGB')).astype(float);r=(A[...,0]>A[...,2]*1.6)&(A[...,0]>40);B=A.copy();B[r]=(A[...,0][r][:,None]/120)*np.array([44,84,140]);Image.fromarray(B.clip(0,255).astype('uint8')).save(MY+'tee_blue.jpg',quality=93)
+    A=np.asarray(Image.open(MY+'wtee.jpg').convert('RGB')).astype(float);r=(A[...,0]>A[...,2]*1.5)&(A[...,0]>60)
+    for n,k in(('teal',(40,118,112)),('rose',(168,78,84))): B=A.copy();B[r]=(A[...,0][r][:,None]/188)*np.array(k);Image.fromarray(B.clip(0,255).astype('uint8')).save(MY+f'wtee_{n}.jpg',quality=93)
     c=[(74,128,62),(62,112,160),(196,120,40),(150,60,50),(110,84,150),(60,130,130)]   # little nature pictures for the block tower
     for i in range(6):
         im=Image.new('RGB',(600,300),(214,176,120));d=ImageDraw.Draw(im);k=c[i]
@@ -29,9 +31,9 @@ art()
 MM=lambda *a:area(*a)
 def mlight(warm=1,k=1):  # macro light, millimetres
     area((-14,-10,16),(0,0,2),8,5200*k,(1,.86,.70) if warm else (.85,.92,1));area((14,10,13),(0,0,2),8,5600*k,(.55,.75,1));area((2,-16,6),(0,0,2),6,900*k,(1,.95,.9))
-def bg(cols=((.05,.09,.05),(.16,.24,.10)),y=60,n=40,seed=1,r=(3,9),x=40,z=34,e=(.3,1.3)):  # soft coloured discs far behind a macro subject
+def bg(cols=((.05,.09,.05),(.16,.24,.10)),y=60,n=14,seed=1,r=(3,9),x=40,z=34,e=(.3,1.3)):  # soft glows far behind a macro subject, no hard edges
     rn=np.random.default_rng(seed)
-    for i in range(n): c=V(cols[0]).lerp(V(cols[1]),rn.random());ball(rn.uniform(*r),glow(tuple(round(q,2) for q in c),round(rn.uniform(*e),1)),(rn.uniform(-x,x),y+rn.uniform(-10,20),rn.uniform(-z,z)))
+    for i in range(n): c=V(cols[0]).lerp(V(cols[1]),rn.random());p=V((rn.uniform(-x,x),y+i*.05*y/60+rn.uniform(0,.02)*y,rn.uniform(-z,z)));halo(rn.uniform(*r)*2.6,p,p+V((0,-1,0)),tuple(c),rn.uniform(*e)*.8,1.3)
 def A():  # drinking on an arm
     world((.05,.07,.09),1);skin(46,2,hairs=60);m,D=mosquito(1,'bite',0);D['wings'].still(64,10,0);mlight();bg(((.02,.05,.07),(.10,.16,.15)));c=cam((9,-10,5),(0,0,2),42,13,16);T_=2.1
     def up(t):
@@ -44,7 +46,7 @@ def swarm(n,seed,box_,fine=.10,sc=(1,1)):
 def fly(S_,t):
     for m,D,p,f,s in S_: m.location=p+V((1.5*math.sin(t*3.1*s+f[0]),1.2*math.sin(t*2.3*s+f[1]),1.6*math.sin(t*3.7*s+f[2])));D['wings'].beat(t*151+f[3])
 def B():  # a cloud of them turns to dust
-    world((.10,.07,.10),1);S_=swarm(11,4,((-11,11),(-5,34),(-14,15)));mlight(1,.9);bg(((.25,.09,.03),(.8,.38,.12)),90,46,3,(4,12),60,50,(.4,1.6));rn=np.random.default_rng(1);du=plain((.42,.36,.30),.8);me=bpy.data.meshes.new('d');bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=1,radius=.075);bm.to_mesh(me);bm.free();me.materials.append(du);P=[]
+    world((.10,.07,.10),1);S_=swarm(11,4,((-11,11),(-5,34),(-14,15)));mlight(1,.9);bg(((.25,.09,.03),(.8,.38,.12)),90,23,3,(4,12),60,50,(.4,1.6));rn=np.random.default_rng(1);du=plain((.42,.36,.30),.8);me=bpy.data.meshes.new('d');bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=1,radius=.075);bm.to_mesh(me);bm.free();me.materials.append(du);P=[]
     for i,(m,D,p,f,s) in enumerate(S_):
         for j in range(70): o=link(bpy.data.objects.new('du',me));q=V(rn.normal(0,1,3));P.append((o,i,V((q.x*1.1,q.y*1.9,q.z*1.0)),V(rn.normal(0,1,3))*2.2+V((0,0,1.5)),rn.uniform(.5,1.6)))
     c=cam((0,-22,0),(0,0,0),50,22,14);T_=1.45
@@ -56,46 +58,55 @@ def B():  # a cloud of them turns to dust
     return up,T_
 def bedroom(txt='ms_clock.png'):
     world((.10,.16,.32),.10);wd=wood();wl=paint((.10,.16,.20));wall(4.6,2.7,wl,(2.0,-.3,0),-90,(0.55,1.45,1.0,1.25),plain((.6,.59,.55),.5));wall(4.6,2.7,wl,(0,1.32,0),0);floor(5,5,wood((.16,.08,.04),(.08,.035,.017),1,.38,'Y',.13));pic(3.4,3.4,TXT+'night.png',(3.6,-1.0,2.0),(90,0,-90),em=1.1);bed(wd=wd);stand((1.02,.92,0),wd);lamp((1.16,1.04,.6));par([box(.23,.09,.10,plain((.02,.02,.022),.3,0,.4),(0,0,.05),bev=.018,seg=4),pic(.195,.079,TXT+txt,(0,-.0457,.05),em=2.6)],empty((.93,.80,.6),(0,0,-58)));frame(.42,.42,TXT+'pic1.png',(0,1.30,1.62))
+def cover(h,c=(.055,.095,.17),y=-.27,l=1.62):
+    bpy.context.view_layer.update()
+    for o in [h.body]+h.parts: o.modifiers['sub'].show_viewport=False
+    if hasattr(h,'strands'): h.strands.hide_viewport=True
+    if hasattr(h,'hair'): h.hair.hide_viewport=True
+    cs=solidcopy([h.body]+h.parts);m=box(1.40,2.0,.24,None,(0,0,.40));m.hide_render=True;cloth(1.95,l,fabric(c,700),(0,y,1.00),cs+[m],34)
+    for o in cs+[m]: bpy.data.objects.remove(o)
+    for q in('strands','hair'):
+        if hasattr(h,q): getattr(h,q).hide_viewport=False
+def lie(h):
+    for sd,x in(('L',1),('R',-1)): g,s=h.fk('upperarm01.'+sd);h.arm(sd,(x*.10,-.215,h.hgt*.62),pole=(x,.35,-.25),fingers=(-x*1,.0,.12),palm=(0,.9,-.2));h.curl(sd,14,8);a=h.H['foot.'+sd];h.leg(sd,(x*.10,a.y,a.z),foot=(28,0,x*14))
 def C():  # finally!
     sets.livingroom();h=make('guy');h.rig.location=(0,.42,-.40);k=make('friend');k.rig.location=(.62,.44,-.44);area((-1.5,-1.9,2.0),(0,.3,1.0),1.0,46,(1,.90,.78));area((1.7,-.9,1.7),(0,.3,1.0),.6,18,(.65,.78,1));c=cam((0,-1.4,1.3),(0,.5,1.2),30,1.5,2.0);D=2.1
     def up(t):
         n=sm((t-.98)/.16);b=n*.035*abs(math.sin(t*11));h.reset();sit(h,.15,-.46,.40,lr(0,-4,n));h.loc=V((0,0,b));h.spine(lr(8,-7,n),0,0);h.head(lr(4,-12,n),lr(9,0,n),lr(-8,0,n));h.look(lr(-9,0,n),lr(8,0,n));rest(h,.22,-.33,.60)
         if n>0 or 1:
-            q=h.fk('wrist.R')[1];ch=V(face_at(h)-V(h.rig.location))+V((-.035,-.095,-.135));p0=ch;hu=V((-.34,-.08,1.93+.05*math.sin(t*14)));h.arm('R',V(p0).lerp(hu,n),pole=V((-1,.1,-.9)),fingers=V((.55,.1,.8)).lerp(V((.05,0,1)),n),palm=V((.1,.95,.1)).lerp(V((.2,-1,0)),n));h.curl('R',lr(58,74,n),lr(20,40,n))
+            q=h.fk('wrist.R')[1];ch=V(face_at(h)-V(h.rig.location))+V((-.045,-.115,-.235));p0=ch;hu=V((-.34,-.08,1.93+.05*math.sin(t*14)));h.arm('R',V(p0).lerp(hu,n),pole=V((-1,.1,-.9)),fingers=V((.55,.1,.8)).lerp(V((.05,0,1)),n),palm=V((.1,.95,.1)).lerp(V((.2,-1,0)),n));h.curl('R',lr(58,74,n),lr(20,40,n))
             q=h.fk('wrist.L')[1];hu=V((.34,-.08,1.93+.05*math.sin(t*14+1)));h.arm('L',V(q).lerp(hu,n),pole=(1,.2,-.6),fingers=V((-.25,-1,-.12)).lerp(V((-.05,0,1)),n),palm=V((0,0,-1)).lerp(V((-.2,-1,0)),n));h.curl('L',lr(16,74,n),lr(8,40,n))
         h.expr({'confused':.6*(1-n),'grin':1.0*n},mouth_open=.35*n,eye_closure=blink(t,.4));h.apply();k.reset();sit(k,.15,-.46,.44,-3);rest(k,.22,-.33,.64);k.spine(4,0,0);k.head(-2,0,lr(14,-16,sm((t-1.05)/.25)));k.look(0,-8);k.expr({'calm':1-n,'grin':.9*n});k.apply();shotcam(c,(lr(-.02,.02,n),lr(-1.55,-1.85,n),1.26),(lr(.0,.12,n),.35,lr(1.10,1.16,n)),t,lr(40,48,n),face_at(h),.8,0,3)
     return up,D
 def E():  # no more itching
     land.daysky(30,120,.14,3.4,.5);land.far((.05,.085,.03),0);gm=land.grassmat();rn=np.random.default_rng(1);land.blades(np.stack([rn.uniform(-3,3,16000),rn.uniform(.2,7,16000),np.zeros(16000)],1),.09,gm,.004);[land.tree((x,y,0),h_,i) for i,(x,y,h_) in enumerate(((-2.6,6,5),(1.9,7.5,6),(4,6,5)))];h=make('friend');h.rig.location=(0,0,0);bm=plain((.38,.05,.03),.5);area((-1.6,-1.8,2.2),(0,0,1.4),1,60,(1,.92,.8));c=cam((0,-2,1.5),(0,0,1.4),36,1.5,2.2);D=1.5
     def up(t):
-        w=math.sin(t*34);h.reset();h.stand();h.spine(7,0,4);h.head(12,-3,10);h.look(8,6);h.arm('L',(.02,-.30,1.20),pole=(1,.3,-.5),fingers=(-1,-.25,.05),palm=(0,.2,-1));h.curl('L',22,12);h.arm('R',V((-.02+.05*w,-.33,1.315)),pole=(-1,.1,-.3),fingers=(.80,-.10,-.45),palm=(.1,-.1,-1));h.curl('R',46,20);h.expr({'worry':.5,'angry':.35},mouth_parling=.6,mouth_retraction=.5,eye_closure=blink(t,.8));h.apply();f=face_at(h);shotcam(c,(.42-.05*t,-1.38+.05*t,1.52),(.03,-.10,1.42),t,42,f,.9,0,4)
+        w=math.sin(t*34);h.reset();h.stand();h.spine(7,0,4);h.head(12,-3,10);h.look(8,6);h.arm('L',(.02,-.30,1.20),pole=(1,.3,-.5),fingers=(-1,-.25,.05),palm=(0,.2,-1));h.curl('L',22,12);h.arm('R',V((-.02+.05*w,-.33,1.315)),pole=(-1,.1,-.3),fingers=(.80,-.10,-.45),palm=(.1,-.1,-1));h.curl('R',46,20);h.expr({'worry':.5,'angry':.35},mouth_parling=.6,mouth_retraction=.5,eye_closure=blink(t,.8));h.apply();f=face_at(h);shotcam(c,(.40-.05*t,-1.55+.05*t,1.55),(.03,-.10,1.47),t,42,f,.9,0,4)
     return up,D
 def F1():  # buzzing at the ear
-    bedroom();h=make('guy',hi=1);h.rig.rotation_euler=(rad(-90),0,0);h.rig.location=(0,.74-h.eyeh.z-.05,.645);soft(.68,.44,.19,fabric((.60,.62,.66)),(0,.76,.60),dent=(0,-.02,.055),seed=2);box(1.35,1.5,.10,fabric((.055,.095,.17),700),(0,-.40,.80),bev=.05,seg=5);m,D=mosquito(.0050,'fly',0,fine=.4);area((1.75,-.9,1.75),(0,.6,.6),1.0,64,(.50,.68,1.0));area((-1.5,-.5,1.7),(0,.75,.65),.9,14,(.62,.74,1));area((1.2,1.1,1.5),(.1,.75,.65),.35,6,(1,.62,.32));c=cam((-.98,.12,1.05),(0,.7,.7),30,1.1,3.0);T_=1.6
+    bedroom();h=make('guy',hi=1);h.rig.rotation_euler=(rad(-90),0,0);h.rig.location=(0,.74-h.eyeh.z-.05,.645);soft(.68,.44,.19,fabric((.60,.62,.66)),(0,.76,.60),dent=(0,-.02,.055),seed=2);h.reset();lie(h);h.apply();cover(h);m,D=mosquito(.0060,'fly',0,fine=.5);area((1.75,-.9,1.75),(0,.6,.6),1.0,64,(.50,.68,1.0));area((-1.5,-.5,1.7),(0,.75,.65),.9,14,(.62,.74,1));area((1.2,1.1,1.5),(.1,.75,.65),.35,6,(1,.62,.32));c=cam((-.98,.12,1.05),(0,.7,.7),30,1.1,6.0);T_=1.6
     def up(t):
         h.reset();h.head(6,8*sm((t-.7)/.3),6-14*sm((t-.75)/.25));h.look(0,0);
-        for sd,x in(('L',1),('R',-1)): g,s=h.fk('upperarm01.'+sd);h.arm(sd,s+V((x*.08,-.04,-.46)),pole=(x,.35,-.25));a=h.H['foot.'+sd];h.leg(sd,(x*.10,a.y,a.z),foot=(28,0,x*14))
-        w=sm((t-.65)/.2);h.expr({'sleep':1-w,'angry':1.0*w},eyebrows_up=.0);h.apply();u=t*2.1;p=V((-.17+.030*math.sin(u*2.2),.665+.06*math.sin(u*1.3+.5),.80+.030*math.sin(u*3.1)));m.location=p;m.rotation_euler=(rad(-8),0,rad(205+30*math.sin(u*1.3)));D['wings'].beat(t*151);shotcam(c,(-.46+.02*t,.45,.90),(-.05,.70,.735),t,36,p.lerp(V((-.05,.7,.73)),.25),.5,0,5)
+        lie(h)
+        w=sm((t-.65)/.2);h.expr({'sleep':1-w,'angry':1.0*w},eyebrows_up=.0);h.apply();u=t*2.1;C0=V((-.80+.05*t,.27,1.00));p=C0.lerp(V((-.10,.62,.775)),.52)+V((.02*math.sin(u*2.2),.05*math.sin(u*1.3+.5),.022*math.sin(u*3.1)));m.location=p;m.rotation_euler=(rad(-8),0,rad(205+30*math.sin(u*1.3)));D['wings'].beat(t*151);shotcam(c,C0,(-.10,.63,.765),t,34,p.lerp(V((-.10,.65,.76)),.35),.5,0,5)
     return up,T_
 def F2():  # three in the morning
-    bedroom();h=make('guy');h.rig.rotation_euler=(rad(-90),0,0);h.rig.location=(0,.74-h.eyeh.z-.05,.645);soft(.68,.44,.19,fabric((.60,.62,.66)),(0,.76,.60),dent=(0,-.02,.055),seed=2);box(1.35,1.5,.10,fabric((.055,.095,.17),700),(0,-.40,.80),bev=.05,seg=5);area((1.75,-.9,1.75),(0,.6,.6),1.0,58,(.50,.68,1.0));area((-1.5,-.5,1.7),(0,.75,.65),.9,12,(.62,.74,1));area((1.2,1.1,1.5),(.1,.75,.65),.35,6,(1,.62,.32));m,D=mosquito(.0045,'fly',0,fine=.3);c=cam((-.98,.12,1.05),(0,.7,.7),30,1.1,4.0);T_=1.45
+    bedroom();h=make('guy');h.rig.rotation_euler=(rad(-90),0,0);h.rig.location=(0,.74-h.eyeh.z-.05,.645);soft(.68,.44,.19,fabric((.60,.62,.66)),(0,.76,.60),dent=(0,-.02,.055),seed=2);h.reset();lie(h);h.apply();cover(h);area((1.75,-.9,1.75),(0,.6,.6),1.0,58,(.50,.68,1.0));area((-1.5,-.5,1.7),(0,.75,.65),.9,12,(.62,.74,1));area((1.2,1.1,1.5),(.1,.75,.65),.35,6,(1,.62,.32));m,D=mosquito(.0045,'fly',0,fine=.3);c=cam((-.98,.12,1.05),(0,.7,.7),30,1.1,4.0);T_=1.45
     def up(t):
         h.reset();r=math.sin(t*2.2+.4);h.head(4,-2,6+22*r);h.look(-4,10*math.sin(t*3.4+.8))
-        for sd,x in(('L',1),('R',-1)): g,s=h.fk('upperarm01.'+sd);h.arm(sd,s+V((x*.08,-.04,-.46)),pole=(x,.35,-.25));a=h.H['foot.'+sd];h.leg(sd,(x*.10,a.y,a.z),foot=(28,0,x*14))
-        h.expr({'angry':.9,'tired':.35},eye_closure=blink(t,.9));h.apply();m.location=(.05+.16*math.sin(t*2.6),.62+.10*math.cos(t*2.1),.93+.04*math.sin(t*5));m.rotation_euler=(rad(-8),0,rad(120+60*math.cos(t*2.6)));D['wings'].beat(t*151);k=t/T_;p=V((lr(-1.12,-1.0,k),lr(-.02,.06,k),lr(1.22,1.16,k)));shotcam(c,p,(.16,.66,.72),t,37,(-.02,.73,.78),.6,0,6)
+        lie(h)
+        h.expr({'angry':.9,'tired':.35},eye_closure=blink(t,.9));h.apply();m.location=V((lr(-1.12,-1.0,t/T_),lr(-.02,.06,t/T_),1.19)).lerp(V((.10,.66,.76)),.42)+V((.05*math.sin(t*2.6),.05*math.cos(t*2.1),.05+.03*math.sin(t*5)));m.rotation_euler=(rad(-8),0,rad(120+60*math.cos(t*2.6)));D['wings'].beat(t*151);k=t/T_;p=V((lr(-1.12,-1.0,k),lr(-.02,.06,k),lr(1.22,1.16,k)));shotcam(c,p,(.16,.66,.72),t,37,(-.02,.73,.78),.6,0,6)
     return up,T_
 def G1():  # much bigger than that: face to face
-    world((.02,.03,.04),1);m,D=mosquito(1,'fly',0);mlight();area((0,8,9),(0,-1,0),5,5200,(.5,.75,1));bg(((.02,.05,.08),(.06,.14,.20)),70,40,5,(4,11),46,44,(.3,1.0));c=cam((0,-9,0),(0,0,0),40,8,18);T_=1.65
+    world((.02,.03,.04),1);m,D=mosquito(1,'fly',0);mlight();area((0,8,9),(0,-1,0),5,5200,(.5,.75,1));bg(((.02,.05,.08),(.06,.14,.20)),70,20,5,(4,11),46,44,(.3,1.0));c=cam((0,-9,0),(0,0,0),40,8,18);T_=1.65
     def up(t): m.location=(.25*math.sin(t*4),0,.25*math.sin(t*6));m.rotation_euler=(rad(-10),rad(4*math.sin(t*3)),0);D['wings'].beat(t*151,20,50);k=sm(t/T_);shotcam(c,(lr(2.6,.9,k),lr(-13,-7.0,k),lr(-1.2,-.4,k)),(0,-.6,lr(-.5,-.42,k)),t,44,(0,-1.4,-.2),5,2,7)
     return up,T_
-def G2():  # deadlier than a lion
-    world((.03,.04,.06),.6);e,E_,ps=land.lion(1);m,D=mosquito(.0062,'bite',.3,fine=.5);D['wings'].still(64,12,0);area((-1.1,-1.6,1.7),(0,-.4,.95),.7,34,(1,.80,.58));area((1.2,.3,1.6),(0,-.3,1.0),.6,42,(.45,.64,1));area((.6,-1.6,.7),(0,-.4,.9),.5,6,(1,.9,.8));c=cam((0,-1.5,1),(0,-.4,.95),30,1,2.8);T_=1.65
-    for o in E_: 
-        try: o.inputs['Emission Strength'].default_value=.3
-        except Exception: pass
-    m.location=(0,-.51,.965);m.rotation_euler=(rad(4),0,rad(35))
-    def up(t): ps(t,2*math.sin(t*1.2),0);k=sm(t/T_);p=V((lr(.16,.10,k),lr(-1.30,-.98,k),lr(1.06,1.03,k)));shotcam(c,p,(0,-.42,.945),t,34,V((0,-.50,.97)),.5,0,8)
+def G2():  # deadlier than a lion: a real lion skull (public domain scan)
+    world((.03,.04,.06),.6);e,ms=scan('lionskull',.34,faces=260000);M=ms[0];bpy.context.view_layer.update();e.rotation_euler=(0,0,rad(SK));m,D=mosquito(.0060,'bite',.3,fine=.6);D['wings'].still(64,12,0);box(3,3,.04,plain((.03,.028,.028),.4,0,.3),(0,.6,-.022),bev=0);area((-.7,-.9,.8),(0,0,.1),.4,17,(1,.80,.58));area((.8,.4,.7),(0,0,.1),.35,20,(.45,.64,1));area((.3,-1.0,.1),(0,0,.1),.3,3,(1,.9,.8));c=cam((0,-1.5,1),(0,-.4,.95),30,1,4.5);T_=1.65
+    bv=BVHTree.FromPolygons([tuple(e.rotation_euler.to_matrix()@v.co) for v in M.data.vertices],[tuple(p.vertices) for p in M.data.polygons]);hit=bv.ray_cast(V((.0,-.045,.6)),V((0,0,-1)))[0] or V((0,-.05,.2));m.location=hit;m.rotation_euler=(0,0,rad(30))
+    def up(t): k=sm(t/T_);D['head'].rotation_euler=(rad(4*math.sin(t*6)),0,rad(10*math.sin(t*2)));p=V((lr(.26,.15,k),lr(-.62,-.36,k),lr(.27,.245,k)));shotcam(c,p,V((0,0,lr(.10,.15,k))).lerp(hit,.35+.4*k),t,40,hit+V((0,-.01,.01)),.3,0,8)
     return up,T_
+SK=0
 def G3():  # on the planet
     land.space_world(1.0,60) if 0 else space_world(1.1,60);sd=V((-.7,-.5,.45));sun(sd,4.0,(1,.96,.9));E_,a,k=earth(26,(6,62,-9),sd,12,20,200);m,D=mosquito(1,'fly',0);area((-14,-10,12),(0,0,0),8,4200,(1,.93,.84));area((12,10,9),(0,0,0),7,5200,(.45,.7,1));c=cam((0,-14,0),(0,0,0),40,13,40);T_=2.4
     def up(t): m.location=(-.4+.3*math.sin(t*3),0,.8+.3*math.sin(t*5));m.rotation_euler=(rad(-10),rad(4*math.sin(t*3)),rad(32+3*t));D['wings'].beat(t*151);a.rotation_euler.rotate_axis('Z',0) if 0 else None;shotcam(c,(1.2-.8*t,-17+.8*t,.8),(0,0,-.6),t,46,(-.2,-1,.6),6,0,9)
@@ -106,8 +117,8 @@ def cells(n,seed,box_,sick=.0):
     return R,pm
 def H1():  # malaria parasites in red blood cells
     world((.10,.012,.012),1);R,pm=cells(120,3,((-9,9),(-6,26),(-14,14)));S_=[]
-    for j,(o,p,v,f,s) in enumerate(R[:34]):
-        q=[tube([(.46*math.cos(a),.46*math.sin(a),.44) for a in np.linspace(0,5.5,20)],.085,pm),ball(.16,plain((.42,.02,.20),.3,0,.6),(.46*math.cos(5.6),.46*math.sin(5.6),.46))]
+    for j,(o,p,v,f,s) in enumerate(R[::2]):
+        q=[x for z in(-1,1) for x in(tube([(.30*math.cos(a)+.2,.30*math.sin(a),z*.40) for a in np.linspace(0,5.5,20)],.075,pm),ball(.14,plain((.42,.02,.20),.3,0,.6),(.30*math.cos(5.6)+.2,.30*math.sin(5.6),z*.42)))]
         for x in q: x.parent=o
     area((-8,-10,10),(0,0,0),8,2600,(1,.75,.65));area((9,6,8),(0,0,0),7,2600,(1,.45,.40));c=cam((0,-14,0),(0,0,0),46,12,14);T_=1.5
     def up(t):
@@ -126,10 +137,10 @@ def H2():  # dengue
         shotcam(c,(.8-t,-10.5+1.5*t,.4),(0,0,0),t,46,(0,-2,0),5,0,11)
     return up,T_
 def H3():  # fever
-    bedroom('clock.png');h=make('woman',tone=(1.0,.90,.62),hi=1);h.rig.rotation_euler=(rad(-90),0,0);h.rig.location=(0,.74-h.eyeh.z-.05,.645);soft(.68,.44,.19,fabric((.60,.62,.66)),(0,.76,.60),dent=(0,-.02,.055),seed=2);box(1.35,1.4,.10,fabric((.35,.36,.34),700),(0,-.42,.80),bev=.05,seg=5);soft(.17,.085,.03,fabric((.42,.55,.62),500),(0,.755,.795),seed=5);area((-1.3,-.7,1.8),(0,.7,.7),.8,24,(1,.80,.55));area((1.3,.9,1.6),(0,.7,.7),.5,16,(.5,.68,1));c=cam((-.98,.12,1.05),(0,.7,.7),30,1.1,2.4);T_=1.3;sw=plain((.9,.92,.92),.05,0,1);rn=np.random.default_rng(2)
+    bedroom('clock.png');h=make('woman',tone=(1.0,.94,.76),hi=1);h.rig.rotation_euler=(rad(-90),0,0);h.rig.location=(0,.74-h.eyeh.z-.05,.645);soft(.68,.44,.19,fabric((.60,.62,.66)),(0,.76,.60),dent=(0,-.02,.055),seed=2);h.reset();lie(h);h.apply();cover(h,(.30,.32,.31));soft(.17,.085,.03,fabric((.42,.55,.62),500),(0,.735,.80),seed=5,wr=.0015);area((-1.3,-.7,1.8),(0,.7,.7),.8,24,(1,.80,.55));area((1.3,.9,1.6),(0,.7,.7),.5,16,(.5,.68,1));c=cam((-.98,.12,1.05),(0,.7,.7),30,1.1,2.4);T_=1.3;sw=plain((.9,.92,.92),.05,0,1);rn=np.random.default_rng(2)
     def up(t):
         h.reset();h.head(5,3*math.sin(t*2),10*math.sin(t*1.7+.5));h.look(3,0)
-        for sd,x in(('L',1),('R',-1)): g,s=h.fk('upperarm01.'+sd);h.arm(sd,s+V((x*.08,-.04,-.46)),pole=(x,.35,-.25));a=h.H['foot.'+sd];h.leg(sd,(x*.10,a.y,a.z),foot=(28,0,x*14))
+        lie(h)
         h.expr({'tired':.9,'worry':.6},mouth_open=.10+.05*math.sin(t*6),eye_closure=.15);h.apply();shotcam(c,(-.62+.05*t,.14,1.16),(.02,.66,.72),t,36,(0,.68,.78),.5,0,12)
     return up,T_
 @once
@@ -155,7 +166,7 @@ def village(el=16,az=60):
     for x,y,r in((-3.6,6.5,1.5),(3.2,8,1.7),(-.6,12,1.6)): cyl(r,r,2,wl,(x,y,1));cyl(r*1.45,.05,1.5,th,(x,y,2.65),n=60);box(.7,.1,1.6,plain((.05,.03,.02),.9),(x,y-r+.02,.8))
     [land.tree((x,y,0),h,i+3) for i,(x,y,h) in enumerate(((-6.5,11,5.5),(6.5,13,6.5),(1.8,17,6)))]
 def J1():  # a child wakes up well
-    village();k=make('kid');m=make('mum');area((-1.8,-1.8,2.2),(0,0,1.1),1,60,(1,.88,.70));c=cam((0,-2,1.2),(0,0,1.1),36,1.5,2.2);D=1.75;k.rig.location=(-.17,-.10,0);m.rig.location=(.22,.18,0)
+    village();k=make('kid');m=make('mum');area((-1.6,-2.0,2.2),(.1,0,1.3),1,120,(1,.88,.70));c=cam((0,-2,1.2),(0,0,1.1),36,1.5,2.2);D=1.75;k.rig.location=(-.17,-.10,0);m.rig.location=(.22,.18,0)
     def up(t):
         for q in(k,m): q.reset();q.stand()
         w=math.sin(t*11);m.spine(6,-5,-6);m.head(14,-8,-16);m.look(8,-4);hold(m,'R',(-.32,-.02,k.hgt-.31),pole=(-1,.3,-.4),fingers=(-.6,-.55,-.5),palm=(.3,-.2,-1));m.curl('R',16,8);m.expr({'smile':1.0});k.spine(-2,0,0);k.head(-8,3*w*.4,4);k.look(0,-2);k.expr({'grin':1.0},mouth_open=.10,eye_closure=blink(t,.9));k.apply();m.apply();f=face_at(k);shotcam(c,(-.08+.05*t,-1.75+.12*t,1.30),(.03,0,1.24),t,46,f,.8,0,15)
@@ -180,8 +191,8 @@ def pond(el=9,az=25):
     for i in range(16): x,y=rn.uniform(-1.3,1.3),rn.uniform(1.0,7);r=rn.uniform(.10,.22);o=cyl(r,r,.008,lp,(x*(1+y*.12),y,.006),(0,0,rn.uniform(0,360)),n=28)
     return n
 def K1():  # what about nature?
-    n=pond();c=cam((0,-3,1),(0,5,.6),50,6,5);D=1.5;d=scan('duck',.60,rot=(0,0,0));[setattr(o,'hide_render',i in(0,1,3)) for i,o in enumerate(d[1])];e=d[0]
-    def up(t): n.inputs['W'].default_value=t*.5;e.location=(-1.6+1.6*t,5.0,1.45+.15*t);e.rotation_euler=(rad(4*math.sin(t*9)),0,0);shotcam(c,(-.1+.1*t,-2.6+.4*t,.75),(0,5,1.05),t,56,(0,4,.6),.9,0,17)
+    n=pond();c=cam((0,-3,1),(0,5,.6),50,6,5);D=1.5;d=scan('duck',1.15,rot=(0,0,0));[setattr(o,'hide_render',i in(0,1,3)) for i,o in enumerate(d[1])];e=d[0]
+    def up(t): n.inputs['W'].default_value=t*.5;e.location=(-1.0+1.25*t,2.9,.42+.12*t);e.rotation_euler=(rad(4*math.sin(t*9)),0,0);shotcam(c,(-.1+.1*t,-2.6+.4*t,.75),(0,5,1.05),t,56,(0,4,.6),.9,0,17)
     return up,D
 def fish(L_=1,c1=(.10,.12,.07),c2=(.55,.50,.34)):  # minnow, nose to -y; bend(t) swims
     n,m=46,24;v=[];F=[];pr=PC([0,.04,.12,.28,.45,.62,.78,.90,1.0],[.01,.045,.085,.125,.125,.095,.058,.040,.048])
@@ -206,8 +217,8 @@ def fish(L_=1,c1=(.10,.12,.07),c2=(.55,.50,.34)):  # minnow, nose to -y; bend(t)
         mo.scale=(1+.5*gape,.9,.6+1.5*gape)
     return e,bend
 def larva(mat,hm):  # mosquito baby, hangs from the water by its tail
-    e=empty();S_=[];pr=[.16,.20,.13,.125,.12,.115,.11,.10,.09]
-    for i,r in enumerate(pr): o=ball(r,mat,(0,0,0),(1,1,1.25));o.parent=e;S_.append(o)
+    e=empty();S_=[];pr=[.13,.17,.092,.088,.084,.080,.076,.070,.06]
+    for i,r in enumerate(pr): o=ball(r,mat,(0,0,0),(1,1,1.0 if i<2 else 1.75));o.parent=e;S_.append(o)
     H=[limb([(0,0,0),V((math.cos(a),math.sin(a),-.1))*.30,V((math.cos(a),math.sin(a),-.3))*.55],[.008,.006,.002],hm,S_[1 if i<8 else 0 if i<12 else 4],2) for i,a in enumerate(np.linspace(0,6.28,16))];tb=limb([(0,0,0),(0,0,.42)],[.05,.03],hm,e)
     def pose(ph,amp):
         p=V((0,0,-.45));d=0;L_=[]
@@ -257,7 +268,7 @@ def bat():  # little brown bat, about 1 unit across the back, nose to -y
         mo.scale=(1,.9,.5+1.6*gape)
     return e,flap
 def K3():  # a bat takes one in the night
-    space_world(.6,30);w=bpy.context.scene.world;e,flap=bat();m,D=mosquito(.036,'fly',0,fine=.4);area((-3,-3,3),(0,0,0),1.6,190,(.62,.76,1));area((3,2.5,2),(0,0,0),1.4,240,(.45,.62,1));area((1,-4,-1.5),(0,0,0),1,34,(1,.75,.5));mo=moon(3.2,(5.5,30,9),0,10,160);mo.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value=(.8,.85,.95,1);mo.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.55;r_=np.random.default_rng(3);tm=plain((.004,.006,.008),1);[box(.10,.10,7,tm,(x,9+i%3,-5),(0,r_.uniform(-6,6),0)) for i,x in enumerate(np.linspace(-6,6,9))];land.leafmesh(np.stack([r_.uniform(-7,7,5000),r_.uniform(8.5,11,5000),-4.4+r_.normal(0,.8,5000)],1),r_.normal(size=(5000,3)),.30,tm);c=cam((0,-5,0),(0,0,0),40,4,3.5);T_=2.15
+    space_world(.6,30);w=bpy.context.scene.world;e,flap=bat();m,D=mosquito(.036,'fly',0,fine=.4);area((-3,-3,3),(0,0,0),1.6,520,(.62,.76,1));area((3,2.5,2),(0,0,0),1.4,600,(.45,.62,1));area((1,-4,-1.5),(0,0,0),1,120,(1,.75,.5));mo=moon(3.2,(5.5,30,9),0,10,160);mo.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value=(.8,.85,.95,1);mo.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.07;sun((-.6,-.7,.4),2.2,(1,.97,.9));r_=np.random.default_rng(3);tm=plain((.004,.006,.008),1);[box(.10,.10,7,tm,(x,9+i%3,-5),(0,r_.uniform(-6,6),0)) for i,x in enumerate(np.linspace(-6,6,9))];land.leafmesh(np.stack([r_.uniform(-7,7,5000),r_.uniform(8.5,11,5000),-4.4+r_.normal(0,.8,5000)],1),r_.normal(size=(5000,3)),.30,tm);c=cam((0,-5,0),(0,0,0),40,4,3.5);T_=2.15
     def up(t):
         k=sm(t/1.25);p=V((1.7,3.2,.85)).lerp(V((-.05,-.35,.05)),k)+V((-.9,-1.3,-.3))*max(0,t-1.25);e.location=p;e.rotation_euler=(rad(lr(-6,4,k)),rad(10*math.sin(t*2)),rad(lr(-34,-14,k)));flap(t*20,max(0,1-abs(t-1.05)/.4));q=V((-.32,-1.02+.0*t,.05+.05*math.sin(t*9)));m.location=q;m.rotation_euler=(rad(-8),0,rad(60));D['wings'].beat(t*151);[setattr(o,'hide_render',True) for o in m.children_recursive] if t>1.22 else [setattr(o,'hide_render',False) for o in m.children_recursive if o.name[:3] in('fur','l','l.0','s','s.0','c','c.0') or o.type=='CURVE' or o.type=='MESH' or o.type=='CURVES'];shotcam(c,(-.5+.2*t,-4.3,-.15),(-.05,0,.12),t,44,(-.2,-.7,.05),.9,0,19)
     return up,T_
@@ -270,17 +281,17 @@ def L1():  # when scientists were asked
     lab();h=make('sci');k=make('wo2');h.rig.location=(-.28,.10,0);k.rig.location=(.36,.22,0);area((-1.5,-1.6,2.3),(0,.1,1.5),1.0,60,(1,.95,.88));area((1.7,-.6,2.0),(0,.1,1.5),.7,26,(.65,.80,1));c=cam((0,-1.5,1.6),(0,.1,1.5),40,1.5,2.2);D=1.75
     def up(t):
         for q in(h,k): q.reset();q.stand()
-        e=(math.sin(t*15)+1)/2;h.spine(2,0,-4);h.head(-1+3*math.sin(t*3),3,-6);h.look(0,-2);g=sm((t-.2)/.4);a=h.fk('wrist.R')[1];h.arm('R',V(a).lerp(V((-.16,-.34,1.22+.03*math.sin(t*5))),g),pole=(-1,.4,-.7),fingers=V((0,-.1,-1)).lerp(V((.15,-.9,.35)),g),palm=V((1,0,0)).lerp(V((.35,.1,.9)),g));h.curl('R',18,8);h.expr({'talk':1.0*e,'calm':.5},eyebrows_up=.4,eye_closure=blink(t,.9));k.head(3+4*math.sin(t*6),0,18);k.look(0,8);k.expr({'smile':.5});h.apply();k.apply();f=face_at(h);shotcam(c,(.10-.05*t,-1.55+.08*t,1.60),(.02,.1,1.46),t,46,f,.7,0,20)
+        e=(math.sin(t*15)+1)/2;h.spine(2,0,-4);h.head(-1+3*math.sin(t*3),3,-6);h.look(0,-2);g=sm((t-.2)/.4);a=h.fk('wrist.R')[1];h.arm('R',V(a).lerp(V((-.16,-.34,1.22+.03*math.sin(t*5))),g),pole=(-1,.4,-.7),fingers=V((0,-.1,-1)).lerp(V((.15,-.9,.35)),g),palm=V((1,0,0)).lerp(V((.35,.1,.9)),g));h.curl('R',18,8);h.expr({'talk':1.0*e,'calm':.5},eyebrows_up=.4,eye_closure=blink(t,.9));k.head(3+4*math.sin(t*6),0,18);k.look(0,8);k.expr({'smile':.5});h.apply();k.apply();f=face_at(h);shotcam(c,(.12-.05*t,-2.15+.08*t,1.60),(.05,.1,1.42),t,46,f,.7,0,20)
     return up,D
 def L2():  # many said ...
-    lab();N=[('wo2',-.42,.05),('friend',.40,.12),('doc',-.02,.55)];H=[(make(n),x,y) for n,x,y in N];[setattr(h.rig,'location',(x,y,0)) for h,x,y in H];area((-1.5,-1.6,2.3),(0,.1,1.5),1.0,64,(1,.95,.88));area((1.7,-.6,2.0),(0,.1,1.5),.7,28,(.65,.80,1));c=cam((0,-1.5,1.6),(0,.1,1.5),40,1.5,2.6);D=1.6
+    lab();N=[('wo2',-.52,.0),('friend',.50,.10),('doc',-.04,.60)];H=[(make(n),x,y) for n,x,y in N];[setattr(h.rig,'location',(x,y,0)) for h,x,y in H];area((-1.5,-1.6,2.3),(0,.1,1.5),1.0,64,(1,.95,.88));area((1.7,-.6,2.0),(0,.1,1.5),.7,28,(.65,.80,1));c=cam((0,-1.5,1.6),(0,.1,1.5),40,1.5,2.6);D=1.6
     def up(t):
         for i,(h,x,y) in enumerate(H):
             g=sm((t-.10-.16*i)/.28);h.reset();h.stand();h.head(-3+4*math.sin(t*6+i)*g,0,-8*x);a=h.fk('wrist.R')[1];h.arm('R',V(a).lerp(V((-.30,-.10,h.hgt-.04)),g),pole=(-.7,.5,-1),fingers=V((0,-.1,-1)).lerp(V((.02,-.05,1)),g),palm=V((1,0,0)).lerp(V((.1,-1,0)),g));h.curl('R',8,8,3);h.expr({'smile':.8*g,'calm':1-g},eye_closure=blink(t,.5+.3*i));h.apply()
-        shotcam(c,(.05,-1.95+.1*t,1.55),(-.03,.1,1.46),t,46,face_at(H[0][0]),.7,0,21)
+        shotcam(c,(.05,-2.75+.1*t,1.55),(-.02,.1,1.42),t,46,face_at(H[0][0]),.7,0,21)
     return up,D
 def L3():  # other food: a bird with a fly
-    land.daysky(32,130,.16,3.6,.5);bg(((.03,.09,.02),(.22,.34,.08)),7,60,4,(.3,.9),5,4,(.4,1.1));e,ms=scan('beeeater',.26);f,fm=scan('fly',.030);area((-.6,-.7,.7),(0,0,.15),.4,9,(1,.93,.82));c=cam((0,-1,.2),(0,0,.15),30,.8,3.2);D=2.3
+    land.daysky(32,130,.16,3.6,.5);bg(((.03,.09,.02),(.22,.34,.08)),7,30,4,(.3,.9),5,4,(.4,1.1));e,ms=scan('beeeater',.26);f,fm=scan('fly',.030);area((-.6,-.7,.7),(0,0,.15),.4,9,(1,.93,.82));c=cam((0,-1,.2),(0,0,.15),30,.8,3.2);D=2.3
     # beak tip found from the mesh: the lowest x end
     M=max(ms,key=lambda o:len(o.data.vertices));v=np.empty(len(M.data.vertices)*3,np.float32);M.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);tip=V(v[np.argmin(v[:,0])]);f.parent=e;f.location=tip+V((.004,0,-.014));f.rotation_euler=(rad(20),rad(35),rad(70))
     def up(t): b=max(0,math.sin(t*6))**6;e.rotation_euler=(0,rad(2.5*b),rad(6*math.sin(t*1.7)));shotcam(c,(-.16+.03*t,-.60+.03*t,.21),(-.035,0,.165),t,32,(-.07,0,.18),.25,0,22)
@@ -289,14 +300,14 @@ def M1():  # not everyone agrees
     lab();h=make('woman');h.rig.location=(0,.05,0);area((-1.4,-1.5,2.2),(0,0,1.5),.9,52,(1,.92,.82));area((1.5,-.5,1.9),(0,0,1.5),.6,28,(.6,.78,1));c=cam((0,-1.5,1.6),(0,.1,1.5),40,1.5,2.0);D=2.0
     def up(t):
         h.reset();h.stand();s=math.sin(t*6.5);h.spine(0,2,0);h.head(3,4,11*s);h.look(0,-6*s)
-        h.arm('R',(.12,-.235,1.13),pole=(-1,.3,-.7),fingers=(1,-.10,.10),palm=(0,1,0));h.arm('L',(-.12,-.275,1.09),pole=(1,.3,-.7),fingers=(-1,-.05,.12),palm=(0,1,0));h.curl('L',22,10);h.curl('R',22,10);h.expr({'confused':.8,'worry':.3},mouth_pursing=.3,eye_closure=blink(t,1.1));h.apply();f=face_at(h);shotcam(c,(.12-.04*t,-1.30+.07*t,1.56),(0,0,1.43),t,42,f,.7,0,23)
+        [(h.arm(sd,V((q*.20,.0,1.015)),pole=(q,.55,-.1),fingers=(-q*.55,-.75,-.35),palm=(-q*.6,.5,-.3)),h.curl(sd,26,14)) for sd,q in(('L',1),('R',-1))];h.expr({'confused':.8,'worry':.3},mouth_pursing=.3,eye_closure=blink(t,1.1));h.apply();f=face_at(h);shotcam(c,(.12-.04*t,-1.30+.07*t,1.56),(0,0,1.43),t,42,f,.7,0,23)
     return up,D
 BW,BD,BH=.075,.225,.045
 def tower():
     wd=wood((.55,.34,.16),(.38,.21,.09),6,.5,'Y');B_=[]
     for l in range(11):
         for i in range(3):
-            o=box(BW-.001,BD,BH-.0006,wd,(0,0,0),bev=.003);a=l%2;o.location=((i-1)*BW,0,BH*(l+.5)) if a==0 else (0,(i-1)*BW,BH*(l+.5));o.rotation_euler=(0,0,0 if a==0 else math.pi/2);B_.append(o);k=(l*3+i*5)%6
+            o=box(BW-.001,BD,BH-.0006,wd,(0,0,0),bev=.003);a=l%2;o.location=((i-1)*BW,0,BH*(l+.5)) if a==0 else (0,(i-1)*BW,BH*(l+.5));o.rotation_euler=(0,0,0 if a==0 else math.pi/2);B_.append(o);k=(l*7+i*5+l//2+(i*l)%3)%6
             q=pic(BW*.86,BH*.86,TXT+f'ms_block{k}.png',(0,-BD/2-.0006,0),(90,0,0));q.parent=o
             if a: q.location=(0,0,0);q.rotation_euler=(rad(90),0,rad(90));q.location=(BW/2+.0002,0,0) if 0 else (0,-BD/2-.0006,0);q.rotation_euler=(rad(90),0,0)
     return B_
@@ -311,14 +322,14 @@ def M2():  # one piece is pulled out
         h.reset();sit(h,.13,-.40,.42,16);h.spine(20,0,0);h.head(6,0,0);h.look(6,0);h.expr({'worry':.6},mouth_compression=.4);hold(h,'R',(-.30,.32,.03),pole=(-1,.4,-.2),fingers=(.2,-1,0),palm=(0,0,-1));hold(h,'L',(.30,.32,.03),pole=(1,.4,-.2),fingers=(-.2,-1,0),palm=(0,0,-1));h.apply();shotcam(c,(.30-.04*t,-.78,.36),(.0,0,.245),t,40,(0,-.10,.24),.5,0,24)
     return up,D
 def M3():  # and it all comes down
-    tset();B_=tower();S=bpy.context.scene;bpy.ops.rigidbody.world_add();rw=S.rigidbody_world;rw.point_cache.frame_end=90;rw.substeps_per_frame=20;rw.solver_iterations=30
+    tset();B_=tower();S=bpy.context.scene;bpy.ops.rigidbody.world_add();rw=S.rigidbody_world;rw.point_cache.frame_end=90;rw.substeps_per_frame=20;S.gravity=(2.6,-1.6,-9.2);rw.solver_iterations=30
     g=box(2.4,1.6,.05,None,(0,.2,-.0255));g.hide_render=True
     def rb(o,ty):
         bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.rigidbody.object_add(type=ty);o.rigid_body.friction=.55;o.rigid_body.collision_shape='BOX';o.rigid_body.mass=.08;o.rigid_body.use_margin=True;o.rigid_body.collision_margin=.0004;o.select_set(False)
     rb(g,'PASSIVE');dead=B_[13];dead.hide_render=True;[setattr(q,'hide_render',True) for q in dead.children];bpy.data.objects.remove(B_[12],do_unlink=True) if 0 else None
     for i,o in enumerate(B_):
         if i==13: continue
-        l=i//3;o.location.x+=.0045*max(0,l-4)**1.25;o.rotation_euler.y=0;rb(o,'ACTIVE')
+        l=i//3;o.location.x+=.0070*max(0,l-4)**1.2;o.rotation_euler.y=0;rb(o,'ACTIVE')
     R=[];O=[o for i,o in enumerate(B_) if i!=13]
     for f in range(1,72): S.frame_set(f);bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();R.append([o.evaluated_get(dg).matrix_world.copy() for o in O])
     bpy.ops.rigidbody.world_remove()
@@ -353,7 +364,7 @@ def N1():  # thousands of kinds: a museum drawer
     def up(t): k=sm(t/4.9)*.55+.45*t/4.9;shotcam(c,(lr(7,-6,k),lr(-20,-30,k),lr(17,74,k)),(lr(5,-3,k),lr(-3,2,k),-1),t,44,(lr(5,-3,k),lr(-3,2,k),0),14,0,26)
     return up,D
 def N2():  # only the females bite
-    world((.05,.07,.09),1);skin(40,7,hairs=36,red=((0,-3.0),3.2,.35));m,D=mosquito(1,'bite',.75);D['wings'].still(64,10,0);mlight();area((0,9,10),(0,-1,2),5,4200,(.55,.75,1));bg(((.02,.05,.07),(.10,.16,.15)));c=cam((9,-10,5),(0,0,2),42,13,18);D_=1.85
+    world((.05,.07,.09),1);skin(40,7,hairs=36,red=((0,-3.0,0),3.2,.35));m,D=mosquito(1,'bite',.75);D['wings'].still(64,10,0);mlight();area((0,9,10),(0,-1,2),5,4200,(.55,.75,1));bg(((.02,.05,.07),(.10,.16,.15)));c=cam((9,-10,5),(0,0,2),42,13,18);D_=1.85
     def up(t): D['fill'](.6+.3*t/1.8);D['head'].rotation_euler=(rad(2*math.sin(t*7)),0,0);k=sm(t/1.8);shotcam(c,(lr(-5.2,-4.2,k),lr(-10.0,-8.0,k),lr(2.6,2.0,k)),(0,-1.9,lr(1.2,1.0,k)),t,40,(0,-1.9,1.2),4,0,27)
     return up,D_
 def bloom(n=13,c1=(.92,.90,.86),c2=(.86,.55,.62),R=9,seed=0):  # daisy-like flower, millimetres, faces up
@@ -371,16 +382,16 @@ def bloom(n=13,c1=(.92,.90,.86),c2=(.86,.55,.62),R=9,seed=0):  # daisy-like flow
     for i in range(230): f=i/230;a=i*2.39996;q=2.6*math.sqrt(f);z=.4+2.7*.55*math.sqrt(max(0,1-(q/2.75)**2));h=.5+.35*rn.random();o=cyl(.10,.07,h,ym,(q*math.cos(a),q*math.sin(a),z+h/2),(rn.normal(0,8)-math.degrees(q*.12*math.sin(a)),rn.normal(0,8)+math.degrees(q*.12*math.cos(a)),0),n=7);P+=[o,ball(.13,y2,(q*math.cos(a),q*math.sin(a),z+h))]
     P.append(limb([(0,0,0),(.6,.3,-9),(0,1.5,-24)],[1.0,.8,.8],plain((.10,.20,.05),.6)));return par(P,empty())
 def O1():  # the males just sip nectar
-    land.daysky(38,140,.20,3.2,.3);f=bloom();f.rotation_euler=(rad(14),rad(-6),0);m,D=mosquito(1,'bite',0);D['wings'].still(64,14,0);D['stylet'].hide_render=True
+    world((.20,.32,.17),.8);sun((-.5,-.6,.7),2.6,(1,.93,.8));f=bloom();f.rotation_euler=(rad(14),rad(-6),0);m,D=mosquito(1,'bite',0);D['wings'].still(64,14,0);D['stylet'].hide_render=True
     # males have feathery feelers: long hairs added to the head
     hm=plain((.10,.075,.05),.5);H=D['head'];rn=np.random.default_rng(4)
     for s in(-1,1):
         for i in range(210): k=rn.random();p=V((s*.15,-.45,.12)).lerp(V((s*.72,-2.15,.34)),k)+V((0,0,.16*math.sin(k*3)));a=rn.uniform(0,6.28);l=.62*(1-.45*k);d=V((math.cos(a),-.55,math.sin(a)));limb([p,p+d*l*.5+V((0,-.05,0)),p+d*l+V((0,-.25*l,0))],[.008,.006,.002],hm,H,2)
-    m.location=(.6,2.6,2.05);m.rotation_euler=(rad(10),0,rad(10));area((-14,-10,16),(0,0,3),8,3600,(1,.92,.80));area((14,10,13),(0,0,3),8,3200,(.7,.85,1));bg(((.04,.12,.02),(.30,.42,.10)),60,60,8,(4,11),50,50,(.4,1.1));c=cam((9,-10,5),(0,0,2),42,13,18);D_=2.2
+    m.location=(.6,2.6,2.05);m.rotation_euler=(rad(10),0,rad(10));area((-14,-10,16),(0,0,3),8,3600,(1,.92,.80));area((14,10,13),(0,0,3),8,3200,(.7,.85,1));bg(((.04,.12,.02),(.30,.42,.10)),60,30,8,(4,11),50,50,(.4,1.1));c=cam((9,-10,5),(0,0,2),42,13,18);D_=2.2
     def up(t): D['head'].rotation_euler=(rad(-3+4*math.sin(t*5)),0,rad(2*math.sin(t*3)));k=sm(t/2.1);shotcam(c,(lr(-10,-8.2,k),lr(-12.5,-11.6,k),lr(8.6,7.6,k)),(.2,.9,lr(3.2,3.5,k)),t,44,(.4,.6,3.8),6,0,28)
     return up,D_
 def P1():  # one hundred out of 3,500
-    world((.012,.016,.022),1);box(9,9,.1,plain((.02,.022,.026),.35,0,.3),(0,0,-.06),bev=0);v=[];F=[]
+    world((.012,.016,.022),1);box(9,9,.1,plain((.02,.022,.026),.95),(0,0,-.06),bev=0);v=[];F=[]
     def quad_(P): i=len(v);v.extend(P);F.append(tuple(range(i,i+len(P))))
     # flat little mosquito sign
     for a,b in(((0,-.012),(0,.030)),): pass
@@ -394,9 +405,9 @@ def P1():  # one hundred out of 3,500
         for i in range(W): n=j*W+i;o=link(bpy.data.objects.new('i',m2 if n in pick else me));o.location=((i-(W-1)/2)*.085,(j-(H_-1)/2)*.098,0);n in pick and Rd.append(o)
     area((-2,-3,5),(0,0,0),3,150,(1,.95,.9));c=cam((0,-3,6),(0,0,0),46,7,8);D=2.45
     def up(t):
-        k=sm((t-.75)/.35);rb_.inputs['Emission Strength'].default_value=.05+7*k;rb_.inputs['Base Color'].default_value=(lr(.55,.8,k),lr(.60,.05,k),lr(.66,.03,k),1);rb_.inputs['Emission Color'].default_value=(lr(.55,1,k),lr(.65,.05,k),lr(.78,.03,k),1)
+        k=sm((t-1.05)/.35);rb_.inputs['Emission Strength'].default_value=.05+7*k;rb_.inputs['Base Color'].default_value=(lr(.55,.8,k),lr(.60,.05,k),lr(.66,.03,k),1);rb_.inputs['Emission Color'].default_value=(lr(.55,1,k),lr(.65,.05,k),lr(.78,.03,k),1)
         for o in Rd: o.scale=[1+.75*k]*3;o.location.z=.06*k
-        q=t/D;shotcam(c,(0,lr(-2.6,-1.6,q),lr(6.0,8.6,q)),(0,lr(-.35,-.15,q),0),t,46,(0,0,0),.6,lr(-3,2,q),29)
+        q=t/D;shotcam(c,(0,lr(-.55,-1.6,sm(q*1.15)),lr(.95,8.4,sm(q*1.15))),(0,lr(.0,-.15,sm(q*1.15)),0),t,46,(0,0,0),.6,lr(-3,2,q),29)
     return up,D
 def P2():  # those hundred spread disease
     world((.05,.004,.004),1);m,D=mosquito(1,'fly',.55);area((-14,-10,12),(0,0,0),7,5200,(1,.35,.22));area((12,9,9),(0,0,0),7,6200,(1,.20,.12));area((2,-15,3),(0,0,0),5,1100,(1,.75,.65));R,pm=cells(26,9,((-13,13),(8,30),(-15,15)));c=cam((0,-14,0),(0,0,0),40,13,18);T_=1.55

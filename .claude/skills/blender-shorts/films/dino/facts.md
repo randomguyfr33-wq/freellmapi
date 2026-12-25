@@ -1,0 +1,6 @@
+# dino: facts checked 25 Dec 2026
+
+- Asteroid about 10 km (6 miles) wide, 66 million years ago, about 75% of species lost, fires, giant waves, dark and cold: https://www.nhm.ac.uk/discover/how-an-asteroid-caused-extinction-of-dinosaurs.html , https://www.nsf.gov/science-matters/moment-changed-earth , https://en.wikipedia.org/wiki/Chicxulub_crater
+- T. rex lived about 66 million years before us and about 80 million years after Stegosaurus: USGS https://pubs.usgs.gov/gip/dinosaurs/people.html , https://www.smithsonianmag.com/science-nature/on-dinosaur-time-65556840/
+- Birds are living dinosaurs: https://nhm.ac.uk/discover/how-dinosaurs-evolved-into-birds.html , https://www.amnh.org/explore/videos/dinosaurs-and-fossils/are-any-dinosaurs-still-alive-today
+- Mammals were mostly small beside the dinosaurs and grew big after they were gone: same Natural History Museum page.

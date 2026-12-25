@@ -106,7 +106,7 @@ def backearth(d=40,r=60,sd=(.6,-.5,.5),lon=-95,x=6,z=-58): e,a,k=earth(r,(x,d+r,
 def C():  # let's go
     e,wh=inside('desert');h=make('guy');seat(h,0,None,.24);k=make('friend');seat(k,-.78,None,.24,-.53);c=cam((0,-1,1.2),(0,0,1.1),40,1,2.2);D=1.2
     def up(t):
-        n=sm((t-.1)/.3);drivepose(h,WC,t,.4*math.sin(t*5),(4,0),(2-6*n,3*n,lr(0,-5,n)),5-9*n);h.expr({'grin':.95*n,'calm':1-n},eye_closure=blink(t,.12));sidepose(k,(0-4*n,0,10),(2,8),(4,0,0));k.expr({'grin':.9});h.apply();k.apply();wh.rotation_euler=(rad(-68),0,rad(6*math.sin(t*5)));f=face_at(h);shotcam(c,(-.36+.06*t,-1.42,1.27),(-.37,.2,1.07),t,56,f,1.2,0,6)
+        n=sm((t-.1)/.3);drivepose(h,WC,t,.4*math.sin(t*5),(4,0),(2-6*n,3*n,lr(0,-5,n)),5-9*n);h.expr({'grin':.95*n,'calm':1-n},eye_closure=blink(t,.12));sidepose(k,(0-4*n,0,10),(2,8),(4,0,0));k.expr({'grin':.9});h.apply();k.apply();wh.rotation_euler=(rad(-68),0,rad(6*math.sin(t*5)));f=face_at(h);shotcam(c,(-.36+.06*t,-1.42,1.27),(-.37,.2,1.07),t,66,f,1.2,0,6)
     return up,D
 def dash(f,w=.24):
     world((.05,.06,.09),.4);bk=plain((.014,.015,.017),.5);box(.9,.10,.6,bk,(0,.06,0),bev=.03);o=pic(w,w,MY+f,(0,-.012,0),em=.9);ri=tube([(w*.505*math.cos(a),-.018,w*.505*math.sin(a)) for a in [i*2*math.pi/60 for i in range(61)]],.006,plain((.6,.61,.63),.2,1));nd=empty((0,-.020,0));q=box(w*.42,.003,.0055,glow((1,.10,.03),5),(w*.15,0,0),bev=.001);q.parent=nd;cyl(.018,.018,.014,plain((.02,.02,.022),.3,0,.5),(0,-.022,0),(90,0,0));area((-.5,-.5,.5),(0,0,0),.3,2.2,(1,.85,.7));area((.5,-.4,.1),(0,0,0),.3,1.2,(.5,.7,1));return nd
@@ -169,7 +169,7 @@ def K_():  # after one hour the ground is a planet
 def M():  # you're in space: faces
     e,wh=inside('space');A_=backearth();h=make('guy');seat(h,0,None,.24);k=make('friend');seat(k,-.78,None,.24,-.53);c=cam((0,-1,1.2),(0,0,1.1),40,1,2.2);D=1.7
     def up(t):
-        n=sm((t-.1)/.5);drivepose(h,WC,t,0,(0,lr(0,8,n)),(-2-6*n,0,8*n),2);h.expr({'shock':.45,'smile':.55},eye_closure=blink(t,.9));sidepose(k,(-4*n,0,-14*n),(-2,-8*n));k.expr({'shock':.55,'smile':.5});h.apply();k.apply();A_.rotation_euler.z+=0;f=face_at(h);shotcam(c,(-.36+.05*t,-1.42,1.27),(-.38,.2,1.08),t,56,f,.6,0,15)
+        n=sm((t-.1)/.5);drivepose(h,WC,t,0,(0,lr(0,8,n)),(-2-6*n,0,8*n),2);h.expr({'shock':.45,'smile':.55},eye_closure=blink(t,.9));sidepose(k,(-4*n,0,-14*n),(-2,-8*n));k.expr({'shock':.55,'smile':.5});h.apply();k.apply();A_.rotation_euler.z+=0;f=face_at(h);shotcam(c,(-.36+.05*t,-1.42,1.27),(-.38,.2,1.08),t,66,f,.6,0,15)
     return up,D
 def N():  # road sign: 62 miles
     desert();P=climb(70,-60);road(P,-40,400);S_=empty((1.0,-14,0));w=3.6;par([pic(w,w*760/1200,MY+'dr_sign1.png',(0,-.0,3.2)),box(w+.02,.05,w*760/1200+.02,plain((.4,.41,.42),.4,1),(0,.035,3.2),bev=.01),cyl(.06,.06,3.4,plain((.4,.41,.42),.4,1),(-1.2,.10,1.3)),cyl(.06,.06,3.4,plain((.4,.41,.42),.4,1),(1.2,.10,1.3))],S_);S_.location=(-4.6,-15,0);S_.rotation_euler=(0,0,rad(180-6));e,D=autocar();h,f=crew(e);area((-3.0,-7,4),(-4.6,-15,3),2.5,190,(1,.85,.68));c=cam((0,8,2),(0,0,1),50,6,6);T_=2.5
@@ -208,7 +208,7 @@ def P1():  # the Space Station
 def P2():  # both wave at the station
     e,wh=inside('space');backearth(lon=-60);h=make('guy');seat(h,0,None,.24);k=make('friend');seat(k,-.78,None,.24,-.53);c=cam((0,-1,1.2),(0,0,1.1),40,1,2.4);D=1.4
     def up(t):
-        w=math.sin(t*13);v=math.sin(t*12+1.5);drivepose(h,WC,t,0,(-3,6),(-5,0,6),2,one=1);h.arm('R',V((-.30,-.12,1.18))-V(h.rig.location),pole=(-.6,.4,-1),fingers=(-.05+.30*w,-.10,1),palm=(0,-1,-.05));h.curl('R',7,6,3);h.expr({'grin':.95},eye_closure=blink(t,.8));sidepose(k,(-5,0,-4),(-3,-4));hold(k,'L',(-.50,-.12,1.16),pole=(.6,.4,-1),fingers=(.05+.30*v,-.10,1),palm=(0,-1,-.05));k.curl('L',7,6,3);k.expr({'grin':.9});h.apply();k.apply();f=face_at(h);shotcam(c,(-.36+.05*t,-1.42,1.27),(-.38,.2,1.08),t,60,f,.7,0,20)
+        w=math.sin(t*13);v=math.sin(t*12+1.5);drivepose(h,WC,t,0,(-3,6),(-5,0,6),2,one=1);h.arm('R',V((-.30,-.12,1.18))-V(h.rig.location),pole=(-.6,.4,-1),fingers=(-.05+.30*w,-.10,1),palm=(0,-1,-.05));h.curl('R',7,6,3);h.expr({'grin':.95},eye_closure=blink(t,.8));sidepose(k,(-5,0,-4),(-3,-4));hold(k,'L',(-.50,-.12,1.16),pole=(.6,.4,-1),fingers=(.05+.30*v,-.10,1),palm=(0,-1,-.05));k.curl('L',7,6,3);k.expr({'grin':.9});h.apply();k.apply();f=face_at(h);shotcam(c,(-.36+.05*t,-1.42,1.27),(-.38,.2,1.08),t,66,f,.7,0,20)
     return up,D
 def Q_():  # keep driving
     sd=(.55,.4,.6);spacelight(sd,4.2);E_,a,k=earth(26,(-26,-60,-78),sd,10,-20,200);u,R,e,D=rigup(1);h,f=crew(e);area((-3,6,-5),(0,.8,0),3,90,(1,.5,.3));c=cam((0,8,2),(0,0,1),50,6,6);T_=1.5
@@ -217,7 +217,7 @@ def Q_():  # keep driving
 def R1():  # day and night
     space_world(1,60);e,wh=cabin();h=make('guy',hi=1);seat(h,0,None,.24);k1=area((1.5,-1.3,1.6),(0,.15,1.15),.5,22,(1,.9,.75));k2=area((-1.2,-.6,1.5),(0,.15,1.15),.5,9,(.35,.5,1));area((0,1.3,1.6),(0,.2,1.2),.5,8,(.5,.7,1));c=cam((0,-1,1.2),(0,0,1.1),40,1,2.0);D=1.4
     def up(t):
-        q=(t*2.35)%1;d=max(0,math.sin(q*math.pi*2));k1.location=(2*math.cos(q*math.pi*2),-1.3,1.0+1.3*d);k1.data.energy=34*d**.6;k2.data.energy=3+7*(1-d);y=kf(t,(0,0),(.35,0),(.75,1),(1.1,1),(1.35,.2));drivepose(h,WC,t,0,(4,0),(3-12*y,3*y,4),3);h.expr({'tired':.75*(1-y),'yawn':y*.95});h.apply();f=face_at(h);shotcam(c,(f.x-.22,f.y-.92+.05*t,f.z-.02),(f.x-.01,f.y,f.z-.10),t,37,f,.7,0,22)
+        q=(t*2.35)%1;d=max(0,math.sin(q*math.pi*2));k1.location=(2*math.cos(q*math.pi*2),-1.3,1.0+1.3*d);k1.data.energy=34*d**.6;k2.data.energy=14+10*(1-d);y=kf(t,(0,0),(.35,0),(.75,1),(1.1,1),(1.35,.2));drivepose(h,WC,t,0,(4,0),(3-12*y,3*y,4),3);h.expr({'tired':.75*(1-y),'yawn':y*.95});h.apply();f=face_at(h);shotcam(c,(f.x-.22,f.y-.92+.05*t,f.z-.02),(f.x-.01,f.y,f.z-.10),t,37,f,.7,0,22)
     return up,D
 def R2():  # no breaks: the friend is out cold
     e,wh=inside('space');k=make('friend');seat(k,-.78,None,.24,-.53);h=make('guy');seat(h,0,None,.24);c=cam((0,-1,1.2),(0,0,1.1),40,1,2.0);D=1.05
@@ -226,7 +226,7 @@ def R2():  # no breaks: the friend is out cold
     return up,D
 def S1():  # the Moon through the windscreen
     spacelight((.8,.35,.4),0);sd=(.75,.45,.35);sun(sd,3.6,(1,.98,.95));mo=moon(24,(-1,-128,13));e,wh=cabin();h=make('guy');seat(h,0,None,.24);k=make('friend');seat(k,-.78,None,.24,-.53);R=road(None,-10,150,glowy=1);R.location=(0,0,-.45);area((-.4,-.55,.95),(-.4,.3,1.1),.3,1.2,(.4,.75,1));area((.9,1.0,1.5),(-.2,.2,1.1),.4,3,(1,.8,.6));drivepose(h,WC);h.apply();sidepose(k);k.apply();c=cam((0,1,1.2),(0,0,1.1),40,1,5.6);D=1.2
-    def up(t): R.location=(0,(t*26.8)%12,-.45);drivepose(h,WC,t,0,(0,0),(-3,0,-3));h.apply();sidepose(k,(-4,0,6));k.apply();mo.location=(1.5,-128+16*t,9+1*t);shotcam(c,(-.39,.42-.08*t,1.21),(-.36,-1.4,1.17),t,66,(-.3,-6,1.2),.5,0,24)
+    def up(t): R.location=(0,(t*26.8)%12,-.45);drivepose(h,WC,t,0,(0,0),(-3,0,-3));h.apply();sidepose(k,(-4,0,6));k.apply();mo.location=(1.5,-128+16*t,9+1*t);shotcam(c,(-.39,.40-.08*t,1.13),(-.36,-1.4,1.145),t,66,(-.3,-6,1.2),.5,0,24)
     return up,D
 def S2():  # arriving at the Moon
     sd=(-.65,.55,.4);spacelight(sd,5);mo=moon(78,(0,0,0),6,10,384);u,R,e,D=rigup(-1);h,f=crew(e);area((5,5,-3),(0,.8,0),3,70,(.8,.85,1));c=cam((0,8,2),(0,0,1),50,6,9);T_=1.7
@@ -267,7 +267,7 @@ def kidpose(k,wc=None,hd=(0,0,0),look=(0,0)):
 def V1():  # great-great-grandkids at the wheel
     e,wh,k,g=kids();c=cam((0,-1,1.2),(0,0,1.1),40,1,2.4);D=2.35
     def up(t):
-        tr=math.sin(t*4.5);kidpose(k,WC,(-3,3*tr,-3),(-2,0));k.expr({'grin':.9},eye_closure=blink(t,.7));kidpose(g,None,(-2,0,12),(0,10));g.expr({'smile':.8},mouth_open=.12*max(0,math.sin(t*10)),eye_closure=blink(t,1.4));wh.rotation_euler=(rad(-68),0,rad(-9*tr));k.apply();g.apply();f=face_at(k);shotcam(c,(-.36+.05*t,-1.42+.05*t,1.24),(-.36,.2,.97),t,60,f,.8,2*tr,30)
+        tr=math.sin(t*4.5);kidpose(k,WC,(-3,3*tr,-3),(-2,0));k.expr({'grin':.9},eye_closure=blink(t,.7));kidpose(g,None,(-2,0,12),(0,10));g.expr({'smile':.8},mouth_open=.12*max(0,math.sin(t*10)),eye_closure=blink(t,1.4));wh.rotation_euler=(rad(-68),0,rad(-9*tr));k.apply();g.apply();f=face_at(k);shotcam(c,(-.36+.05*t,-1.42+.05*t,1.24),(-.36,.2,.97),t,66,f,.8,2*tr,30)
     return up,D
 def V2():
     e,wh,k,g=kids();c=cam((0,-1,1.2),(0,0,1.1),40,1,2.0);D=1.6
@@ -275,7 +275,7 @@ def V2():
         n=sm((t-.3)/.4);kidpose(g,None,(-6,0,lr(16,2,n)),(-3,0));g.expr({'shock':.45*n,'grin':.75},eye_closure=blink(t,.35));kidpose(k,WC,(-2,0,-8),(0,-6));k.expr({'grin':.8});g.apply();k.apply();f=face_at(g);shotcam(c,(f.x+.22,f.y-1.0+.06*t,f.z+.0),(f.x+.03,f.y,f.z-.12),t,42,f,.7,0,31)
     return up,D
 def W1():  # the nearest star, far away
-    space_world(1.6,140);u,R,e,D=rigup(-1,.6);h,f=crew(e);q=((-7.2,4.0,-4.6),(0,.4,2.4));suncore(1.5,aim(*q,4,17,160),(1,.06,.01),(1,.25,.08),6,6);halo(15,aim(*q,4,17,163),q[0],(1,.22,.08),1.7,3);area((3,6,-5),(0,.8,0),3,110,(.6,.7,1));area((-4,-4,6),(0,.8,0),3,90,(1,.35,.2));c=cam((0,8,2),(0,0,1),50,6,7);T_=2.3
+    space_world(1.6,140);u,R,e,D=rigup(-1,.6);h,f=crew(e);q=((-7.2,4.0,-4.6),(0,.4,2.4));suncore(1.5,aim(*q,-9,15,160),(1,.06,.01),(1,.25,.08),6,6);halo(15,aim(*q,-9,15,163),q[0],(1,.22,.08),1.7,3);area((3,6,-5),(0,.8,0),3,110,(.6,.7,1));area((-4,-4,6),(0,.8,0),3,90,(1,.35,.2));c=cam((0,8,2),(0,0,1),50,6,7);T_=2.3
     def up(t): R.location=(0,(t*26.8)%12,0);roll(D,t*80);shotcam(c,(-7.2+.3*t,4.0,-4.6+.3*t),(0,.4,2.4),t,56,(0,.8,0),.7,0,32)
     return up,T_
 def W2():  # a red dwarf fills the sky
@@ -294,8 +294,8 @@ def Y1():  # home: space isn't far away
     def up(t): R.location=(0,(t*26.8)%12,0);roll(D,t*80);k.rotation_euler=(0,0,.002*t);shotcam(c,(6.8-.4*t,3.9,3.4),(0,.45,-.1),t,54,(0,.8,0),.6,0,35)
     return up,T_
 def Y2():  # everything in it is
-    sd=(-.7,.35,.5);spacelight(sd,4.4);E_,a,k=earth(9,(66,-38,-48),sd,20,-90,160);u,R,e,D=rigup(-1);h,f=crew(e);area((3,6,-4),(0,.8,0),3,80,(.7,.8,1));c=cam((0,8,2),(0,0,1),50,6,7);T_=3.7
-    def up(t): R.location=(0,(t*26.8)%12,0);roll(D,t*80);k_=sm(t/3.6)*.75+.25*t/3.6;q=V((-1,.52,.42)).normalized();shotcam(c,V((0,.6,.4))+q*lr(8.5,34,k_),V((0,.6,.4)).lerp(V((3,-1,-3)),k_),t,52,(0,.8,0),.6,0,36)
+    sd=(-.7,.35,.5);spacelight(sd,4.4);E_,a,k=earth(9,(62,-22,-44),sd,20,-90,160);u,R,e,D=rigup(-1);h,f=crew(e);area((3,6,-4),(0,.8,0),3,80,(.7,.8,1));c=cam((0,8,2),(0,0,1),50,6,7);T_=3.7
+    def up(t): R.location=(0,(t*26.8)%12,0);roll(D,t*80);k_=sm(t/3.6)*.75+.25*t/3.6;q=V((-1,.52,.42)).normalized();shotcam(c,V((0,.6,.4))+q*lr(8.5,34,k_),V((0,.6,.4)).lerp(V((0,2.6,-3)),k_),t,52,(0,.8,0),.6,0,36)
     return up,T_
 FN=dict(A=A,B=B,C=C,C2=C2,D1=D1,E=E,F1=F1,F2=F2,G2=G2,G=G,H=H,K_=K_,J1=J1,J2=J2,D2=D2,M=M,N=N,O1=O1,O2=O2,P1=P1,P2=P2,Q=Q_,R1=R1,R2=R2,S1=S1,S2=S2,T1=T1,T2=T2,U1=U1,U2=U2,V1=V1,V2=V2,W1=W1,W2=W2,X=X,Y1=Y1,Y2=Y2,L=None)
 SPEED=1.0

@@ -3,7 +3,7 @@ import os, json, gzip, urllib.request
 from nature import *
 SC=os.environ.get('SHORTS',os.path.expanduser('~/shorts'))+'/scans/'
 # name: (id on Sketchfab / Objaverse, maker) ; all marked CC0 by their owner
-IDS=dict(bat='9e3eb598',fly='15790094',beeeater='7d9d998d',bunting='aa7963bd',dove='cc36e7c5',duck='7ab7629b',raven='ec9c0ac7',owl='0e65de59',starling='2aefae6e',roller='61266984',trex='cf48487d',tristeg='e9c507f1',trioss='06cb55f9',baryonyx='3e97de2f',duel='e9fa58a7',cricket='c6477f41',ladybird='b1420100',meteor='e58bafa4',apollo='bf46ddbf',shuttle='5f7176a2',acorn='94bf085f',cone='7982178a')
+IDS=dict(bat='9e3eb598',fly='15790094',beeeater='7d9d998d',bunting='aa7963bd',dove='cc36e7c5',duck='7ab7629b',raven='ec9c0ac7',owl='0e65de59',starling='2aefae6e',roller='61266984',trex='cf48487d',tristeg='e9c507f1',trioss='06cb55f9',baryonyx='3e97de2f',duel='e9fa58a7',cricket='c6477f41',ladybird='b1420100',lionskull='b7b59f40',bearskull='e01dc94d',meteor='e58bafa4',apollo='bf46ddbf',shuttle='5f7176a2',acorn='94bf085f',cone='7982178a')
 BASE='https://huggingface.co/datasets/allenai/objaverse/resolve/main/'
 def fetch(name):
     os.makedirs(SC,exist_ok=True);p=SC+name+'.glb'

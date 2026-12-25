@@ -1,0 +1,31 @@
+# spoken text; caption chunks split by |  (spoken~shown)
+L=["What if the dinosaurs|never died out?",
+"Sixty-six million~66 million|years ago,|a rock about|six miles wide~6 miles wide|hit the Earth.",
+"There were fires|and giant waves.|Then the sky went dark,|and the planet got cold.",
+"Around three out of four~Around 3 out of 4|species|were wiped out.",
+"But imagine|the rock had missed.",
+"Dinosaurs keep|ruling the land,|like they already had|for well over|a hundred million years.~100 million years.",
+"In fact,|T. rex lived closer|in time to you|than to Stegosaurus.",
+"Maybe some|would get smarter.|Maybe some|would get bigger.|We can only guess.",
+"And our ancestors?|Tiny, furry animals,|hiding in the dark.",
+"Mammals only got|their big chance|after the giants|were gone.",
+"So no elephants.|No whales.|And very likely,|no you.",
+"But here's the twist.|They never fully|died out.",
+"Birds are|living dinosaurs.|Every pigeon.|Every penguin.|Every chicken.",
+"So yes,|you've probably eaten|dinosaur nuggets.|Real ones."]
+ACTED=[
+'[excited] What if the DINOSAURS NEVER died OUT?!',
+'[excited] SIXTY-six MILLION years ago, a ROCK about SIX miles WIDE HIT the EARTH!',
+'[surprised] There were FIRES and GIANT WAVES! Then the SKY went DARK, and the PLANET got COLD!',
+'[amazed] Around THREE out of FOUR species were WIPED OUT!',
+'[excited] But IMAGINE the rock had MISSED!',
+'[excited] DINOSAURS keep RULING the LAND, like they ALREADY had for well over a HUNDRED MILLION years!',
+'[amazed] In FACT, T. rex lived CLOSER in time to YOU than to STEGOSAURUS!',
+'[surprised] Maybe SOME would get SMARTER! Maybe SOME would get BIGGER! We can only GUESS!',
+'[happy] And OUR ancestors? TINY, FURRY animals, HIDING in the DARK!',
+'[excited] MAMMALS only got their BIG chance AFTER the GIANTS were GONE!',
+'[surprised] So NO elephants! NO whales! And VERY likely, no YOU!',
+"[excited] But here's the TWIST! They NEVER fully died OUT!",
+'[amazed] BIRDS are LIVING dinosaurs! Every PIGEON! Every PENGUIN! Every CHICKEN!',
+"[laughing] So YES, you've PROBABLY eaten DINOSAUR nuggets! REAL ones!"]
+TAKE={9:1}  # the livelier take swallows "mammals"
