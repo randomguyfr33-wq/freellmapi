@@ -128,7 +128,7 @@ def O():  # held in orbit ... and then not
         a=a0+w*min(t,t0);p=V((R*math.cos(a),R*math.sin(a),0));q=V((-math.sin(a),math.cos(a),0))
         if t>t0: b=p;p=p+q*(R*w*(t-t0));tr.location=(b+p)/2;tr.scale=(1,1,max(.001,(p-b).length));tr.rotation_euler=q.to_track_quat('Z','Y').to_euler();tr.hide_render=False
         else: tr.hide_render=True
-        ln.hide_render=t>t0+.25 and (int(t*24)%2==0 or t>t0+.6);e.location=p;e.rotation_euler=(rad(18),0,t*2.5);spacecam(c,(0,-9.4,7.2),(.25,-.55,-.2),52)
+        ln.hide_render=t>t0+.25 and (int(t*24)%2==0 or t>t0+.6);e.location=p;e.rotation_euler=(rad(18),0,t*2.5);u=max(0,t-t0);k=sm(u/1.0);spacecam(c,(0,-9.4,7.2),(.25+(p.x-.6)*.80*k,-.55,-.2),52)
     return up,D
 def P1():  # flung out into the dark
     stars(1.6,galaxy(0,5,20));sunlight((-.55,-.7,.6),1.15,COLD,12);sv=(-.55,-.7,.6);e=earth(sun=sv,atm=.45,lights=5);c=cam((0,-6,0),(0,0,0),44);r=np.random.default_rng(1);d=V((.35,-1,-.12)).normalized();Q=d.to_track_quat('Z','Y').to_euler();L=[]
@@ -158,7 +158,7 @@ def Q():  # freezing indoors
     livingroom(1);h=make('guy',**GJ);puffer(h,(.05,.10,.20));h.rig.location=(0,.40,-.40);bn=beanie(h,(.34,.05,.04));sc=scarf(h,(.40,.28,.06));area((-1.3,-1.2,1.6),(0,.25,1.1),.6,24,(1,.66,.36));area((1.4,-.6,1.8),(0,.25,1.1),.6,20,COLD);c=cam((0,-1.4,1.3),(0,.4,1.05),36,1.5,2.4);br=Breath();D=2.3
     def up(t):
         sh=math.sin(t*2*math.pi*8);h.reset();sit(h,.12,-.44,.40,2);h.spine(10,1.0*sh,0);h.head(3+sh,1.3*sh,lr(-12,8,sm((t-.7)/.5)));h.look(0,lr(-6,3,sm((t-.7)/.5)));R_=h.fk('upperarm01.R')[1];L_=h.fk('upperarm01.L')[1];z=(R_.z+L_.z)/2
-        w=.02*math.sin(t*14);h.arm('R',(-.045,-.36,z-.10+w),pole=(-1,.2,-.8),fingers=(.10,-.20,1),palm=(1,.05,.0));h.arm('L',(.045,-.36,z-.10-w),pole=(1,.2,-.8),fingers=(-.10,-.20,1),palm=(-1,.05,.0));h.curl('R',6,4);h.curl('L',6,4)
+        w=.02*math.sin(t*14);h.arm('R',(-.056,-.36,z-.10+w),pole=(-1,.2,-.8),fingers=(.10,-.20,1),palm=(1,.05,.0));h.arm('L',(.056,-.36,z-.10-w),pole=(1,.2,-.8),fingers=(-.10,-.20,1),palm=(-1,.05,.0));h.curl('R',6,4);h.curl('L',6,4)
         h.expr({'worry':.9},mouth_parling=.5,mouth_open=.05,eye_closure=blink(t,.6,1.7)*.8);h.apply();onhead(h,bn,.044);onneck(h,sc);br.set(face_at(h),t);shotcam(c,(.10-.05*t,-1.32+.08*t,1.16),(0,.25,1.02),t,40,face_at(h),.8,0,12)
     return up,D
 def R():  # below freezing
@@ -183,9 +183,9 @@ def T_():  # Iceland: steam from the ground keeps the lights on
     stars(2.0,galaxy(10,34,60),.05);far((.3,.34,.4));sn=ground((.10,.095,.09),(.06,.058,.056),.5,.06,snow=1);fn=lambda X,Y:.12*fbm(X*.3,Y*.3,4,2)+np.maximum(0,fbm(X*.022,Y*.022,4,9)+.1)*22*np.clip((Y-34)/25,0,1);grid(-90,90,-8,150,260,260,fn,sn);mt=plain((.42,.44,.46),.35,.7);wl=paint((.20,.24,.27),.7);box(9,6,3.6,wl,(3.4,20,1.8),bev=.05);box(9.4,6.4,.3,plain((.55,.58,.62),.8),(3.4,20,3.7),bev=.1);[box(1.0,.05,.8,glow((1,.62,.28),5),(x,16.97,1.9),bev=0) for x in(.2,2,3.8,5.6)];[box(.5,.06,.06,mt,(x,16.95,1.4)) for x in(.2,2)]
     for i,(x,y) in enumerate(((-3.4,17),(-5.4,21),(-1.6,23))): cyl(.9,.8,2.2,mt,(x,y,1.1));cyl(.35,.35,1.6,mt,(x,y,2.9));l=bpy.data.lights.new('q','POINT');l.energy=180;l.color=(1,.66,.34);l.shadow_soft_size=.2;link(bpy.data.objects.new('q',l)).location=(x+1.2,y-1.4,2.6)
     for y0 in(9.5,11.0): tube([(-12,y0,.9),(-4,y0,.9),(1,y0+.2,.9),(3,y0+3,.9),(3.2,17,.9)],.26,mt);[box(.10,.4,.9,mt,(x,y0,.4)) for x in range(-10,2,3)]
-    sunlight((-.5,.5,.6),.45,COLD,8);c=cam((0,-3,2.6),(0,18,4),46);PL=[Plume((x,y,3.7),11,9,(.5,3.0),(.55,.50,.46),.55,.20,(.32,0),i) for i,(x,y) in enumerate(((-3.4,17),(-5.4,21),(-1.6,23)))];h=jackets('friend',(.30,.16,.03),outfit='male_casualsuit02',tex={'male_casualsuit02':'tee_green.jpg'});B1=beanie(h,(.05,.12,.16));h.rig.location=(.75,3.2,.02);h.rig.rotation_euler=(0,0,rad(160));area((2.2,1.6,2.6),(.7,3.2,1.2),.8,22,(1,.70,.42));D=2.1
+    sunlight((-.5,.5,.6),.45,COLD,8);c=cam((0,-3,2.6),(0,18,4),46);PL=[Plume((x,y,3.7),11,9,(.5,3.0),(.55,.50,.46),.55,.20,(.32,0),i) for i,(x,y) in enumerate(((-3.4,17),(-5.4,21),(-1.6,23)))];h=jackets('friend',(.30,.16,.03),outfit='male_casualsuit02',tex={'male_casualsuit02':'tee_green.jpg'});B1=beanie(h,(.05,.12,.16));h.rig.location=(.50,3.2,.02);h.rig.rotation_euler=(0,0,rad(160));area((2.2,1.6,2.6),(.7,3.2,1.2),.8,22,(1,.70,.42));D=2.1
     def up(t):
-        [p.set(t+3) for p in PL];h.reset();h.stand(.12);h.head(-8,0,10);h.apply();onhead(h,B1,.044);shotcam(c,(.1-.15*t,-1.3+.18*t,1.9),(-.1,18,4.4),t,48,(0,14,3),.4,0,15);c.data.dof.use_dof=False
+        [p.set(t+3) for p in PL];h.reset();h.stand(.12);h.head(-8,0,10);h.apply();onhead(h,B1,.044);shotcam(c,(.1-.05*t,-1.3+.18*t,1.9),(-.1,18,4.4),t,48,(0,14,3),.4,0,15);c.data.dof.use_dof=False
     return up,D
 def U():  # a town under ice
     stars(2.0,galaxy(0,30,58),.05);far((.5,.55,.62));sn=ground((.12,.12,.13),(.08,.08,.09),1.0,.05,snow=1);r=np.random.default_rng(4);grid(-60,60,-20,140,240,240,lambda X,Y:.22*fbm(X*.25,Y*.25,4,2)+.40*np.clip((np.abs(X)-3.5)/3,0,1),sn);SM=[]
