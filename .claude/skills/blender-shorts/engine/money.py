@@ -1,5 +1,6 @@
 # coins, heaps of coins, bank notes, a briefcase of cash, day cards. Own drawings, no real currency.
 from kit import *
+from kit import _nm
 import numpy as np
 CR,CH=.00953,.00152
 def _art():
