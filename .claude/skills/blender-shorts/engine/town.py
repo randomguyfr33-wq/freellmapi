@@ -67,15 +67,16 @@ def tuft(seed=0,h=.075,n=22,r=.045,mat=None):
         a=rn.random()*6.28;q=r*math.sqrt(rn.random());x,y=q*math.cos(a),q*math.sin(a);b=rn.random()*6.28;l=h*rn.uniform(.55,1.15);w=.0026;ln=l*rn.uniform(.15,.7);dx,dy=math.cos(b),math.sin(b);k=len(v)
         v+=[(x-dy*w,y+dx*w,-.01),(x+dy*w,y-dx*w,-.01),(x+dx*ln*.35+dy*w*.7,y+dy*ln*.35-dx*w*.7,l*.6),(x+dx*ln*.35-dy*w*.7,y+dy*ln*.35+dx*w*.7,l*.6),(x+dx*ln,y+dy*ln,l)];f+=[(k,k+1,k+2,k+3),(k+3,k+2,k+4)]
     me=bpy.data.meshes.new('tuft');me.from_pydata(v,[],f);me.materials.append(mat or leafmat((.060,.13,.022),.45,.3));return stash(link_(me))
-def lawn(x0,x1,y0,y1,z=0,dens=420,near=None,seed=0,h=.075):
+def lawn(x0,x1,y0,y1,z=0,dens=420,near=None,seed=0,h=.075,skip=None):
     """ground plus blades; near=(x,y,r) keeps blades within r metres of a point so far-away lawns stay light"""
     box(x1-x0,y1-y0,.06,soil(),((x0+x1)/2,(y0+y1)/2,z-.03),bev=0);rn=np.random.default_rng(seed);n=int((x1-x0)*(y1-y0)*dens);p=np.stack([rn.uniform(x0,x1,n),rn.uniform(y0,y1,n)],-1)
     if near: d=np.hypot(p[:,0]-near[0],p[:,1]-near[1]);p=p[rn.random(n)<np.clip(1.6-d/near[2],0,1)]
+    if skip: p=p[~((p[:,0]>skip[0])&(p[:,0]<skip[1])&(p[:,1]>skip[2])&(p[:,1]<skip[3]))]  # a path stays free of grass
     for i in range(2): q=p[i::2];s=rn.random(len(q))*np.pi;instances(np.c_[q,np.full(len(q),z)],np.stack([np.cos(s),0*s,0*s,np.sin(s)],-1),tuft(i,h),rn.uniform(.7,1.35,len(q)))
 def street(x=60,z=0,w=7.5,walk=1.6,verge=1.2):  # the road is centred on y=0; returns y of the far edge of the pavement
     box(x,w,.1,asphalt(),(0,0,z-.05),bev=0);cn=bricks('slab',(.42,.41,.39),(.50,.49,.47),(.20,.20,.19),1.5,50,.012,.9,.5,.012,'Object')
     for i in range(int(x/6)): box(2.4,.13,.004,plain((.62,.60,.50),.8),(-x/2+3+i*6,0,z+.002),bev=0)
-    box(400,400,.04,soil(),(0,0,z-.13),bev=0)
+    box(5000,5000,.04,soil(),(0,0,z-.13),bev=0)
     for s in(-1,1): box(x,verge+.02,.10,soil(),(0,s*(w/2+.16+verge/2),z+.055),bev=0);box(x,.16,.16,plain((.45,.45,.43),.9),(0,s*(w/2+.08),z+.06),bev=.015);box(x,walk,.10,cn,(0,s*(w/2+.16+verge+walk/2),z+.09),bev=.01)
     return w/2+.16+verge+walk
 def tree(loc,h=6.5,r=2.3,seed=0,c=(.070,.145,.030),n=2600):
