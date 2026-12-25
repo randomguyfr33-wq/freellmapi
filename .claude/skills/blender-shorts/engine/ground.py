@@ -353,10 +353,13 @@ def smokemat(i,c,d,op=1.0,em=1.0):
         if m and m.name in bpy.data.materials: return m
     except ReferenceError: pass
     m=bpy.data.materials.new('smk');m.use_nodes=True;t=m.node_tree;t.nodes.remove(t.nodes['Principled BSDF']);a=nd(t,'TexImage');a.image=bpy.data.images.load(TEX+f'smoke{i}.png',check_existing=True);a.image.alpha_mode='CHANNEL_PACKED';a.image.colorspace_settings.name='Non-Color';oi=nd(t,'ObjectInfo');sp=nd(t,'SeparateColor');t.links.new(oi.outputs['Color'],sp.inputs[0]);e=nd(t,'Emission');t.links.new(ramp(t,a.outputs[0],((0,d),(.85,c))),e.inputs[0]);t.links.new(mth(t,'MULTIPLY',sp.outputs[0],em),e.inputs[1]);tr=nd(t,'BsdfTransparent');mx=nd(t,'MixShader');t.links.new(mth(t,'MULTIPLY',mth(t,'MULTIPLY',a.outputs['Alpha'],op),oi.outputs['Alpha']),mx.inputs[0]);t.links.new(tr.outputs[0],mx.inputs[1]);t.links.new(e.outputs[0],mx.inputs[2]);t.links.new(mx.outputs[0],t.nodes['Material Output'].inputs[0]);_sm[k]=m;return m
+TB=48   # how many smoke cards a ray may cross; a film full of smoke raises it (ground.TB=...)
+TBMIN=0
+def tbounce(): q=bpy.context.scene.cycles;q.transparent_max_bounces=TB;q.min_transparent_bounces=TBMIN
 class Smoke:
     """n soft cards. set(i, place, radius, alpha=1, light=1, spin=0, stretch=1) each frame; c = lit colour, d = shaded colour (already as bright as they should look)"""
     def __init__(s,n,c=(.55,.45,.34),d=(.16,.125,.095),seed=0,kinds=range(8),op=1.0,cam_=None):
-        bpy.context.scene.cycles.transparent_max_bounces=48;g=np.random.default_rng(seed);kinds=list(kinds);s.o=[];s.r=g.uniform(-.5,.5,n)
+        tbounce();g=np.random.default_rng(seed);kinds=list(kinds);s.o=[];s.r=g.uniform(-.5,.5,n)
         s.T=cam_ or bpy.context.scene.camera
         if s.T is None: s.T=link(bpy.data.objects.new('smokecam',bpy.data.cameras.new('x')));s.lazy=True   # camera made later: aim is fixed in set()
         else: s.lazy=False
@@ -366,8 +369,8 @@ class Smoke:
         o,e,k=s.o[i]
         if s.lazy and bpy.context.scene.camera is not s.T:
             for _,_,q in s.o: q.target=bpy.context.scene.camera
-            s.lazy=False;bpy.context.scene.cycles.transparent_max_bounces=48
-        bpy.context.scene.cycles.transparent_max_bounces=48;e.location=p;o.scale=(r*st*1.5,r*1.5,1);o.rotation_euler=(0,0,s.r[i]+spin);o.color=(l,1,1,max(0,min(1,a)));o.hide_render=a<=.004
+            s.lazy=False;tbounce()
+        tbounce();e.location=p;o.scale=(r*st*1.5,r*1.5,1);o.rotation_euler=(0,0,s.r[i]+spin);o.color=(l,1,1,max(0,min(1,a)));o.hide_render=a<=.004
 def dustwall(n,box_,seed=0,c=(.42,.33,.24),d=(.20,.15,.11),R=(1.2,2.6),edge=.9,sub=5):  # rolling clouds of dust racing towards +x
     g=np.random.default_rng(seed);n=int(n*2.2);S=Smoke(n,tuple(q*1.15 for q in c),tuple(q*.8 for q in d),seed);K=[(g.uniform(0,2*box_[0]),g.uniform(-box_[1],box_[1]),g.uniform(0,box_[2])*.8,g.uniform(*R),g.uniform(.75,1.25),g.uniform(.45,.85)) for i in range(n)]
     def f(t,v,c=(0,0,0),k=1.0):

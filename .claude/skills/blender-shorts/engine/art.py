@@ -64,5 +64,5 @@ def tee(src,out,col,ymax,mask=()):
     c=np.array(col,float)[None,None]*(1+f[...,None]*.0018);im[top]=np.broadcast_to(c,im.shape)[top];Image.fromarray(im.clip(0,255).astype('uint8')).save('tex/'+out,quality=93)
 tee('outfit_male_casualsuit06.jpg','tee_white.jpg',(212,211,206),.425)
 tee('outfit_male_casualsuit04.jpg','tee_red.jpg',(120,34,30),.40)
-tee('outfit_male_casualsuit02.jpg','tee_green.jpg',(52,82,64),.40)
+tee('outfit_male_casualsuit02.jpg','tee_green.jpg',(52,82,64),.406,[(.735,.60,1,.955)])
 tee('outfit_female_casualsuit01.jpg','wtee.jpg',(188,150,70),.425,[(.72,.425,1,.87)])
