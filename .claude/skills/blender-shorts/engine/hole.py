@@ -24,7 +24,7 @@ class Hole:
                 j=np.nonzero(x_)[0];u=(s0[j]/(s0[j]-s1[j]))[:,None];z=q[j]*(1-u)+q2[j]*u;rr=np.linalg.norm(z,axis=1);o=(rr>r0)&(rr<r1);j=j[o];z=z[o];rr=rr[o];g=live[j];c=cnt[g];m=c<3;g=g[m];c=c[m];z=z[m];rr=rr[m];ph=np.arctan2(z@e2,z@e1);tg=-np.sin(ph)[:,None]*e1+np.cos(ph)[:,None]*e2;ww=w2[j][m];ww=ww/np.linalg.norm(ww,axis=1)[:,None];hr[c,g]=rr;hp[c,g]=ph;hd[c,g]=(ww*tg).sum(1);cnt[g]+=1
             p[live]=q2;v[live]=w2;r=np.linalg.norm(q2,axis=1);dead=r<1.004;esc=(r>far_)&((q2*w2).sum(1)>0);cap[live[dead]]=True;live=live[~(dead|esc)]
             if not len(live): break
-        cap[live]|=np.linalg.norm(p[live],axis=1)<1.6;s.cap=cap;s.hr,s.hp,s.hd=hr,hp,hd;w=v/np.linalg.norm(v,axis=1)[:,None];M=np.array(Euler([rad(q) for q in gal]).to_matrix(),np.float32);w=w@M.T;S=_sky();sh,sw=S.shape[:2];lo=np.arctan2(w[:,1],w[:,0])/(2*np.pi)*sw+sw/2;la=(.5-np.arcsin(np.clip(w[:,2],-1,1))/np.pi)*sh-.5;x0=np.floor(lo).astype(int);y0=np.clip(np.floor(la).astype(int),0,sh-2);fx=(lo-x0)[:,None];fy=np.clip(la-y0,0,1)[:,None];G=lambda a,b:S[b,a%sw];s.bg=((G(x0,y0)*(1-fx)+G(x0+1,y0)*fx)*(1-fy)+(G(x0,y0+1)*(1-fx)+G(x0+1,y0+1)*fx)*fy)*sky;s.bg[cap]=0;s.im=None
+        cap[live]|=np.linalg.norm(p[live],axis=1)<1.6;s.cap=cap;s.hr,s.hp,s.hd=hr,hp,hd;w=v/np.linalg.norm(v,axis=1)[:,None];M=np.array(Euler([rad(q) for q in gal]).to_matrix(),np.float32);w=w@M.T;S=_sky();sh,sw=S.shape[:2];lo=np.arctan2(w[:,1],w[:,0])/(2*np.pi)*sw+sw/2;la=(.5-np.arcsin(np.clip(w[:,2],-1,1))/np.pi)*sh-.5;x0=np.floor(lo).astype(int);y0=np.clip(np.floor(la).astype(int),0,sh-2);fx=(lo-x0)[:,None];fy=np.clip(la-y0,0,1)[:,None];G=lambda a,b:S[b,a%sw];s.bg=((G(x0,y0)*(1-fx)+G(x0+1,y0)*fx)*(1-fy)+(G(x0,y0+1)*(1-fx)+G(x0+1,y0+1)*fx)*fy)*sky;s.bg[cap]=0;s.im=s.node=None
     def frame(s,t=0,fade=1.0):
         H,W=s.res[1],s.res[0];A=np.zeros((H*W,3),np.float32);T=np.ones(H*W,np.float32)
         for c in range(3 if s.disc else 0):
@@ -36,10 +36,12 @@ class Hole:
             from scipy.ndimage import gaussian_filter as gf,zoom
             L=np.maximum(A[::4,::4]-.5,0);L=L[:H//4,:W//4];B=sum(k*np.stack([gf(np.minimum(L[...,i],8),q) for i in range(3)],-1) for q,k in((3,.10),(11,.07),(34,.05)));B=zoom(B,(H/B.shape[0],W/B.shape[1],1),order=1);A+=s.gl*B[:H,:W]
         s.last=A
-        if s.im: q=np.ones((H,W,4),np.float32);q[...,:3]=A;s.im.pixels.foreach_set(q.ravel());s.im.update()
+        if s.im:  # a fresh image every time: Cycles keeps the first picture of an image it already loaded
+            q=np.ones((H,W,4),np.float32);q[...,:3]=A;old=s.node.image;im=bpy.data.images.new('hole',W,H,float_buffer=True,alpha=False);im.colorspace_settings.name='Linear Rec.709';im.pixels.foreach_set(q.ravel());im.update();s.node.image=s.im=im
+            if old: bpy.data.images.remove(old)
         return A
     def plane(s,cam_,y=80,k=1.0,off=(0,0)):  # sheet at distance y from the camera, moves with it; k<1 = closer view
-        W,H=s.res;h=2*y*math.tan(rad(s.fov)/2);w=h*W/H;s.im=bpy.data.images.new('hole',W,H,float_buffer=True,alpha=False);s.im.colorspace_settings.name='Linear Rec.709';me=bpy.data.meshes.new('hp');me.from_pydata([(-w/2,-h/2,0),(w/2,-h/2,0),(w/2,h/2,0),(-w/2,h/2,0)],[],[(0,1,2,3)]);l=me.uv_layers.new();[setattr(l.data[i],'uv',u) for i,u in enumerate([(0,0),(1,0),(1,1),(0,1)])];m=bpy.data.materials.new('hole');m.use_nodes=True;T=NT(m.node_tree);T.N.remove(T.N['Principled BSDF']);a=T.n('TexImage',interpolation='Cubic');a.image=s.im;e=T.n('Emission');T.L.new(a.outputs[0],e.inputs[0]);T.L.new(e.outputs[0],T.N['Material Output'].inputs[0]);o=obj(me,m);o.parent=cam_;o.location=(off[0],off[1],-y);o.scale=(k,k,1);o.visible_shadow=o.visible_diffuse=o.visible_glossy=False;cam_.data.clip_end=max(1000,y*3);s.o=o;return o
+        W,H=s.res;h=2*y*math.tan(rad(s.fov)/2);w=h*W/H;s.im=bpy.data.images.new('hole',W,H,float_buffer=True,alpha=False);s.im.colorspace_settings.name='Linear Rec.709';me=bpy.data.meshes.new('hp');me.from_pydata([(-w/2,-h/2,0),(w/2,-h/2,0),(w/2,h/2,0),(-w/2,h/2,0)],[],[(0,1,2,3)]);l=me.uv_layers.new();[setattr(l.data[i],'uv',u) for i,u in enumerate([(0,0),(1,0),(1,1),(0,1)])];m=bpy.data.materials.new('hole');m.use_nodes=True;T=NT(m.node_tree);T.N.remove(T.N['Principled BSDF']);a=T.n('TexImage',interpolation='Cubic');a.image=s.im;s.node=a;e=T.n('Emission');T.L.new(a.outputs[0],e.inputs[0]);T.L.new(e.outputs[0],T.N['Material Output'].inputs[0]);o=obj(me,m);o.parent=cam_;o.location=(off[0],off[1],-y);o.scale=(k,k,1);o.visible_shadow=o.visible_diffuse=o.visible_glossy=False;cam_.data.clip_end=max(1000,y*3);s.o=o;return o
 if __name__=='__main__':
     import time
     from PIL import Image
