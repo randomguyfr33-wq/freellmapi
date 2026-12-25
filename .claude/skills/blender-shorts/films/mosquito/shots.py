@@ -76,7 +76,7 @@ def C():  # finally!
         if n>0 or 1:
             q=h.fk('wrist.R')[1];ch=V(face_at(h)-V(h.rig.location))+V((-.045,-.115,-.235));p0=ch;hu=V((-.34,-.08,1.93+.05*math.sin(t*14)));h.arm('R',V(p0).lerp(hu,n),pole=V((-1,.1,-.9)),fingers=V((.55,.1,.8)).lerp(V((.05,0,1)),n),palm=V((.1,.95,.1)).lerp(V((.2,-1,0)),n));h.curl('R',lr(58,74,n),lr(20,40,n))
             q=h.fk('wrist.L')[1];hu=V((.34,-.08,1.93+.05*math.sin(t*14+1)));h.arm('L',V(q).lerp(hu,n),pole=(1,.2,-.6),fingers=V((-.25,-1,-.12)).lerp(V((-.05,0,1)),n),palm=V((0,0,-1)).lerp(V((-.2,-1,0)),n));h.curl('L',lr(16,74,n),lr(8,40,n))
-        h.expr({'confused':.6*(1-n),'grin':1.0*n},mouth_open=.35*n,eye_closure=blink(t,.4));h.apply();k.reset();sit(k,.15,-.46,.44,-3);rest(k,.22,-.33,.64);k.spine(4,0,0);k.head(-2,0,lr(14,-16,sm((t-1.05)/.25)));k.look(0,-8);k.expr({'calm':1-n,'grin':.9*n});k.apply();shotcam(c,(lr(-.02,.02,n),lr(-1.55,-1.85,n),1.26),(lr(.0,.12,n),.35,lr(1.10,1.16,n)),t,lr(40,48,n),face_at(h),.8,0,3)
+        h.expr({'confused':.6*(1-n),'grin':1.0*n},mouth_open=.35*n,eye_closure=blink(t,.4));h.apply();k.reset();sit(k,.15,-.46,.44,-3);rest(k,.22,-.33,.64);k.spine(4,0,0);k.head(-2,0,lr(14,-16,sm((t-1.05)/.25)));k.look(0,-8);k.expr({'calm':1-n,'grin':.9*n});k.apply();shotcam(c,(lr(-.02,.02,n),lr(-1.55,-1.85,n),1.26),(lr(.0,.12,n),.35,lr(1.24,1.33,n)),t,lr(33,45,n),face_at(h),.8,0,3)
     return up,D
 def E():  # no more itching
     land.daysky(30,120,.14,3.4,.5);land.far((.05,.085,.03),0);gm=land.grassmat();rn=np.random.default_rng(1);land.blades(np.stack([rn.uniform(-3,3,16000),rn.uniform(.2,7,16000),np.zeros(16000)],1),.09,gm,.004);[land.tree((x,y,0),h_,i) for i,(x,y,h_) in enumerate(((-2.6,6,5),(1.9,7.5,6),(4,6,5)))];h=make('friend');h.rig.location=(0,0,0);bm=plain((.38,.05,.03),.5);area((-1.6,-1.8,2.2),(0,0,1.4),1,60,(1,.92,.8));c=cam((0,-2,1.5),(0,0,1.4),36,1.5,2.2);D=1.5
@@ -137,7 +137,7 @@ def H2():  # dengue
         shotcam(c,(.8-t,-10.5+1.5*t,.4),(0,0,0),t,46,(0,-2,0),5,0,11)
     return up,T_
 def H3():  # fever
-    bedroom('clock.png');h=make('woman',tone=(1.0,.94,.76),hi=1);h.rig.rotation_euler=(rad(-90),0,0);h.rig.location=(0,.74-h.eyeh.z-.05,.645);soft(.68,.44,.19,fabric((.60,.62,.66)),(0,.76,.60),dent=(0,-.02,.055),seed=2);h.reset();lie(h);h.apply();cover(h,(.30,.32,.31));soft(.17,.085,.03,fabric((.42,.55,.62),500),(0,.735,.80),seed=5,wr=.0015);area((-1.3,-.7,1.8),(0,.7,.7),.8,24,(1,.80,.55));area((1.3,.9,1.6),(0,.7,.7),.5,16,(.5,.68,1));c=cam((-.98,.12,1.05),(0,.7,.7),30,1.1,2.4);T_=1.3;sw=plain((.9,.92,.92),.05,0,1);rn=np.random.default_rng(2)
+    bedroom('clock.png');h=make('woman',tone=(1.0,.94,.76),hi=1);h.rig.rotation_euler=(rad(-90),0,0);h.rig.location=(0,.74-h.eyeh.z-.05,.645);soft(.68,.44,.19,fabric((.60,.62,.66)),(0,.76,.60),dent=(0,-.02,.055),seed=2);h.reset();lie(h);h.apply();cover(h,(.30,.32,.31));soft(.17,.090,.020,fabric((.42,.55,.62),500),(0,.752,.783),(-26,0,0),seed=5,wr=.0015);area((-1.3,-.7,1.8),(0,.7,.7),.8,24,(1,.80,.55));area((1.3,.9,1.6),(0,.7,.7),.5,16,(.5,.68,1));c=cam((-.98,.12,1.05),(0,.7,.7),30,1.1,2.4);T_=1.3;sw=plain((.9,.92,.92),.05,0,1);rn=np.random.default_rng(2)
     def up(t):
         h.reset();h.head(5,3*math.sin(t*2),10*math.sin(t*1.7+.5));h.look(3,0)
         lie(h)
