@@ -396,3 +396,20 @@ def tornado(h=60,r0=1.6,r1=17,c=(.20,.195,.19),d=(.035,.034,.034),seed=0,loc=(0,
         for i,(a,R,s_) in enumerate(Q): b=a+t*2.6;B.set(i,(loc[0]+R*math.cos(b),loc[1]+R*math.sin(b),loc[2]+s_*.5+.5*math.sin(a*3)),s_*1.2,.75,1,a+t,1.3)
     return f
 def quake(t,t0,k=1.0,d=2.2): u=t-t0;return 0 if u<0 else k*math.exp(-u*d)
+def film(n):  # borrow sets from another film's shots.py
+    s=importlib.util.spec_from_file_location('film_'+n,os.path.join(os.path.dirname(os.path.abspath(__file__)),f'../films/{n}/shots.py'));m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+def icemat(sc=1.0,c=(.80,.88,.92),d=(.16,.42,.56),dirt_=0):  # old blue ice with white crust
+    m,t,b=newmat('ice');v=nd(t,'TexCoord').outputs['Object'];mp=nd(t,'Mapping');mp.inputs['Scale'].default_value=(1,1,.32);t.links.new(v,mp.inputs[0]);f=fbm(t,mp.outputs[0],.55*sc,11,.66,.6);g=nd(t,'NewGeometry');x=nd(t,'SeparateXYZ');t.links.new(g.outputs['Normal'],x.inputs[0]);up=ramp(t,x.outputs[2],((.35,(0,0,0)),(.75,(1,1,1))));q=ramp(t,f,((.28,tuple(k*.45 for k in d)),(.45,d),(.58,tuple((a+k)/2 for a,k in zip(c,d))),(.72,c)));t.links.new(mixc(t,up,q,(.86,.89,.92)),b.inputs['Base Color']);b.inputs['Roughness'].default_value=.45;b.inputs['Coat Weight'].default_value=.25;b.inputs['Coat Roughness'].default_value=.2;bump(t,b,f,.9,.9/sc);return m
+def berg(R=1,seed=0,sub=6,flat=.6,mat=None):  # a chunk of ice with flat broken faces
+    g=np.random.default_rng(seed);me=bpy.data.meshes.new('bg');bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=sub,radius=1);C=[(V(g.normal(0,1,3)).normalized(),g.uniform(.55,.92)) for _ in range(26)]
+    for v in bm.verts:
+        p=v.co.normalized()
+        for n,d in C:
+            k=p.dot(n)
+            if k>d: p=p-n*(k-d)
+        q=noise.fractal(p*2.2+V((seed*3.1,0,0)),1,2,5)*.10+abs(noise.noise(p*5+V((0,seed,0))))*.05;v.co=p*(1+q)
+    bm.to_mesh(me);bm.free();o=obj(me,mat or icemat(3/R),(0,0,0),(0,0,0),True);o.scale=(R,R,R*flat);return o
+def drown(lvl=2.4,clouds=.45,S=(-.7,-1,.5),pw=4.8):  # the planet with a slider that floods the low land; uses the height map
+    world((0,0,0),0);stars(700,300,2);SPC.sunlight(S,pw);e=SPC.earth(1,sun=S,lights=0,clouds=clouds,seg=384);m=next(q for q in bpy.data.materials if q.name.startswith('earth'));t=m.node_tree;b=t.nodes['Principled BSDF'];old=b.inputs['Base Color'].links[0].from_socket;H=nd(t,'TexImage',interpolation='Cubic');H.image=bpy.data.images.load(TEX+'earth_topo.png',check_existing=True);H.image.colorspace_settings.name='Non-Color';n=fbm(t,nd(t,'TexCoord').outputs['Object'],60,6,.6);on=nd(t,'Value');k=mth(t,'DIVIDE',mth(t,'ADD',mth(t,'SUBTRACT',mth(t,'MULTIPLY',on.outputs[0],lvl/255),H.outputs[0]),mth(t,'MULTIPLY',mth(t,'SUBTRACT',n,.5),1.2/255)),1.0/255);w=ramp(t,mth(t,'ADD',k,.5),((.30,(0,0,0)),(.70,(1,1,1))));t.links.new(mixc(t,mth(t,'MULTIPLY',w,ramp(t,on.outputs[0],((0,(0,0,0)),(.05,(1,1,1))))),old,(.006,.045,.095)),b.inputs['Base Color']);on.outputs[0].default_value=0;return e,on.outputs[0]
+def wade(z=.55,size=40,wave=.10,c=(.05,.055,.045),seed=2,loc=(-40,-14,0),rough=.05):  # brown flood water
+    s,m=sea(size,14,wave,.8,3,c,0,seed,2,(loc[0],loc[1],z),rough);m.use_foam=False;return s,m

@@ -35,4 +35,5 @@ def roar(t0,g): d=1.3;t=T(d);x=norm(np.sign(np.sin(2*np.pi*np.cumsum(62+26*np.si
 [put(f,thud(44,.16,.7),C['O1']+.35+i*.95,.6) for i in range(3)];birds(C['O1'],2.2,.012);roar(C['O2']+.32,.42)
 sea(C['P1'],2.1,.07);birds(C['P1'],2.0,.010);birds(C['P2'],3.6,.014);put(f,thud(330,.05,.4),C['P2']+.6,.18);ns(C['P2']+.2,1.6,300,1500,.05,.4,.6)
 for i,k in enumerate((72,76,79,84)): put(m,pl(k,2.2),D-1.9+i*.2,.10)
+f*=0.62
 save()

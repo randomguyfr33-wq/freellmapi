@@ -51,4 +51,5 @@ for i in range(4): put(f,tone(1568,.08,.03),C['O1']+.3+i*.95,.035,.5)
 for i in range(5): t=T(.15);put(f,np.sign(np.sin(2*np.pi*(988 if i%2==0 else 784)*t))*np.minimum(1,t/.01)*.5,C['O2']+.15+i*.2,.055)
 put(f,click(1500,6000,.05,.01),C['P1']+.70,.35);put(f,tone(1047,.2,.09),C['P1']+.76,.12);put(f,tone(1568,.4,.14),C['P1']+.88,.12)
 for i,k in enumerate((72,76,79,84)): put(m,pl(k,2.2),D-2.0+i*.2,.10)
+f*=0.75
 save()
