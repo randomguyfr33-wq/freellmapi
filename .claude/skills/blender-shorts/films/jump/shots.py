@@ -375,8 +375,8 @@ def jam(nx=6,ny=46,seed=2,close=None):  # rows of standing cars; close = the her
     sky(26,-128,sun=3.6,clouds=.55,col=(1,.86,.66));box(3000,3000,.1,LD.ground((.10,.115,.045),(.15,.14,.07),.8,.02,.95),(0,0,-.08),bev=0);W=3.5;box(nx*W+3,1600,.1,asphalt(),(0,380,-.045),bev=0);ln=plain((.72,.71,.66),.7);X=[(i-(nx-1)/2)*W for i in range(nx)]
     cu=instances(np.array([((i-nx/2)*W,-30+j*12,.008) for i in range(1,nx) for j in range(120)]),np.tile([1.,0,0,0],(120*(nx-1),1)),stash(box(.13,3.2,.006,ln,bev=0)));[box(.14,1600,.012,ln,(s*nx*W/2,380,.004),bev=0) for s in(-1,1)];CL=[(.50,.022,.012),(.70,.70,.68),(.03,.035,.04),(.04,.10,.28),(.30,.31,.33),(.62,.42,.05),(.05,.20,.13)];K=[];r=np.random.default_rng(seed)
     for i,c in enumerate(CL):
-        e,D_=N_.autocar(c,'JAM %02d'%(i+1),0,0,(0,0,0),1);N_.merge(e);co=bpy.data.collections.new('car%d'%i)
-        for o in [q for q in bpy.data.objects if q.parent==e]:
+        e,D_=N_.autocar(c,'JAM %02d'%(i+1),0,0,(0,0,0),1);bpy.context.view_layer.update();co=bpy.data.collections.new('car%d'%i)  # the wheels hang below their own empties
+        for o in [e]+list(e.children_recursive):
             for k in o.users_collection: k.objects.unlink(o)
             co.objects.link(o)
         K.append(co)
