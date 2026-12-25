@@ -13,7 +13,7 @@ L=[
 'In two thousand one,~In 2001,|about a million kids|in Britain|jumped|for a whole minute.',
 'Earthquake sensors|barely wiggled.',
 'But pack the jumpers|together,|and the ground|does shake.',
-'In twenty twenty-three,~In 2023,|Taylor Swift fans|in Seattle|shook the ground|like a magnitude|two point three|earthquake.~2.3 earthquake.',
+'In twenty twenty-three,~In 2023,|Taylor Swift fans|in Seattle|shook the ground|like a magnitude|two point three~2.3|earthquake.',
 "So eight billion people~So 8 billion people|won't move|the planet.",
 'But the traffic|on the way home?|That would be|a disaster.']
 # the same words, directed for the voice

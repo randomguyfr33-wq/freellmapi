@@ -165,3 +165,15 @@ def bucket(c=(.10,.22,.42),fill=1,seed=0):  # 32,768 pennies fill one like this 
     P=[lathe([(0,0),(.105,0),(.145,.25),(.153,.253),(.153,.262),(.146,.262),(.138,.245),(.10,.01),(0,.01)],plain(c,.32)),lathe([(.143,.20),(.149,.202),(.149,.210),(.144,.212)],plain(c,.32))]
     if fill: f=lambda x,y:.226+.055*(1-np.minimum(1,np.hypot(x,y)/.135)**2)+.004*rough(x,y,.12,seed);P.append(heap(f,disc(.124),ext=(-.088,.088,-.088,.088),layers=6,seed=seed))
     k=plain((.55,.56,.58),.3,1);H=empty((0,0,.232));w=tube([(.150*math.cos(a),0,.150*1.15*math.sin(a)) for a in [i*math.pi/18 for i in range(19)]],.0035,k);g=cyl(.012,.012,.10,plain((.02,.02,.022),.5),(0,0,.1725),(0,90,0));par([w,g],H);P.append(H);e=par(P,empty());e['bail']=H.name;return e
+def spray(n,ob,src,vel,seed=0,T=(0,1),floor_=0,g=9.8,sc=None):  # coins thrown through the air; src(rn,n), vel(rn,n) give arrays
+    rn=np.random.default_rng(seed);p=src(rn,n);v=vel(rn,n);e=rn.uniform(T[0],T[1],n);ax=rn.normal(0,1,(n,3));w=rn.uniform(8,30,n);o=instances(np.zeros((n,3)),np.tile([1.,0,0,0],(n,1)),ob,sc)
+    def f(t,ground=None):
+        u=t-e;P=p+v*np.maximum(0,u)[:,None];P[:,2]-=g/2*np.maximum(0,u)**2;G=floor_ if ground is None else ground(P[:,0],P[:,1]);P[:,2]=np.where((u<=0)|(P[:,2]<G),-9,P[:,2]);setpts(o,P,spinq(ax,w*np.maximum(0,u)+e*9))
+    return f
+def livepile(c,n,ob,f,a=(0,2*math.pi),seed=0,tilt=20,sink=.012,under=(.075,.032,.017),met=.2):  # coins sliding outwards on a heap that can grow: up(R, flow, *args) with height f(x,y,*args) above c
+    rn=np.random.default_rng(seed);A=rn.uniform(*a,n);u0=rn.random(n);j=rn.random(n);o=instances(np.zeros((n,3)),np.tile([1.,0,0,0],(n,1)),ob);k=70;ga,gr=np.meshgrid(np.linspace(*a,k),np.linspace(0,1,k)**.7);me=bpy.data.meshes.new('under');me.from_pydata(np.zeros((k*k,3)).tolist(),[],[(q*k+i,q*k+i+1,(q+1)*k+i+1,(q+1)*k+i) for q in range(k-1) for i in range(k-1)]);un=obj(me,plain(under,.8,met),smooth=True)
+    def up(R,flow,*g):
+        r=R*np.sqrt((u0+flow)%1);x=r*np.cos(A);y=r*np.sin(A);z=f(x,y,*g);e=.03;nr=np.stack([-(f(x+e,y,*g)-f(x-e,y,*g))/(2*e),-(f(x,y+e,*g)-f(x,y-e,*g))/(2*e),np.ones(n)],-1);Q=quats(nr,tilt,np.random.default_rng(seed+1));setpts(o,np.stack([c[0]+x,c[1]+y,np.where(z>.012,c[2]+z-j*sink,-9)],-1),Q)
+        G=gr.ravel()*R;X=G*np.cos(ga.ravel());Y=G*np.sin(ga.ravel());Z=f(X,Y,*g);un.data.vertices.foreach_set('co',np.stack([c[0]+X,c[1]+Y,c[2]+Z-sink*1.2-.012],-1).astype(np.float32).ravel());un.data.update()
+    up.objs=[o,un];return up
+def cone(H,R,lump=.10,seed=0,soft=.12): return lambda x,y,h=1,q=1:(H*h*(1-np.sqrt(x*x+y*y+(R*q*soft)**2)/(R*q)*.995)+H*h*lump*rough(x,y,R*.8,seed)*np.clip(1-np.hypot(x,y)/(R*q),0,1)**.5)
