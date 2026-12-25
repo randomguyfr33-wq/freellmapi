@@ -108,7 +108,7 @@ def conifer(loc,h=16,seed=0,mat=None,n=2600):  # tall old pine or monkey-puzzle 
             a=rn.uniform(0,6.28);e_=V((math.cos(a),math.sin(a),0))*R*rn.uniform(.75,1.1);P.append(tube([(0,0,z),V((0,0,z+R*.12))+e_*.5,V((0,0,z-R*.05))+e_],h*.0022,bk));k=n//(17*m);u=rn.uniform(.25,1.05,k);p.append(np.array([0,0,z])+np.outer(u,[e_.x,e_.y,0])+np.outer(np.sin(np.pi*u)*.12-.05*u,[0,0,R])+rn.normal(0,R*.055,(k,3)));d.append(rn.normal(0,.55,(k,3))+[e_.x/R,e_.y/R,.25])
     P.append(land.leafmesh(np.concatenate(p),np.concatenate(d),h*.036,mat or land.leafmat((.018,.055,.018),(.045,.10,.030)),seed,.22));return par(P,empty(loc))
 def skyrock(r=1.0,loc=(0,0,0),seed=4):  # the asteroid: dark, pitted
-    o=land.rock(r,loc,seed,land.ground((.150,.128,.108),(.070,.060,.052),2.2,.06,fine=30),(1,.86,.80));v=_co(o).copy();rn=np.random.default_rng(seed);C=rn.normal(size=(46,3));C/=np.linalg.norm(C,axis=1)[:,None];n=v/np.linalg.norm(v,axis=1)[:,None];k=np.zeros(len(v))
+    o=land.rock(r,loc,seed,land.ground((.150,.128,.108),(.070,.060,.052),2.2,.06,fine=30),(1,.86,.80));v=_co(o).copy();rn=np.random.default_rng(seed);C=rn.normal(size=(46,3));C/=np.linalg.norm(C,axis=1)[:,None];l=np.linalg.norm(v,axis=1)[:,None];n=v/l;v=n*l**.55*(1+.05*np.array([noise.noise(V(x)*2.1) for x in n]))[:,None];k=np.zeros(len(v))
     for c in C: a=rn.uniform(.05,.24)*rn.random()**.5;x=np.arccos(np.clip(n@c,-1,1))/a;k+=a*(np.where(x<1,-.34*(1-x*x),0)+.13*np.exp(-((x-1.05)/.20)**2))
     o.data.vertices.foreach_set('co',(v*(1+k)[:,None]).astype(np.float32).ravel());o.data.update();return o
 class Burn:
