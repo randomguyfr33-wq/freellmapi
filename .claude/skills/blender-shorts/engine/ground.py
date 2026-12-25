@@ -136,6 +136,7 @@ def house(loc=(0,0,0),rz=0,c=(.45,.47,.46),w=9,d=7,h=2.9,floors=1,roof=(.085,.08
 def fence(a,b,h=1.7,c=(.26,.17,.10),seed=0):
     g=np.random.default_rng(seed);a,b=V(a),V(b);L=(b-a).length;n=int(L/.155);w=wood(c,tuple(x*.55 for x in c),1,.75,'Z');P=[box(.145,.02,h*g.uniform(.985,1.01),w,((i+.5)*.155,g.normal(0,.003),h/2),(0,g.normal(0,.25),0),bev=.003) for i in range(n)]+[box(L,.05,.09,w,(L/2,.035,z),bev=.004) for z in(.35,h-.35)];d=b-a;return par(P,empty(a,(0,0,math.degrees(math.atan2(d.y,d.x)))))
 # ---- a plain family car, about 4.4 m long, nose towards -y
+ARCH=(.12,.72)   # width and place of the black strip above each wheel
 def carbody(loc=(0,0,0),rz=0,c=(.25,.03,.03),lights=0):
     pt=plain(c,.28,.25,1);gl=plain((.01,.013,.016),.03,0,1);bk=plain((.015,.015,.016),.6);ch=plain((.7,.71,.73),.15,1);P=[]
     def loft(sec,mat):  # sec: list of (y, half width, z0, z1, top narrowing)
@@ -149,7 +150,7 @@ def carbody(loc=(0,0,0),rz=0,c=(.25,.03,.03),lights=0):
     P.append(loft([(-1.12,.70,.84,.90,.05),(-.35,.76,.84,1.36,.20),(.1,.77,.84,1.44,.22),(.8,.77,.84,1.42,.22),(1.35,.74,.84,1.20,.16),(1.78,.70,.84,.95,.05)],gl));P.append(loft([(-.42,.585,1.33,1.385,.05),(.1,.615,1.38,1.462,.08),(.8,.61,1.37,1.442,.08),(1.12,.585,1.27,1.335,.05)],pt))
     for x in(-1,1):
         for y in(-1.38,1.32):
-            w=lathe([(0,-.10),(.20,-.10),(.21,-.07),(.30,-.105),(.325,-.08),(.33,0),(.325,.08),(.30,.105),(0,.10)],bk,(0,0,0),36);w.rotation_euler=(0,rad(90),0);r=lathe([(0,.105),(.05,.112),(.06,.09),(.19,.095),(.205,.108),(.21,.10)],ch,n=30);r.rotation_euler=(0,rad(90*x),0);P.append(par([w,r],empty((x*.80,y,.33))));P.append(box(.02,.80,.36,bk,(x*.885,y,.42),bev=0) if 0 else box(.2,.76,.05,bk,(x*.80,y,.70),bev=.02))
+            w=lathe([(0,-.10),(.20,-.10),(.21,-.07),(.30,-.105),(.325,-.08),(.33,0),(.325,.08),(.30,.105),(0,.10)],bk,(0,0,0),36);w.rotation_euler=(0,rad(90),0);r=lathe([(0,.105),(.05,.112),(.06,.09),(.19,.095),(.205,.108),(.21,.10)],ch,n=30);r.rotation_euler=(0,rad(90*x),0);P.append(par([w,r],empty((x*.80,y,.33))));P.append(box(.02,.80,.36,bk,(x*.885,y,.42),bev=0) if 0 else box(ARCH[0],.76,.05,bk,(x*ARCH[1],y,.70),bev=.02))
         P.append(box(.34,.07,.13,glow((1,.93,.8),lights) if lights else plain((.75,.76,.78),.08,0,1),(x*.55,-2.13,.60),(0,0,x*12),bev=.03,seg=4));P.append(box(.30,.06,.13,glow((1,.05,.02),max(lights*.3,.25)),(x*.60,2.12,.76),(0,0,-x*10),bev=.03,seg=4));P.append(box(.17,.09,.12,pt,(x*.97,-.55,.98),bev=.03,seg=4));P.append(box(.004,.12,.02,ch,(x*.918,.25,.80),bev=0))
     P+=[box(.95,.05,.10,bk,(0,-2.19,.42),bev=.02),box(.36,.02,.10,plain((.6,.6,.58),.5),(0,2.20,.62),bev=.004)];return par(P,empty(loc,(0,0,rz)))
 # ---- the sea

@@ -1,5 +1,6 @@
 # "What if you dug a hole straight through the Earth?"
 from ground import *
+import ground;ground.ARCH=(.2,.80)
 HR=.62  # radius of the hole
 def _rim(X,Y): r=np.hypot(X,Y);return .30*np.exp(-((r-1.25)/.36)**2)*(1+.55*fb(X*1.6+4,Y*1.6,4))+.03*fb(X*.7,Y*.7,4)*np.clip(r-1.5,0,1)
 def holeground(mat_grass,R=HR,far=45,seed=0,glowc=(1,.30,.06),depth=26,glo=1.5):

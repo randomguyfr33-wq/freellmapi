@@ -192,13 +192,13 @@ def M2():  # five thousand years
         k=sm(t/D)*.75+.12;zt=lr(.235,.165,k);zz=np.linspace(.152,zt,12);prof(up_,[(R(z),z) for z in zz]+[(R(zt)*.5,zt-.010),(0,zt-.022)]);h_=lr(.006,.058,k);prof(lo,[(R(.022),.018)]+[(min(R(.018+h_*q),(1-q)*.085+.002),.018+h_*q) for q in np.linspace(0,1,12)]+[(0,.018+h_)]);jt.location=(.0004*math.sin(t*60),0,.10);shotcam(c,(lr(.20,-.08,t/D),lr(-.74,-.60,t/D),.23),(0,0,.150),t,34,(0,-.04,.15),.35,0,23)
     return up,D
 def N2_():  # still very, very cold
-    H=ST.polar(8,-130,seed=5);h=make('guy',outfit='male_casualsuit03',tex={});LD.puffer(h,(.03,.12,.22),.032);z=float(H(np.array(0.),np.array(.4)));h.rig.location=(0,.4,z);hb=fabric((.55,.53,.48),500);ht=lathe([(0,.122),(.045,.116),(.085,.090),(.108,.045),(.115,.004),(.122,.004),(.125,-.018),(.122,-.040),(.112,-.040)],hb,n=48);ht.scale=(.90,1.10,1);onhead(h,ht,(0,.075,.070),(-8,0,0));S=Smoke(12,(.85,.90,.95),(.62,.70,.78),1,range(5,8));fl=[(ball(float(q),plain((.95,.96,1),.8))) for q in np.random.default_rng(1).uniform(.004,.011,170)];g=np.random.default_rng(2);K=[(g.uniform(-2.4,2.4),g.uniform(-1.6,4),g.uniform(0,3)) for _ in fl];area((-1.6,-2.2,2.0),(0,.3,1.3),1,44,(1,.90,.80));c=cam((0,-1.8,1.4),(0,.4,1.3),44,2.1,2.4);D=3.1
+    H=ST.polar(8,-130,seed=5);h=make('guy',outfit='male_casualsuit03',tex={});LD.puffer(h,(.03,.12,.22),.032);z=float(H(np.array(0.),np.array(.4)));h.rig.location=(0,.4,z);hb=fabric((.55,.53,.48),500);ht=lathe([(0,.122),(.045,.116),(.085,.090),(.108,.045),(.115,.004),(.122,.004),(.125,-.018),(.122,-.040),(.112,-.040)],hb,n=48);ht.scale=(.90,1.10,1);ht.modifiers.new('ss','SUBSURF').render_levels=2;onhead(h,ht,(0,.075,.070),(-8,0,0));S=Smoke(12,(.85,.90,.95),(.62,.70,.78),1,range(5,8));fl=[(ball(float(q),plain((.95,.96,1),.8))) for q in np.random.default_rng(1).uniform(.004,.011,170)];g=np.random.default_rng(2);K=[(g.uniform(-2.4,2.4),g.uniform(-1.6,4),g.uniform(0,3)) for _ in fl];area((-1.6,-2.2,2.0),(0,.3,1.3),1,44,(1,.90,.80));c=cam((0,-1.8,1.4),(0,.4,1.3),44,2.1,2.4);D=3.1
     def up(t):
         for o,(x,y,q) in zip(fl,K): o.location=((x+2.4*t+2.4)%4.8-2.4,y,(q-.9*t)%3)
         sh=.6*math.sin(t*47);h.reset();h.stand();h.spine(9,sh,sh);h.head(6+sh,sh*1.4,-5+4*math.sin(t*.9))
         for sd,s in(('L',1),('R',-1)): h.arm(sd,(-s*.10,-.235,1.15+(.035 if s>0 else -.035)),pole=(s,.3,-.7),fingers=(-s*.9,.02,.42),palm=(s*.1,.95,.2));h.curl(sd,20,10)
         h.expr({'worry':.6},mouth_parling=.55,mouth_retraction=.2+.12*math.sin(t*50),eye_slit=.5,eye_closure=blink(t,.7,1.9,2.6));h.apply();f=face_at(h)
-        for i in range(12): u=(t/1.35+i/12*.35)%1;S.set(i,f+V((.02*math.sin(i*3)+.10*u,-.09-.30*u,-.075+.08*u)),.03+.13*u,.30*sm(u/.1)*(1-sm((u-.25)/.55)),1,i+u)
+        for i in range(12): u=(t/1.35+i/12*.35)%1;S.set(i,f+V((.02*math.sin(i*3)+.16*u,-.09-.30*u,-.085-.02*u)),.025+.09*u,.17*sm(u/.1)*(1-sm((u-.25)/.55)),1,i+u)
         k=t/D;shotcam(c,(lr(-.28,-.14,k),lr(-1.20,-.95,k),1.52),(.02,.4,1.47),t,40,f,.7,0,24)
     return up,D
 def O_():  # a mile of ice
