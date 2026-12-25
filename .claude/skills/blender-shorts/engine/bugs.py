@@ -133,5 +133,5 @@ def skin(size=40,seed=2,tone=((.50,.25,.17),(.72,.42,.31)),curve=26,hairs=70,red
     for i in range(hairs):
         x,y=rn.uniform(-size*.45,size*.45,2)
         if abs(x)<4 and abs(y)<5: continue
-        z=float(hgt(np.array(x),np.array(y)))-z00;l=rn.uniform(4,9);a=rn.normal(.6,.35);d=V((math.cos(a),math.sin(a),0));limb([V((x,y,z-.2)),V((x,y,z))+d*l*.35+V((0,0,l*.28)),V((x,y,z))+d*l+V((0,0,l*.30))],[.055,.045,.01],hm,None,4)
+        z=float(hgt(np.array(x),np.array(y)))-z00;l=rn.uniform(4,9);a=rn.normal(.6,.35);d=V((math.cos(a),math.sin(a),0));limb([V((x,y,z-.2)),V((x,y,z))+d*l*.35+V((0,0,l*.28)),V((x,y,z))+d*l+V((0,0,l*.30))],[.032,.024,.006],hm,None,4)
     return o,(lambda x,y:float(hgt(np.array(float(x)),np.array(float(y))))-z00)
