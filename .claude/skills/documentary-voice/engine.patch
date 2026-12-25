@@ -1,0 +1,14 @@
+diff --git a/audio_tools/make_voice.py b/audio_tools/make_voice.py
+index 78892b2..ebcfd96 100644
+--- a/audio_tools/make_voice.py
++++ b/audio_tools/make_voice.py
+@@ -81,6 +81,9 @@ def elevenlabs(text, voice, speed, out_dir):
+     key = settings.key("ELEVENLABS_API_KEY")
+     if not key:
+         raise RuntimeError("no ELEVENLABS_API_KEY in keys.env")
++    if settings.load()["voice"].get("delivery") == "documentary":   # animated narration, see documentary.py
++        import documentary
++        return documentary.make(text, voice, key, os.path.dirname(out_dir), out_dir)
+     req = urllib.request.Request(
+         "https://api.elevenlabs.io/v1/text-to-speech/%s" % voice,
+         data=json.dumps(dict(text=text, model_id="eleven_multilingual_v2",
