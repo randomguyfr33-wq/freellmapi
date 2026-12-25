@@ -1,5 +1,5 @@
 """render.py <film> st  "A 0.2,1.4" "B 1" ...   test frames -> ~/shorts/films/<film>/st/ and st.jpg (seconds inside the shot)
-render.py <film> hd "A 0.2" "B 1" ...         the same at final quality (about 25 s each) -> hd/*.png: check faces and hands up close
+render.py <film> hd "A 0.2" "B 1" ...         the same at final quality (1 to 2 minutes each) -> hd/*.png: check faces and hands up close
 render.py <film> draft                         the whole film small and rough, 6 frames a second, about 10 minutes -> draft_*.jpg: look at every one
 render.py <film> all [procs]                   every frame at full quality, 2 shots at a time; pauses itself after 115 minutes, run it again to carry on
 render.py <film> status                        frames done, speed, time left"""
@@ -19,9 +19,9 @@ def good(p):  # a finished PNG ends with IEND
         with open(p, 'rb') as f: f.seek(-12, 2); return b'IEND' in f.read()
     except OSError: return False
 SPP = 6                                     # light samples a pixel; a film can change single shots with SPP={'B':8} in shots.py
-def quality(S, spp):                        # the final look: full HD with the thorough denoiser. Measured: about 24 s a frame, 11 h a film
+def quality(S, spp):                        # the final look: full HD with the thorough denoiser. Measured with people in the picture: about 115 CPU seconds a frame
     from setup import cyc, bpy
-    cyc(1080, 1920, spp); C = S.cycles; C.use_adaptive_sampling = False; C.sampling_pattern = 'BLUE_NOISE'; C.max_bounces = 5; C.diffuse_bounces = 3; C.denoising_prefilter = 'ACCURATE'; C.denoising_quality = 'HIGH'
+    cyc(1080, 1920, spp); C = S.cycles; C.use_adaptive_sampling = False; C.sampling_pattern = 'BLUE_NOISE'; C.max_bounces = 5; C.diffuse_bounces = 3; C.denoising_prefilter = 'FAST'; C.denoising_quality = 'BALANCED'   # ACCURATE + HIGH looks the same (mean difference under 1 of 255) and costs 80 cpu seconds more a frame
     C.use_light_tree = sum(o.type == 'LIGHT' for o in bpy.data.objects) + sum(o.type == 'MESH' and any(m and m.name.startswith('g') for m in o.data.materials) for o in bpy.data.objects) > 12   # the light tree only pays off with many lights
 if __name__ != '__main__': pass
 elif mode == 'status':
@@ -44,7 +44,7 @@ elif mode in ('one', 'still', 'rough', 'hdone'):
             if time.time() > float(os.environ.get('UNTIL', 9e12)): sys.exit(3)
             up(f / 24 * M.SPEED); shot(o)
 else:
-    try: open('/proc/self/autogroup', 'w').write('-10' if mode == 'all' else os.environ.get('TEST_NICE','19'))   # the final render goes first, tests only get what it leaves over (plain `nice` does nothing between two background commands)
+    try: open('/proc/self/autogroup', 'w').write('-10' if mode == 'all' else os.environ.get('TEST_NICE','0'))   # the final render goes first, tests only get what it leaves over (plain `nice` does nothing between two background commands)
     except OSError: pass
     os.makedirs(W + '/st', exist_ok=True); os.makedirs(W + '/fr', exist_ok=True); os.makedirs(W + '/log', exist_ok=True); os.makedirs(W + '/draft', exist_ok=True); os.makedirs(W + '/hd', exist_ok=True); hd = mode == 'hd'; st = mode in ('st', 'hd'); dr = mode == 'draft'; env = {**os.environ, 'UNTIL': str(time.time() + 60 * float(os.environ.get('MINUTES', 115)))}
     A = [a.split() for a in sys.argv[3:]] if st else [[n] for n in jobs()]; P = 1 if hd else 2 if st else int(sys.argv[3]) if len(sys.argv) > 3 else 3 if dr else 2; late = []; run = []; bad = []; old = time.time()

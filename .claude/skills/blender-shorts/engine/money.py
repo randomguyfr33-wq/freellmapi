@@ -96,9 +96,10 @@ BW,BD,BH=.156,.066,.0112
 @once
 def paper_edges():
     m,t,b=newmat('ed');a=t.nodes.new('ShaderNodeTexImage');a.image=bpy.data.images.load(MY+'edges.png',check_existing=True);t.links.new(a.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.8;return m
+BILL='bill.png'   # which note a film shows; a shot may set money.BILL to another picture in MY
 @once
 def billmat():
-    m,t,b=newmat('bill');a=t.nodes.new('ShaderNodeTexImage');a.image=bpy.data.images.load(MY+'bill.png',check_existing=True);t.links.new(a.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.7;return m
+    m,t,b=newmat('bill');a=t.nodes.new('ShaderNodeTexImage');a.image=bpy.data.images.load(MY+BILL,check_existing=True);t.links.new(a.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.7;return m
 def bundle(loc=(0,0,0),rot=(0,0,0),band=True):  # 100 notes with a paper band
     w,d,h=BW/2,BD/2,BH/2;v=[(x,y,z) for z in(-h,h) for x,y in((-w,-d),(w,-d),(w,d),(-w,d))];f=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)];me=bpy.data.meshes.new('bun');me.from_pydata(v,[],f);u=me.uv_layers.new()
     for p in me.polygons:

@@ -58,7 +58,7 @@ def usmap():
         slab(L,.030,M[(i*7)%4],None,0,.0022)
     ri=S['Rhode Island'];a=np.concatenate(ri);ct=a.mean(0);R=slab(ri,.030,plain((.72,.05,.035),.45,0,.3),None,0,.0008,ct);area((-2.6,-3.0,3.6),(1.5,.4,0),1.0,330,(1,.92,.80));area((3.6,1.6,2.4),(1.7,.5,0),.8,150,(.62,.78,1));return R,ct
 def C1():  # planes from everywhere
-    sky(30,-150,sun=3.6,clouds=0);N_.cloudsea(-40,1800,30,5,(.72,.82,.95),(300,1500));J_=N_.jet();N_.merge(J_) if False else None;K=[q for q in bpy.data.objects if q.parent==J_];E_=[J_];r=np.random.default_rng(4)
+    sky(30,-150,sun=3.6,clouds=0);N_.cloudsea(-40,14000,30,5,(.72,.82,.95),(300,2600),760,.05,3.0);J_=N_.jet();N_.merge(J_) if False else None;K=[q for q in bpy.data.objects if q.parent==J_];E_=[J_];r=np.random.default_rng(4)
     for i in range(11):
         e=empty();E_.append(e)
         for q in K: n=link(bpy.data.objects.new('j',q.data));n.matrix_local=q.matrix_local;n.parent=e;[n.modifiers.new(m.name,m.type) for m in []]
@@ -309,7 +309,7 @@ class Seis:  # drum recorder with a pen; amp(t) in metres
         for i in range(n+1): a=2*math.pi*i/n;v+=[(-w/2,R*math.cos(a),R*math.sin(a)),(w/2,R*math.cos(a),R*math.sin(a))]
         me=bpy.data.meshes.new('drum');me.from_pydata(v,[],[(2*i,2*i+1,2*i+3,2*i+2) for i in range(n)]);u=me.uv_layers.new()
         for l in me.loops: i,k=divmod(l.vertex_index,2);u.data[l.index].uv=(k,i/n)
-        s.f=MY+'seis_%d.png'%os.getpid();s.im=bpy.data.images.new('seis',1024,1536);s.im.pack() if False else None;mt,t,b=newmat('drum');q=t.nodes.new('ShaderNodeTexImage');q.image=s.im;t.links.new(q.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.75;s.d=obj(me,mt,(0,.07,.16),smooth=True);[cyl(.088,.088,.006,br,(x,.07,.16),(0,90,0),64) for x in(-w/2-.003,w/2+.003)];cyl(.010,.010,.46,br,(0,.07,.16),(0,90,0));s.pen=par([tube([(0,-.13,0),(0,-.05,.004),(0,0,0)],.0022,br),ball(.004,plain((.65,.03,.02),.4),(0,.0,0))],empty());s.st=par([cyl(.012,.014,.16,br,(0,0,.08)),ball(.016,br,(0,0,.165))],empty((0,-.155,.035)))
+        s.f=MY+'seis_%d.png'%os.getpid();s.im=bpy.data.images.new('seis',1024,1536);s.im.pack() if False else None;mt,t,b=newmat('drum');q=t.nodes.new('ShaderNodeTexImage');s.nd=q;q.image=s.im;t.links.new(q.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.75;s.d=obj(me,mt,(0,.07,.16),smooth=True);[cyl(.088,.088,.006,br,(x,.07,.16),(0,90,0),64) for x in(-w/2-.003,w/2+.003)];cyl(.010,.010,.46,br,(0,.07,.16),(0,90,0));s.pen=par([tube([(0,-.13,0),(0,-.05,.004),(0,0,0)],.0022,br),ball(.004,plain((.65,.03,.02),.4),(0,.0,0))],empty());s.st=par([cyl(.012,.014,.16,br,(0,0,.08)),ball(.016,br,(0,0,.165))],empty((0,-.155,.035)))
         area((-.5,-.6,.75),(0,0,.12),.25,7.5,(1,.90,.74));area((.6,-.1,.5),(0,0,.12),.2,5,(.6,.78,1))
     def draw(s,t,amp,spd=.10,x0=0):  # the trace wraps round the drum; the pen writes at the front
         W,H=1024,1536;A=np.ones((H,W,4),np.float32);A[...,:3]=(.80,.77,.68);yy=np.arange(H);A[(yy%48)<2,:,:3]=(.62,.68,.66);A[:,(np.arange(W)%64)<2,:3]=(.66,.71,.68);off=(t*spd)/(2*math.pi*s.R)
@@ -318,7 +318,7 @@ class Seis:  # drum recorder with a pen; amp(t) in metres
             q=np.linspace(t-2.9,t,4200);ph=(.5-(t-q)*spd/(2*math.pi*s.R)-off+off)%1;v=((.5-(t-q)*spd/(2*math.pi*s.R)+off)%1)*H;X=(x_+.5+fn(q)/s.w)*W
             for d_ in(-2,-1,0,1,2):
                 for e_ in(-1,0,1): A[(v.astype(int)+e_)%H,np.clip(X.astype(int)+d_,0,W-1),:3]=(.05,.06,.16) if x_!=x0 else (.55,.03,.02)
-        s.im.pixels.foreach_set(A[:].ravel());s.im.update();s.d.rotation_euler=(-off*2*math.pi,0,0);px=x0*s.w+float(amp(np.array([t]))[0]);s.pen.location=(px,.07-s.R-.003,.16);s.pen.rotation_euler=(0,0,0);s.st.location.x=px*.15+x0*s.w
+        o_=s.im;s.im=bpy.data.images.new('seis',W,H);s.im.pixels.foreach_set(A.ravel());s.im.update();s.nd.image=s.im;bpy.data.images.remove(o_);s.d.rotation_euler=(-off*2*math.pi,0,0);px=x0*s.w+float(amp(np.array([t]))[0]);s.pen.location=(px,.07-s.R-.003,.16);s.pen.rotation_euler=(0,0,0);s.st.location.x=px*.15+x0*s.w
 def L():  # barely wiggled
     s=Seis();amp=lambda q:.0035*np.sin(q*38)*np.sin(q*5.1)*np.exp(-((q-1.1)/.5)**2)+.0006*np.sin(q*60);h=make('doc');h.rig.location=(.05,.62,-.92);h.rig.rotation_euler=(0,0,0);c=cam((0,-1,1.4),(0,.3,1.1),40,.5,2.8);D=2.4
     def up(t):

@@ -1,6 +1,7 @@
 # What if everyone on Earth got a million dollars?
 from sets import *
 from money import *
+import money
 from town import *
 from shop import *
 import nature as N_
@@ -11,6 +12,16 @@ def _wb(nm,c1,c2,mt):  # bricks on upright walls that face the camera
     m=bricks('wall_'+nm,c1,c2,mt,.25,.085,.010,.9,.5,.008,'Object');t=m.node_tree;k=[n for n in t.nodes if n.type=='TEX_BRICK'][0];tc=[n for n in t.nodes if n.type=='TEX_COORD'][0];q=t.nodes.new('ShaderNodeMapping');q.inputs['Rotation'].default_value=(rad(-90),0,0);t.links.new(tc.outputs['Object'],q.inputs[0]);t.links.new(q.outputs[0],k.inputs['Vector']);return m
 def wallbrick(nm,c1,c2,mt=(.24,.22,.20)): return _wb(nm,c1,c2,mt)
 def bun_(): return stash(bundle())
+def marks():  # old brown notes for the scenes in 1923, own design
+    f=MY+'markbill.png'
+    if not os.path.exists(f):
+        W,H=1024,435;rn=np.random.default_rng(5);im=Image.new('RGB',(W,H),(206,190,152));d=ImageDraw.Draw(im);K=(74,44,28);G=(150,120,84)
+        for i in range(0,W,7): d.line([(i+10*math.sin(y/19+i/40),y) for y in range(0,H,8)],fill=(188,168,126),width=2)
+        for r in range(8,150,7): d.ellipse((W-250-r,H/2-r,W-250+r,H/2+r),outline=G,width=2)
+        for k in range(24): a=k*math.pi/12;d.line((W-250,H/2,W-250+148*math.cos(a),H/2+148*math.sin(a)),fill=G,width=2)
+        d.rectangle((14,14,W-14,H-14),outline=K,width=9);d.rectangle((32,32,W-32,H-32),outline=K,width=3);d.text((330,115),'BANKNOTE',font=FT(66,'DejaVuSerif-Bold'),fill=K,anchor='mm');d.text((330,215),'50 000 000 000',font=FT(62,'DejaVuSerif-Bold'),fill=(120,34,22),anchor='mm');d.text((330,315),'MARK',font=FT(84,'DejaVuSerif-Bold'),fill=K,anchor='mm');d.text((W-250,H/2),'50',font=FT(120,'DejaVuSerif-Bold'),fill=K,anchor='mm')
+        a=np.asarray(im).astype(float)*(1+rn.normal(0,.025,(H,W,1)));Image.fromarray(a.clip(0,255).astype('uint8')).save(f)
+    money.BILL='markbill.png'
 def rain(n,ob,box_,seed=0,T=(-2,3),v=2.6,floor_=0,sc=None):  # bundles tumbling down gently; box_=(x0,x1,y0,y1,z)
     x0,x1,y0,y1,z=box_;return spray(n,ob,lambda r,n:np.stack([r.uniform(x0,x1,n),r.uniform(y0,y1,n),np.full(n,z)],-1),lambda r,n:np.stack([r.normal(0,.25,n),r.normal(0,.25,n),-r.uniform(v*.8,v*1.4,n)],-1),seed,T,floor_,1.2,sc)
 def cashpile(c,H,R,n,seed=0,a=(0,2*math.pi),tilt=16): return livepile(c,n,bun_(),cone(H,R,.16,seed,.2),a,seed,tilt,.03,GR,0)
@@ -67,7 +78,7 @@ def B3():  # so does everybody
     return up,D
 # ---- the first day
 def notes_(n,box_,seed=0,T=(-2,2),up_=1.0,out=.5):
-    x0,x1,y0,y1,z0,z1=box_;ob=stash(note(MY+'bill.png',BW,BD,bend=.010));return spray(n,ob,lambda r,n:np.stack([r.uniform(x0,x1,n),r.uniform(y0,y1,n),r.uniform(z0,z1,n)],-1),lambda r,n:np.stack([r.normal(0,.5,n) if out==.5 else r.choice([-1,1],n)*r.uniform(.35,1.1,n)*out,r.normal(0,.4,n),r.uniform(.3,1.0,n)*up_],-1),seed,T,.02,1.3)
+    x0,x1,y0,y1,z0,z1=box_;ob=stash(note(MY+money.BILL,BW,BD,bend=.010));return spray(n,ob,lambda r,n:np.stack([r.uniform(x0,x1,n),r.uniform(y0,y1,n),r.uniform(z0,z1,n)],-1),lambda r,n:np.stack([r.normal(0,.5,n) if out==.5 else r.choice([-1,1],n)*r.uniform(.35,1.1,n)*out,r.normal(0,.4,n),r.uniform(.3,1.0,n)*up_],-1),seed,T,.02,1.3)
 def C1():
     livingroom();box(5.6,5,.05,paint((.50,.49,.45)),(0,-1.4,2.72),bev=0);A=make('woman');B=make('guy');A.rig.location=(-.36,-.75,0);B.rig.location=(.36,-.62,0);A.rig.rotation_euler=(0,0,rad(10));B.rig.rotation_euler=(0,0,rad(-10));S=notes_(420,(-1.2,1.2,-1.6,.2,1.2,2.3),2,(-2.4,2.2));Q=notes_(110,(-.5,.5,-1.2,-.8,1.6,2.0),7,(.25,.6),3.2);scatter(160,(-1.4,1.4,-2,-.2),.03,2);area((-1.5,-2.9,2.0),(0,-.6,1.3),1.0,75,(1,.90,.78));area((1.8,-1.6,1.9),(0,-.6,1.3),.6,46,(.95,.55,.75));area((-1.9,-.2,1.9),(0,-.6,1.3),.5,34,(.45,.65,1));c=cam((0,-1.4,1.3),(0,.5,1.2),30,1.5,2.8);D=2.25
     def up(t):
@@ -92,7 +103,7 @@ def cartfull(e,n=26,seed=1,money_=0):  # things in the trolley
     for i in range(n):
         o,w,h=G[int(rn.integers(8))];q=link(bpy.data.objects.new('g',o.data));q.location=(rn.uniform(-.17,.17),rn.uniform(-.34,.28),.45+.42*i/n);q.rotation_euler=(rn.normal(0,.5),rn.normal(0,.5),rn.uniform(0,6));q.parent=e
 def C3():
-    aisle(.97,10,3);e=trolley((0,0,0));cartfull(e,46);h=make('woman');g=make('friend');e2=trolley((.0,0,0));cartfull(e2,40,4);c=cam((0,-1,1.4),(0,.3,1.1),40,1.2,3.2);D=1.3
+    aisle(.97,10,3);e=trolley((0,0,0));cartfull(e,46);h=make('woman');g=make('friend');e2=trolley((.0,0,0));cartfull(e2,40,4);area((.9,-1.9,1.9),(.35,1.6,1.4),.5,46,(1,.95,.88));c=cam((0,-1,1.4),(0,.3,1.1),40,1.2,3.2);D=1.3
     def run(q,x,y,t,cart,rz):
         q.rig.location=(x,y,0);q.rig.rotation_euler=(0,0,rad(rz));walk(q,t*1.6+x,step=.40,lift=.24,arms=.1,lean=13,drop=.05);cart.location=(x,y-.78,0);cart.rotation_euler=(0,0,rad(rz*.5+2*math.sin(t*9+x)))
         for sd,s in(('L',1),('R',-1)): hold(q,sd,(x+s*.17,y-.245,1.035),pole=(s,.4,-.7),fingers=(0,-.9,-.3),palm=(0,-.1,-1));q.curl(sd,54,30)
@@ -105,9 +116,16 @@ def showroom():
     area((-3,-3.2,4.2),(0,0,.6),1.6,420,(1,.95,.88));area((3.4,1.0,3.6),(0,.4,.6),1.2,320,(.62,.78,1));area((0,-4.5,1.6),(0,0,.6),2.0,60,(.9,.95,1))
 def soldsign(): 
     e=empty((0,0,0));f=sign('soldout',(('SOLD',250),('OUT',250)),900,760,(196,26,22),(250,246,236),(250,246,236));par([box(1.02,.05,.87,plain((.45,.03,.025),.4),(0,0,0),bev=.012),pic(.99,.836,f,(0,-.0265,0),r=.45)],e);return e
+def sporty(e,col):  # lower roof and body, wing at the back
+    bpy.context.view_layer.update();I=e.matrix_world.inverted()
+    for o in [q for q in bpy.data.objects if q.parent==e]:
+        if o.type=='CURVE': bpy.data.objects.remove(o);continue
+        if o.type!='MESH': continue
+        o.data=o.data.copy();o.data.transform(I@o.matrix_world);o.matrix_basis.identity();o.matrix_parent_inverse.identity();n=len(o.data.vertices);v=np.empty(n*3,np.float32);o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);z=v[:,2];v[:,2]=np.where(z<.95,z*.93,.8835+(z-.95)*.62);o.data.vertices.foreach_set('co',v.ravel());o.data.update()
+    m=plain((.012,.012,.014),.3,0,1);par([box(1.62,.30,.028,m,(0,2.02,1.16),(-6,0,0),bev=.010,seg=3)]+[box(.025,.26,.12,m,(s*.80,2.02,1.12),bev=.006) for s in(-1,1)]+[box(.03,.09,.30,m,(s*.45,1.96,1.02),(12,0,0),bev=.006) for s in(-1,1)]+[box(1.70,.22,.03,m,(0,-2.10,.17),bev=.01)],e)
 def D1():
-    showroom();e,D_=N_.autocar((.55,.018,.010),'RICH 1',1.0);e.location=(0,.4,.10);c=cam((0,-1,1.4),(0,.3,1.1),40,1.5,5);D=1.35
-    def up(t): u=t/D;a=rad(lr(-46,-16,sm(u*.9+.05)));e.rotation_euler=(0,0,rad(lr(12,22,u)));shotcam(c,(6.7*math.sin(a),.4-6.7*math.cos(a),lr(.62,.95,u)),(0,.4,lr(.72,.66,u)),t,46,(0,-1.2,.6),.6,lr(-3,0,u),39)
+    showroom();e,D_=N_.autocar((.55,.018,.010),'RICH 1',1.0);sporty(e,None);e.location=(0,.4,.10);c=cam((0,-1,1.4),(0,.3,1.1),40,1.5,5);D=1.35
+    def up(t): u=t/D;a=rad(lr(-46,-16,sm(u*.9+.05)));e.rotation_euler=(0,0,rad(lr(12,22,u)));shotcam(c,(7.0*math.sin(a),.4-7.0*math.cos(a),lr(.75,1.05,u)),(.05,.4,lr(.70,.62,u)),t,47,(0,-1.2,.6),.6,lr(-3,0,u),39)
     return up,D
 def D2():
     showroom();s=soldsign();st=[tube([(x*.35,.38,3.8),(x*.35,.38,1.62)],.012,plain((.4,.4,.42),.3,1)) for x in(-1,1)];S=empty((0,.4,3.8));par([s],S);[setattr(q,'parent',None) for q in st];h=make('guy');h.rig.rotation_euler=(0,0,rad(180));e=briefcase((0,0,0),0,0,0);c=cam((0,-1,1.4),(0,.3,1.1),40,1.5,4);D=1.8
@@ -115,7 +133,7 @@ def D2():
     for q in st: q.location=(0,-.38,-3.8)
     def up(t):
         k=max(0,t-.02);sw=9*math.exp(-k*2.2)*math.cos(k*7);dr=1.9*(1-sm(k/.20));S.location=(0,.4,3.8+dr);S.rotation_euler=(rad(sw),0,0);s.location=(0,0,-2.55)
-        h.rig.location=(.40,-1.75,0);h.reset();h.stand();d=sm((t-.55)/.45);h.spine(2+9*d,0,0);h.head(-10+20*d,0,8);h.loc=V((0,0,-.012*d));h.apply();w=V(h.rig.location)+h.rig.rotation_euler.to_matrix()@h.fk('wrist.R')[1];e.location=w+V((0,.02,-.52));e.rotation_euler=(rad(90),0,rad(90));u=t/D;shotcam(c,(lr(-.55,-.35,u),lr(-4.6,-4.2,u),1.35),(.05,.3,1.22),t,48,(0,.4,1.3),.8+3*math.exp(-max(0,t-.18)*7)*(t>.18),lr(2,-1,u),40)
+        h.rig.location=(.27,-1.75,0);h.reset();h.stand();d=sm((t-.55)/.45);h.spine(2+9*d,0,0);h.head(-10+20*d,0,8);h.loc=V((0,0,-.012*d));h.apply();w=V(h.rig.location)+h.rig.rotation_euler.to_matrix()@h.fk('wrist.R')[1];e.location=w+V((0,.02,-.52));e.rotation_euler=(rad(90),0,rad(90));u=t/D;shotcam(c,(lr(-.55,-.35,u),lr(-4.6,-4.2,u),1.35),(.05,.3,1.22),t,48,(0,.4,1.3),.8+3*math.exp(-max(0,t-.18)*7)*(t>.18),lr(2,-1,u),40)
     return up,D
 # ---- nobody is working
 def E1():
@@ -142,7 +160,7 @@ def bakery(full=1,seed=0):
     box(2.7,.62,.96,plain((.12,.17,.16),.5),(0,-.05,.48),bev=.008);box(2.8,.70,.045,wood((.32,.19,.10),(.20,.105,.05),1,.28),(0,-.05,.98),bev=.010)
     for x in(-.8,.8): lathe([(.02,.20),(.05,.17),(.14,.02),(.145,0),(.135,.0)],plain((.05,.09,.08),.35,.2),(x,.25,2.28),40);ball(.04,glow((1,.78,.48),14),(x,.25,2.30));area((x,.25,2.27),(x,.3,1.0),.18,22,(1,.78,.52))
 def E3():
-    bakery(0);pricetag((-.17,-.24,1.0025),(80,0,10),.20,.11,'bread',(('BREAD',210),),(238,232,216));area((-1.3,-1.6,2.1),(0,.4,1.2),.8,36,(1,.90,.76));P=[];rn=np.random.default_rng(3);cr=crust();[P.append(ball(.0035*rn.uniform(.5,1.4),cr,(.05+rn.normal(0,.06),-.20+rn.normal(0,.035),1.005))) for _ in range(26)];hat=par([lathe([(.0,.0),(.098,.0),(.100,.075),(.10,.08)],fabric((.72,.72,.70),700),n=64),soft(.27,.27,.17,fabric((.74,.74,.72),700),(0,0,.13),wr=.020,seed=3)],empty((.19,-.12,1.003),(0,0,10)));c=cam((0,-1,1.4),(0,.3,1.1),40,.7,3.2);D=1.75
+    bakery(0);pricetag((-.17,-.24,1.0025),(80,0,10),.20,.11,'bread',(('BREAD',165),),(238,232,216));area((-1.3,-1.6,2.1),(0,.4,1.2),.8,36,(1,.90,.76));P=[];rn=np.random.default_rng(3);cr=crust();[P.append(ball(.0035*rn.uniform(.5,1.4),cr,(.05+rn.normal(0,.06),-.20+rn.normal(0,.035),1.005))) for _ in range(26)];hat=par([lathe([(.0,.0),(.098,.0),(.100,.075),(.10,.08)],fabric((.72,.72,.70),700),n=64),soft(.27,.27,.17,fabric((.74,.74,.72),700),(0,0,.135),wr=.010,seed=3)],empty((.19,-.12,1.003),(0,0,10)));c=cam((0,-1,1.4),(0,.3,1.1),40,.7,3.2);D=1.75
     def up(t): u=t/D;shotcam(c,(lr(.35,.12,u),lr(-1.75,-1.45,u),lr(1.48,1.40,u)),(0,.35,1.30),t,50,(0,-.15,1.05) if t<.7 else V((0,-.15,1.05)).lerp(V((0,.9,1.4)),sm((t-.7)/.5)),.6,lr(2,-1,u),43)
     return up,D
 # ---- more money, the same stuff
@@ -153,26 +171,26 @@ def F1():
 def F2():  # one loaf, four rich people
     world((.45,.52,.6),.2);s=shelfmat();box(2.6,.5,.03,s,(0,.1,1.0),bev=.004);box(2.6,.5,.03,s,(0,.1,1.52),bev=.004);box(2.6,.03,1.4,plain((.40,.41,.40),.5),(0,.36,1.25),bev=0);box(2.6,.008,.05,plain((.62,.50,.10),.5),(0,-.155,1.0),bev=0);[box(.07,.004,.036,plain((.75,.75,.72),.5),(x,-.161,1.0),bev=0) for x in(-.62,-.22,.18,.58)];loaf((0,.04,1.015),8,1,1.15);area((-1.0,-1.5,2.1),(0,0,1.05),.6,30,(1,.92,.80));area((1.2,-1.1,1.3),(0,0,1.05),.5,12,(.65,.8,1));area((0,-.2,1.49),(0,.05,1.0),.35,5,(1,.93,.82))
     H=[];B=[]
-    for n,x,y,rz in(('guy',-.62,-.62,152),('friend',.66,-.66,208)): h=make(n);h.rig.location=(x,y,-.28);h.rig.rotation_euler=(0,0,rad(rz));H.append(h)
+    for n,x,y,rz in(('guy',-.37,-.74,166),('friend',.39,-.78,194)): h=make(n);h.rig.location=(x,y,-.28);h.rig.rotation_euler=(0,0,rad(rz));H.append(h)
     B=[bundle() for _ in range(2)];c=cam((0,-1,1.4),(0,.3,1.1),40,.6,3.2);D=2.25
     def up(t):
         for i,h in enumerate(H):
-            s=(-1,1)[i];k=sm((t-.75-.10*i)/.32);j=math.sin(t*17+i)*.006*k;h.reset();h.stand();h.spine(6+8*k,0,0);sd='R' if i==0 else 'L';w=V((s*.62,-.52,.98)).lerp(V((s*.205+j,.0,1.085)),k);hold(h,sd,w,pole=(s*.6,-.6,-.5),fingers=(-s*.93,.35,-.10),palm=(-s*.12,.2,-1));h.curl(sd,lr(10,40,sm((t-.98)/.15)),18)
-            sd2='L' if i==0 else 'R';q=sm((t-1.2-.12*i)/.3);w2=V((s*.55,-.60,1.05)).lerp(V((s*.30,-.36,1.24)),q);hold(h,sd2,w2,pole=(s*.5,-.6,-.5),fingers=(-s*.75,.62,.15),palm=(-s*.3,.2,-1));h.curl(sd2,42,28);B[i].location=w2+V((-s*.095,.05,-.018));B[i].rotation_euler=(0,0,rad(-s*35));h.apply()
-        u=t/D;shotcam(c,(lr(.10,-.05,u),lr(-1.00,-1.62,sm(u*1.3)),lr(1.20,1.30,u)),(0,.03,lr(1.07,1.12,u)),t,lr(40,46,u),(0,-.02,1.08),.5+1.2*(t>.95),lr(-2,1,u),45)
+            s=(-1,1)[i];k=sm((t-.75-.10*i)/.32);j=math.sin(t*17+i)*.006*k;h.reset();h.stand();h.spine(6+8*k,0,0);sd='R' if i==0 else 'L';w=V((s*.40,-.52,.98)).lerp(V((s*.190+j,.0,1.085)),k);hold(h,sd,w,pole=(s*.6,-.6,-.5),fingers=(-s*.93,.35,-.10),palm=(-s*.12,.2,-1));h.curl(sd,lr(10,40,sm((t-.98)/.15)),18)
+            sd2='L' if i==0 else 'R';q=sm((t-1.2-.12*i)/.3);w2=V((s*.55,-.60,1.05)).lerp(V((s*.36,-.42,1.20)),q);hold(h,sd2,w2,pole=(s*.5,-.6,-.5),fingers=(-s*.75,.62,.15),palm=(-s*.3,.2,-1));h.curl(sd2,42,28);B[i].location=w2+V((-s*.095,.05,-.018));B[i].rotation_euler=(0,0,rad(-s*35));h.apply()
+        u=t/D;shotcam(c,(lr(.10,-.05,u),lr(-1.00,-2.20,sm((t-.35)/1.1)),lr(1.20,1.62,sm((t-.35)/1.1))),(0,.03,lr(1.07,1.10,u)),t,lr(40,44,u),(0,-.02,1.08),.5+1.2*(t>.95),lr(-2,1,u),45)
     return up,D
 # ---- prices
 def G1():  # the price spins up
     bakery(0,1);T_=['$4','$9','$25','$60','$140','$300','$700'];loaf((-.075,-.08,1.003),12,1);e=empty((.125,-.235,1.003),(0,0,-10));W,H=.155,.10;m=plain((.05,.05,.06),.5);par([box(W+.006,.004,H+.006,m,(0,0,H/2+.01),bev=.0015),box(.08,.05,.008,m,(0,.01,.004),bev=.002)],e);Q=[pic(W,H,sign('pr%d'%i,((q,250),),700,452,(248,214,60) if i<4 else (236,70,44),(24,24,26) if i<4 else (255,250,240)),(0,-.0032,H/2+.01)) for i,q in enumerate(T_)];par(Q,e);area((-.7,-1.1,1.6),(0,-.1,1.05),.3,9,(1,.90,.76));area((.9,-.6,1.4),(0,-.1,1.05),.3,6,(.65,.8,1));c=cam((0,-1,1.4),(0,.3,1.1),40,.6,3.2);D=2.3;S=[.0,.55,.85,1.10,1.32,1.52,1.72]
     def up(t):
-        i=max(j for j,s in enumerate(S) if t>=s or j==0);[setattr(q,'hide_render',j!=i) for j,q in enumerate(Q)];d=t-S[i] if i else 9;k=.80+.045*i+.14*math.exp(-d*11);e.scale=(k,k,k);e.rotation_euler=(0,rad(6*math.exp(-d*9)*math.sin(d*50)),rad(-10));u=t/D;shotcam(c,(lr(-.02,.05,u),lr(-1.02,-.92,u),lr(1.20,1.17,u)),(.025,-.12,lr(1.07,1.08,u)),t,38,(.10,-.2,1.06),.3+.35*i*math.exp(-d*8),lr(2,-2,u),46)
+        i=max(j for j,s in enumerate(S) if t>=s or j==0);[setattr(q,'hide_render',j!=i) for j,q in enumerate(Q)];d=t-S[i] if i else 9;k=.80+.045*i+.14*math.exp(-d*11);e.scale=(k,k,k);e.rotation_euler=(0,rad(6*math.exp(-d*9)*math.sin(d*50)),rad(-10));u=t/D;shotcam(c,(lr(-.02,.05,u),lr(-1.36,-1.26,u),lr(1.24,1.20,u)),(.022,-.12,lr(1.075,1.085,u)),t,38,(.10,-.2,1.06),.3+.35*i*math.exp(-d*8),lr(2,-2,u),46)
     return up,D
 def G2():  # hundreds of dollars for a burger
     kitchen_=diner();h=make('guy');h.rig.location=(0,.60,-.42);lathe([(0,0),(.075,0),(.115,.010),(.118,.014),(.075,.006),(0,.005)],plain((.72,.72,.70),.2,0,.6),(-.045,-.10,.76),64);burger((-.045,-.10,.766),1.12);q=empty((.085,-.235,.76),(0,0,-10));W,H=.105,.068;m=plain((.05,.05,.06),.5);par([box(W+.006,.004,H+.006,m,(0,0,H/2+.01),bev=.0015)],q);a=pic(W,H,sign('b5',(('$5',280),),700,452,(248,214,60),(24,24,26)),(0,-.0032,H/2+.01));b=pic(W,H,sign('b480',(('$480',250),),700,452,(236,70,44),(255,250,240)),(0,-.0032,H/2+.01));par([a,b],q);area((-.5,-.8,1.4),(0,-.1,.8),.25,5,(1,.88,.70));c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.8);D=2.8
     def up(t):
         f=t>1.16;a.hide_render=bool(f);b.hide_render=not f;k=cl((t-1.02)/.28);q.rotation_euler=(0,0,rad(-16+360*sm(k)));q.scale=[1+.15*sm(k)]*3;s=sm((t-1.25)/.18);h.reset();sit(h);h.spine(lr(10,2,s),0,0);h.head(lr(9,3,s),0,lr(0,-5,s));h.look(lr(6,12,s),lr(0,-4,s))
         for sd,x in(('L',1),('R',-1)): hold(h,sd,V((x*.20,.12,.80)).lerp(V((x*.27,.20,.93)),s),pole=(x,.5,-.5),fingers=V((-x*.8,-.6,-.05)).lerp(V((x*.2,-.5,.8)),s),palm=V((0,0,-1)).lerp(V((-x*.2,-1,0)),s));h.curl(sd,18,10)
-        h.expr({'smile':.8*(1-s),'shock':1.15*s},mouth_open=.22*s,eye_closure=blink(t,.5));h.apply();u=t/D;r=sm((t-1.35)/.3);shotcam(c,(lr(-.08,.03,u),lr(-.80,-.72,u),lr(1.02,1.05,u)),(.01,.05,lr(.93,.96,u)),t,47,V((.05,-.14,.82)).lerp(face_at(h),r),.4+2*math.exp(-max(0,t-1.16)*8)*f,lr(-2,1,u),47)
+        h.expr({'smile':.8*(1-s),'shock':1.15*s},mouth_open=.22*s,eye_closure=blink(t,.5));h.apply();u=t/D;r=sm((t-1.35)/.3);shotcam(c,(lr(-.08,.03,u),lr(-.90,-.83,u),lr(1.03,1.06,u)),(.025,.05,lr(.92,.95,u)),t,47,V((.05,-.14,.82)).lerp(face_at(h),r),.4+2*math.exp(-max(0,t-1.16)*8)*f,lr(-2,1,u),47)
     return up,D
 def diner():
     world((.42,.50,.60),.18);wall(5,2.8,paint((.36,.10,.07)),(0,1.7,0),0,None,plain((.5,.48,.42),.5));box(5,.03,1.0,plain((.50,.48,.42),.35),(0,1.62,.5),bev=0);wall(5,2.8,paint((.36,.10,.07)),(-2.2,0,0),90);floor(6,6,plain((.12,.11,.10),.3));box(1.5,.75,.045,plain((.50,.47,.40),.25,0,.3),(0,.03,.7375),bev=.015,seg=3);box(1.52,.77,.02,plain((.6,.6,.62),.2,1),(0,.03,.735),bev=.008);box(1.5,.28,1.05,fabric((.05,.16,.17),500),(0,1.12,.55),bev=.10,seg=5);frame(.5,.5,TXT+'pic2.png',(-.55,1.66,1.78));frame(.5,.5,TXT+'pic3.png',(.45,1.66,1.78))
@@ -232,35 +250,35 @@ def barrow():
     for s in(-1,1): rod((s*.10,-.98,.20),(s*.27,1.02,.70),.021,wd);rod((s*.21,.30,.42),(s*.24,.36,.02),.017,m);rod((s*.10,-.98,.20),(s*.07,-.80,.24),.015,m)
     w=empty((0,-.92,.20));par([lathe([(.165,-.03),(.20,-.028),(.20,.028),(.165,.03),(.165,-.03)],m,n=48)]+[box(.33,.02,.02,wd,(0,0,0),(0,0,i*45),bev=0) for i in range(4)],w);w.rotation_euler=(0,rad(90),0);P.append(w);par(P,e);e['wheel']=w.name;return e
 def K1():  # Germany, 1923
-    world((.52,.56,.62),.55);cb=bricks('cobble',(.16,.155,.15),(.24,.23,.22),(.07,.065,.06),.17,.12,.018,.9,1.0,.02,'Object');box(40,40,.1,cb,(0,0,-.05),bev=0);C=[((.32,.16,.10),(.40,.21,.13)),((.42,.36,.26),(.50,.43,.32)),((.26,.22,.20),(.33,.28,.25))];dk=plain((.045,.05,.05),.3);fr=plain((.34,.32,.27),.6)
+    marks();world((.52,.56,.62),.55);cb=bricks('cobble',(.16,.155,.15),(.24,.23,.22),(.07,.065,.06),.17,.12,.018,.9,1.0,.02,'Object');box(40,40,.1,cb,(0,0,-.05),bev=0);C=[((.32,.16,.10),(.40,.21,.13)),((.42,.36,.26),(.50,.43,.32)),((.26,.22,.20),(.33,.28,.25))];dk=plain((.045,.05,.05),.3);fr=plain((.34,.32,.27),.6)
     for i in range(6):
         x=-9+i*3.7;h=7+(i*37%5)*.5;box(3.68,3,h,wallbrick('w%d'%(i%3),*C[i%3]),(x,5.2,h/2),bev=0);box(3.72,.25,.16,fr,(x,3.68,3.1),bev=.01);box(1.7,.06,1.75,dk,(x+.55,3.69,1.45),bev=0);box(.95,.06,2.25,wood((.13,.06,.03),(.07,.03,.015),1,.5,'Z'),(x-1.1,3.69,1.13),bev=.01);[box(.09,.10,1.95,fr,(x+.55+q*.9,3.68,1.45),bev=.005) for q in(-1,0,1)]
         for z in(4.2,6.0):
             for q in(-.9,.9): box(.95,.06,1.3,dk,(x+q,3.69,z),bev=0);box(1.1,.12,.08,fr,(x+q,3.66,z-.70),bev=.005);box(.05,.08,1.3,fr,(x+q,3.67,z),bev=0);box(.95,.08,.05,fr,(x+q,3.67,z+.15),bev=0)
-    box(40,1.5,.14,bricks('pv',(.26,.25,.24),(.33,.32,.30),(.12,.12,.11),.6,.6,.012,.8,.6,.012,'Object'),(0,2.95,.07),bev=.01);h=make('doc');k=fabric((.055,.05,.045),500);hat=par([lathe([(.0,.108),(.060,.105),(.088,.085),(.098,.03),(.100,.0),(.150,-.006),(.158,.006),(.152,.012),(.102,.012)],k,n=64),cyl(.1012,.1012,.026,plain((.02,.018,.016),.5),(0,0,.022),n=64)],empty());e=barrow();P=livepile((0,-.10,.52),900,bun_(),lambda x,y,*g:.44*np.exp(-(x/.27)**4-(y/.40)**4)*(1+.10*rough(x,y,.2,2)),(0,2*math.pi),3,18,.05,GR,0);P(.42,0);par(P.objs,e);P.objs[1].hide_render=True;F_=notes_(26,(-.3,.3,-.4,.4,.8,.95),5,(-1,2.4),1.4);area((-3,-4.5,4.2),(0,0,1.1),1.8,240,(1,.93,.82));area((3.6,-1,3.2),(0,0,1.1),1.4,120,(.72,.84,1));c=cam((0,-1,1.4),(0,.3,1.1),40,1.5,3.2);D=2.6
+    box(40,1.5,.14,bricks('pv',(.26,.25,.24),(.33,.32,.30),(.12,.12,.11),.6,.6,.012,.8,.6,.012,'Object'),(0,2.95,.07),bev=.01);h=make('doc');k=fabric((.055,.05,.045),500);hat=par([lathe([(.0,.108),(.060,.105),(.088,.085),(.098,.03),(.100,.0),(.150,-.006),(.158,.006),(.152,.012),(.102,.012)],k,n=64),cyl(.1012,.1012,.026,plain((.02,.018,.016),.5),(0,0,.022),n=64)],empty());e=barrow();P=livepile((0,-.10,.57),900,bun_(),lambda x,y,*g:.42*np.exp(-(x/.20)**4-(y/.33)**4)*(1+.10*rough(x,y,.2,2)),(0,2*math.pi),3,18,.05,GR,0);P(.36,0);par(P.objs,e);P.objs[1].hide_render=True;F_=notes_(26,(-.3,.3,-.4,.4,.8,.95),5,(-1,2.4),1.4);area((-3,-4.5,4.2),(0,0,1.1),1.8,240,(1,.93,.82));area((3.6,-1,3.2),(0,0,1.1),1.4,120,(.72,.84,1));c=cam((0,-1,1.4),(0,.3,1.1),40,1.5,3.2);D=2.6
     def up(t):
         x=1.5-.85*t;h.rig.location=(x+.30,.10,0);h.rig.rotation_euler=(0,0,rad(-62));walk(h,t*.85,step=.24,lift=.07,arms=.05,lean=11);R=h.rig.rotation_euler.to_matrix();e.location=V(h.rig.location)+R@V((0,-1.27,.05));e.rotation_euler=(rad(-1.5),rad(1.2*math.sin(t*9)),rad(-62));bpy.data.objects[e['wheel']].rotation_euler=(-t*4.2,0,0) if False else (0,rad(90),0)
-        for sd,s in(('L',1),('R',-1)): h.arm(sd,V((s*.262,-.175,.795)),pole=(s,.5,-.2),fingers=(0,-.35,-.93),palm=(-s,0,0));h.curl(sd,62,34)
+        for sd,s in(('L',1),('R',-1)): h.arm(sd,V((s*.272,-.235,.770)),pole=(s,.5,-.2),fingers=(0,-.35,-.93),palm=(-s,0,0));h.curl(sd,62,34)
         h.head(3,0,-10);h.look(2,-6);h.expr({'tired':.6,'sad':.35},eye_closure=blink(t,.9));h.apply();q,p=h.fk('head');M=(R.to_4x4()@q.to_matrix().to_4x4());hat.location=V(h.rig.location)+R@(p+q@(V((0,h.eyeh.y+.085,h.eyeh.z+.062))-h.H['head']));hat.rotation_euler=(M.to_3x3()@__import__('mathutils').Euler((rad(-7),0,0)).to_matrix()).to_euler();F_(t)
         u=t/D;shotcam(c,(x-1.05+.25*u,lr(-3.4,-3.1,u),1.30),(x-.14,.0,lr(1.02,1.05,u)),t,50,face_at(h),1.0,lr(1,-1,u),53)
     return up,D
 def K2():  # a loaf for billions
-    bakery(0,2);loaf((-.02,-.13,1.003),14,2,1.05);e=empty((.0,.14,1.055),(0,0,-3));wd=wood((.20,.11,.055),(.11,.055,.027),1,.5);f=sign('mark',(('BREAD',150),('200 000 000 000',90,(255,226,120)),('MARK',120)),1000,560,(28,32,30),(232,230,220),None,'DejaVuSerif-Bold');par([box(.50,.02,.29,wd,(0,0,.155),(-8,0,0),bev=.004),pic(.465,.26,f,(0,-.0125,.156),(82,0,0),r=.85)],e);area((-.7,-1.2,1.75),(0,-.1,1.08),.3,10,(1,.88,.70));area((.9,-.7,1.4),(0,-.1,1.05),.3,6,(.65,.8,1));c=cam((0,-1,1.4),(0,.3,1.1),40,.6,3.6);D=3.1;B=bundle();n=7;S=[bundle() for _ in range(n)]
+    marks();bakery(0,2);loaf((-.02,-.13,1.003),14,2,1.05);e=empty((.0,.14,1.055),(0,0,-3));wd=wood((.20,.11,.055),(.11,.055,.027),1,.5);f=sign('mark',(('BREAD',150),('200 000 000 000',90,(255,226,120)),('MARK',120)),1000,560,(28,32,30),(232,230,220),None,'DejaVuSerif-Bold');par([box(.50,.02,.29,wd,(0,0,.155),(-8,0,0),bev=.004),pic(.465,.26,f,(0,-.0125,.156),(82,0,0),r=.85)],e);area((-.7,-1.2,1.75),(0,-.1,1.08),.3,10,(1,.88,.70));area((.9,-.7,1.4),(0,-.1,1.05),.3,6,(.65,.8,1));c=cam((0,-1,1.4),(0,.3,1.1),40,.6,3.6);D=3.1;B=bundle();n=7;S=[bundle() for _ in range(n)]
     def up(t):
-        for i,b in enumerate(S): k=cl((t-1.15-.17*i)/.15);x,y=(-.145,.17)[i%2],-.25;b.location=(x+.004*math.sin(i*5),y+.004*math.cos(i*3),1.0025+BH/2+(i//2)*BH*1.03+.16*(1-k)**1.5);b.rotation_euler=(0,0,rad((8,-6)[i%2]+3*math.sin(i*2)));b.hide_render=bool(k<=0)
-        B.location=(0,0,-50);u=t/D;shotcam(c,(lr(-.10,.05,u),lr(-1.08,-.95,u),lr(1.24,1.20,u)),(.0,-.03,1.125),t,45,(.0,-.06,1.10),.4,lr(-2,1,u),54)
+        for i,b in enumerate(S): k=cl((t-1.15-.17*i)/.15);x,y=(-.105,.110)[i%2],-.265;b.location=(x+.004*math.sin(i*5),y+.004*math.cos(i*3),1.0025+BH/2+(i//2)*BH*1.03+.16*(1-k)**1.5);b.rotation_euler=(0,0,rad((8,-6)[i%2]+3*math.sin(i*2)));b.hide_render=bool(k<=0)
+        B.location=(0,0,-50);u=t/D;shotcam(c,(lr(-.10,.05,u),lr(-1.20,-1.08,u),lr(1.27,1.23,u)),(.0,-.03,1.115),t,45,(.0,-.06,1.10),.4,lr(-2,1,u),54)
     return up,D
 def K3():  # towers of worthless cash
-    world((.52,.56,.62),.35);cb=bricks('cobble',(.16,.155,.15),(.24,.23,.22),(.07,.065,.06),.17,.12,.018,.9,1.0,.02,'Object');box(40,40,.1,cb,(0,0,-.05),bev=0);box(14,.4,5,wallbrick('w1',(.32,.16,.10),(.40,.21,.13)),(0,3.4,2.5),bev=0);box(14,.2,.3,plain((.24,.23,.22),.8),(0,3.15,.15),bev=.01)
-    h=make('randy',age=10,height=.5,muscle=.4,weight=.45,outfit='male_casualsuit06',tex={'male_casualsuit06':'tee_navy.jpg'});h.rig.location=(.19,.10,0);h.rig.rotation_euler=(0,0,rad(-48));ob=bun_();X=[];A=[];n=34
+    marks();world((.52,.56,.62),.35);cb=bricks('cobble',(.16,.155,.15),(.24,.23,.22),(.07,.065,.06),.17,.12,.018,.9,1.0,.02,'Object');box(40,40,.1,cb,(0,0,-.05),bev=0);box(14,.4,5,wallbrick('w1',(.32,.16,.10),(.40,.21,.13)),(0,3.4,2.5),bev=0);box(14,.2,.3,plain((.24,.23,.22),.8),(0,3.15,.15),bev=.01)
+    h=make('randy',age=10,height=.5,muscle=.4,weight=.45,outfit='male_casualsuit06',tex={'male_casualsuit06':'tee_navy.jpg'});h.rig.location=(.19,.10,0);h.rig.rotation_euler=(0,0,rad(-48));ob=bun_();X=[];A=[];n=66
     for z in range(n):
         for j in range(2):
             for i in range(2): a=(z%2)*math.pi/2;x,y=(i-.5)*BW*1.02,(j-.5)*BD*1.05;X.append((-.22+x*math.cos(a)-y*math.sin(a)+.004*math.sin(z*3+i),-.12+x*math.sin(a)+y*math.cos(a)+.004*math.cos(z*5+j),BH/2+z*BH*1.03));A.append(a+.03*math.sin(z*7+i+j))
     X+=[(-.62+.17*(i%2),.35+.08*(i//2%2),BH/2+(i//4)*BH*1.03) for i in range(44)];A+=[.2+.04*math.sin(i*3) for i in range(44)];cash(X,yaw(A));top=n*BH*1.03;b=bundle();area((-2.6,-3.4,3.2),(0,0,.8),1.4,150,(1,.92,.80));area((2.6,-1.2,2.4),(0,0,.8),1,70,(.7,.83,1));c=cam((0,-1,1.4),(0,.3,1.1),40,1.2,3.2);D=2.65;z=h.hgt
     def up(t):
-        h.reset();h.stand();k=sm((t-.35)/.7);r=sm((t-1.35)/.4);p=V((.02,-.22,.46)).lerp(V((-.22,-.12,top+BH/2+.05*(1-sm((t-1.05)/.2)))),k);b.location=p;b.rotation_euler=(0,0,rad(lr(-30,4,k)));h.spine(6,0,0);h.head(lr(12,3,k)-6*r,0,-4+lr(0,34,r));h.look(4,0)
-        for sd,s in(('L',1),('R',-1)): d=V((.79,.0,0))*0+V((.075 if s>0 else .02,.085 if s>0 else -.105,.0));w=p+(V((.045,-.125,-.005)) if s<0 else V((.075,.105,-.005)));g=V((.12*s+.38,-.34,.62)).lerp(V((.38+s*.2,-.02,.60)),1);hold(h,sd,w.lerp(V((.19+.17*s,-.02+.16*s,z*1.13+.03*math.sin(t*14))),r),pole=(s*.3+.5,.6,-.6),fingers=(-1,-.35 if s>0 else .15,-.05),palm=(.1,-.9*s,-.4));h.curl(sd,lr(24,60,r),lr(14,34,r))
-        h.expr({'grin':1.0*max(.35,r)},mouth_open=.18*r,eye_closure=blink(t,.5,2.0));h.apply();u=t/D;shotcam(c,(lr(-.30,-.10,u),lr(-2.15,-1.85,u),lr(.42,.74,u)),(.04,0,lr(.52,.70,u)),t,47,(-.05,-.1,.6),.8,lr(-1.5,1,u),55)
+        h.reset();h.stand();k=sm((t-.35)/.7);r=sm((t-1.35)/.4);p=V((-.02,-.06,.62)).lerp(V((-.22,-.12,top+BH/2+.05*(1-sm((t-1.05)/.2)))),k);b.location=p;b.rotation_euler=(0,0,rad(lr(-30,4,k)));h.spine(6,0,0);h.head(lr(12,3,k)-6*r,0,-4+lr(0,34,r));h.look(4,0)
+        for sd,s in(('L',1),('R',-1)): d=V((.79,.0,0))*0+V((.075 if s>0 else .02,.085 if s>0 else -.105,.0));w=p+(V((.060,.110,.012)) if s<0 else V((.060,-.120,.012)));g=V((.12*s+.38,-.34,.62)).lerp(V((.38+s*.2,-.02,.60)),1);hold(h,sd,w.lerp(V((.16+.17*s,.02-.19*s,z*1.17+.03*math.sin(t*14))),r),pole=(s*.3+.5,.6,-.6),fingers=(-1,-.35 if s>0 else .15,-.05),palm=(.1,-.9*s,-.4));h.curl(sd,lr(24,60,r),lr(14,34,r))
+        h.expr({'grin':1.0*max(.35,r)},mouth_open=.18*r,eye_closure=blink(t,.5,2.0));h.apply();u=t/D;shotcam(c,(lr(-.30,-.10,u),lr(-2.25,-2.0,u),lr(.55,.85,u)),(.01,0,lr(.68,.78,u)),t,48,(-.05,-.1,.6),.8,lr(-1.5,1,u),55)
     return up,D
 # ---- a hundred trillion
 def L1():  # hot off the press
@@ -315,7 +333,7 @@ def O1():  # money isn't magic
     world((.20,.16,.30),.16);floor(8,8,wood((.10,.05,.03),(.05,.022,.012),1,.3,'X',.14));cu=fabric((.26,.020,.030),500,.9,.05);curtain(5,3.0,cu,(0,1.5,.05),(0,0,0),3);k=fabric((.012,.012,.014),700,.55);box(.9,.55,.76,fabric((.09,.03,.14),600),(0,0,.38),bev=.02);z=.76;lathe([(.165,.0),(.170,.006),(.112,.010),(.104,.020),(.112,.155),(.108,.156),(.100,.02),(0,.02)],k,(0,-.02,z),72);cyl(.1105,.1125,.030,plain((.35,.03,.04),.5),(0,-.02,z+.040),n=72,caps=False)
     h=make('doc');h.rig.location=(0,.62,0);b=bundle();N2=notes_(46,(-.05,.05,-.05,.05,.95,1.0),3,(.72,1.25),2.2,1.5);area((-1.0,-1.6,2.4),(0,.3,1.1),.6,48,(1,.90,.74));area((1.5,.9,2.2),(0,.5,1.3),.5,60,(.62,.45,1));wn=par([cyl(.007,.007,.30,plain((.015,.015,.017),.25,0,.6)),cyl(.0074,.0074,.04,plain((.75,.74,.70),.3),(0,0,.13)),cyl(.0074,.0074,.04,plain((.75,.74,.70),.3),(0,0,-.13))],empty());c=cam((0,-1,1.4),(0,.3,1.1),40,.6,3.0);D=1.55
     def up(t):
-        N2(t);h.reset();h.stand();k=sm((t-.45)/.4);h.spine(11-5*k,0,0);h.head(7-6*k,3*math.sin(t*3),0);h.look(7-6*k,0);p=V((0,-.02,lr(.84,1.20,k)));b.location=p+V((0,-.03,.02));b.rotation_euler=(rad(80),rad(4*math.sin(t*6)),rad(90));hold(h,'R',p+V((-.045,.075,.085)),pole=(-1,.3,.1),fingers=(.32,-.55,-.77),palm=(.55,-.3,-.4));h.curl('R',34,26);w=V((.33,.12,1.16+.05*math.sin(t*7)));hold(h,'L',w,pole=(1,.4,-.7),fingers=(-.55,-.65,.35),palm=(-.3,.2,-1));h.curl('L',56,34);wn.location=w+V((-.10,-.11,.06));wn.rotation_euler=(rad(38+12*math.sin(t*7)),rad(-42),0)
+        N2(t);h.reset();h.stand();k=sm((t-.45)/.4);h.spine(11-5*k,0,0);h.head(7-6*k,3*math.sin(t*3),0);h.look(7-6*k,0);p=V((0,-.02,lr(.84,1.20,k)));b.location=p+V((0,-.015,.03));b.rotation_euler=(0,rad(82),rad(90+5*math.sin(t*6)));hold(h,'R',p+V((-.045,.075,.085)),pole=(-1,.3,.1),fingers=(.32,-.55,-.77),palm=(.55,-.3,-.4));h.curl('R',34,26);w=V((.33,.12,1.16+.05*math.sin(t*7)));hold(h,'L',w,pole=(1,.4,-.7),fingers=(-.55,-.65,.35),palm=(-.3,.2,-1));h.curl('L',56,34);wn.location=w+V((-.10,-.11,.06));wn.rotation_euler=(rad(38+12*math.sin(t*7)),rad(-42),0)
         h.expr({'smile':.9},eyebrows_up=.6*k,mouth_open=.15*k+.08*talk(t));h.apply();u=t/D;shotcam(c,(lr(-.12,.05,u),lr(-1.55,-1.38,u),1.32),(.03,.15,1.14),t,46,V((0,-.05,.95)).lerp(face_at(h),sm((t-.7)/.3)),.7,lr(-2,1,u),62)
     return up,D
 def O2():  # one note for one warm loaf
@@ -328,7 +346,7 @@ def O2():  # one note for one warm loaf
 def O3():  # the only thing worth having
     bakery(1,4);L=loaf((.045,-.13,1.012),16,1,1.05);box(.44,.26,.018,wood((.36,.21,.11),(.22,.12,.06),1,.45),(.045,-.13,1.0115),bev=.006);L.location.z=1.021;B=[bundle((-.215+.012*i,-.13+.01*i,1.003+BH/2+i*BH*1.03),(0,0,rad(20+5*i))) for i in range(3)];[setattr(b,'rotation_euler',(0,0,rad(24+6*i))) for i,b in enumerate(B)];area((-.6,-1.0,1.7),(0,-.1,1.05),.25,9,(1,.86,.66));area((.7,.25,1.5),(0,-.1,1.06),.22,8,(1,.80,.55));S=[]
     m=bpy.data.materials.new('steam');m.use_nodes=True;t_=m.node_tree;b=t_.nodes['Principled BSDF'];t_.nodes.remove(b);tr=t_.nodes.new('ShaderNodeBsdfTransparent');em=t_.nodes.new('ShaderNodeEmission');em.inputs[0].default_value=(1,.94,.86,1);em.inputs[1].default_value=.55;mx=t_.nodes.new('ShaderNodeMixShader');tc=t_.nodes.new('ShaderNodeTexCoord');mp=t_.nodes.new('ShaderNodeMapping');ns=t_.nodes.new('ShaderNodeTexNoise');ns.inputs['Scale'].default_value=3.2;ns.inputs['Detail'].default_value=3;ns.inputs['Distortion'].default_value=1.2;gr=t_.nodes.new('ShaderNodeTexGradient');gr.gradient_type='SPHERICAL';ms=t_.nodes.new('ShaderNodeMapping');ms.inputs['Location'].default_value=(-1,-1,0);ms.inputs['Scale'].default_value=(2,2,1);L_=t_.links;L_.new(tc.outputs['UV'],mp.inputs[0]);L_.new(mp.outputs[0],ns.inputs[0]);L_.new(tc.outputs['UV'],ms.inputs[0]);L_.new(ms.outputs[0],gr.inputs[0]);r=t_.nodes.new('ShaderNodeMapRange');r.inputs[1].default_value=.48;r.inputs[2].default_value=.80;L_.new(ns.outputs[0],r.inputs[0]);mu=t_.nodes.new('ShaderNodeMath');mu.operation='MULTIPLY';L_.new(r.outputs[0],mu.inputs[0]);L_.new(gr.outputs[1],mu.inputs[1]);L_.new(mu.outputs[0],mx.inputs[0]);L_.new(tr.outputs[0],mx.inputs[1]);L_.new(em.outputs[0],mx.inputs[2]);L_.new(mx.outputs[0],t_.nodes['Material Output'].inputs[0]);p=pic(.30,.36,MY+'bill.png',(0,-.10,1.28),(90,0,0));p.data.materials.clear();p.data.materials.append(m);c=cam((0,-1,1.4),(0,.3,1.1),40,.5,3.0);D=1.75
-    def up(t): mp.inputs['Location'].default_value=(.1*t,-.55*t,.2*t);u=t/D;shotcam(c,(lr(.08,-.04,u),lr(-.98,-.82,u),lr(1.28,1.23,u)),(-.02,-.10,1.10),t,42,(0,-.16,1.07),.35,lr(2,-1,u),64)
+    def up(t): mp.inputs['Location'].default_value=(.1*t,-.55*t,.2*t);u=t/D;shotcam(c,(lr(.10,-.02,u),lr(-1.12,-.98,u),lr(1.30,1.25,u)),(-.005,-.10,1.10),t,42,(0,-.16,1.07),.35,lr(2,-1,u),64)
     return up,D
 FN=dict(A1=A1,A2=A2,B1=B1,B2=B2,B3=B3,C1=C1,C2=C2,C3=C3,D1=D1,D2=D2,E1=E1,E2=E2,E3=E3,F1=F1,F2=F2,G1=G1,G2=G2,H1=H1,H2=H2,I1=I1,I2=I2,J=J,K1=K1,K2=K2,K3=K3,L1=L1,L2=L2,M1=M1,M2=M2,N1=N(0),N2=N(1),O1=O1,O2=O2,O3=O3)
 SPEED=1
