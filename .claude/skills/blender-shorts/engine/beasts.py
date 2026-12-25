@@ -122,14 +122,16 @@ def quad(kind='wolf',fine=1):
     if K.get('stripes'): fur(hd,int(3500*fine),FL*.42,.0010*S+.0002,fd,(0,1,.12),.86,6,sh,.04,HD)
     nz=ball((.125 if kind!='wolf' else .100)*k,plain((.012,.009,.009),.25,0,.7),(0,tip+.02*k,-.22*k),(1.05,.75,.80));nz.parent=HD
     for s in(-1,1):
-        ew=1 if kind not in('wolf','dog') else .78;o=ball(.105*k*ew if kind!='cat' else .15*k,plain(K['eye'],.05,0,1) if kind in('deer','shrew') else eyeball(.001,K['eye'],(0,0,0),HD).data.materials[0] if 0 else plain(K['eye'],.05,0,1),(s*(.315 if ew==1 else .265)*k,-.80*k,.075*k));o.parent=HD
-        if kind not in('deer','shrew'): p=ball(.058*k*ew if kind!='cat' else .075*k,plain((.003,.003,.003),.03,0,1),(s*(.345 if ew==1 else .288)*k,-.80*k-.065*k*ew,.085*k),(1,1,1.0 if kind!='cat' else 1.5));p.parent=HD
+        ew=.78 if kind=='wolf' else 1.22 if kind=='dog' else 1;o=ball(.105*k*ew if kind!='cat' else .15*k,plain(K['eye'],.05,0,1) if kind in('deer','shrew') else eyeball(.001,K['eye'],(0,0,0),HD).data.materials[0] if 0 else plain(K['eye'],.05,0,1),(s*(.265 if ew<1 else .33 if ew>1 else .315)*k,-.80*k,.075*k));o.parent=HD
+        if kind not in('deer','shrew'): p=ball(.058*k*ew if kind!='cat' else .075*k,plain((.003,.003,.003),.03,0,1),(s*(.288 if ew<1 else .355 if ew>1 else .345)*k,-.80*k-.065*k*ew,.085*k),(1,1,1.0 if kind!='cat' else 1.5));p.parent=HD
         me=bpy.data.meshes.new('ear');n=8;v=[];F=[];E=K['ear']
         for i in range(n+1):
             for j in range(n+1): u=i/n;a=lr(-1.15,1.15,j/n);w=E*.36*math.sin(math.pi*min(1,.22+u*.78))**(.7 if kind in('shrew','deer') else .95);v.append((w*math.sin(a),-w*.55*math.cos(a),u*E))
         for i in range(n):
             for j in range(n): q=i*(n+1)+j;F.append((q,q+1,q+n+2,q+n+1))
         me.from_pydata(v,[],F);o=obj(me,plain(tuple(.5*(a+b) for a,b in zip(K['c'],(.30,.16,.12))),.7),(s*.36*k,-.05*k,.42*k),(150 if K.get('flop') else -12,s*(30 if K.get('flop') else 14 if kind!='deer' else 48),s*-24),True);o.parent=HD;q=o.modifiers.new('s','SOLIDIFY');q.thickness=.03*k;bpy.context.view_layer.update();fur(o,int(1100*fine),FL*.3,.0008*S+.0002,fd if kind in('fox','wolf') else f1,(0,.3,1),.85,7,lambda P:(P[:,1]>-.05*k)*1.0+.15,.04,HD)
+        if K.get('flop'):  # hanging ears
+            bpy.data.objects.remove(o);o=land.meta([(s*.44*k,.04*k,.22*k,.150*k,.55,1,.8),(s*.58*k,.00*k,.02*k,.165*k,.34,1.05,1.1),(s*.63*k,-.05*k,-.22*k,.165*k,.30,1.05,1.1),(s*.63*k,-.08*k,-.42*k,.115*k,.30,1,1)],sk,.030*k);o.parent=HD;fe=furmat((.27,.135,.05),.6,.4);fur(o,int(5200*fine),FL*.50,.0009*S+.0002,fe,(s*.1,.05,-1),.86,7,None,.05,HD)
         if kind in('cat','fox','shrew','wolf'):
             for i in range(6): z=-.26*k+.035*k*(i%3);limb([(s*.12*k,tip+.22*k,z),(s*(.55+.05*i)*k,tip+.10*k,z+.05*k*(i-2.5)),(s*(1.05+.06*i)*k,tip+.32*k,z+.12*k*(i-3))],[.012*k,.008*k,.002*k],plain((.55,.52,.48) if kind=='cat' else (.05,.04,.035),.4),HD,3)
     nr=K['neck'];ND=Limb([.72*r,.70*r,.52*k*1.05] if kind!='deer' else [.60*r,.44*r,.50*k],sk,e,20,6);nfur=[]
