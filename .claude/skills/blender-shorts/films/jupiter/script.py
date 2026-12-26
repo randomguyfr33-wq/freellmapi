@@ -1,0 +1,26 @@
+# spoken text; caption chunks split by |  (spoken~shown)
+L=["What if Jupiter|was as close|as the Moon?",
+"Look up!|It would be|forty times wider~40 times wider|than the Moon,|like a dinner plate|held at arm's length.",
+"You could watch|its giant storms|with your bare eyes.|One of them|is bigger than Earth.",
+"But we wouldn't have|a new moon.|WE would be|the moon!",
+"Jupiter is over|three hundred times~300 times|heavier than Earth,|so we'd be the one|going around.",
+"Then come|the tides.|Jupiter would pull|on our oceans|twenty-five thousand times~25,000 times|harder than the Moon.",
+"Water could rise|over whole cities.|Even solid ground|would stretch|and crack.",
+"How do we know?|Jupiter already has|a moon almost|this close.|It's called Io.",
+"Jupiter squeezes Io|so hard|that hundreds|of volcanoes|keep erupting.",
+"And the radiation there|could kill you|within hours.",
+"Luckily,|the real Jupiter|stays hundreds|of millions|of miles away.",
+"So be nice|to our boring|little Moon.|It's perfect|right where it is."]
+# the same words, directed for the narrator
+ACTED=["[excited] What if JUPITER was as CLOSE as the MOON?!",
+"[amazed] Look UP! It would be FORTY times WIDER than the Moon, like a DINNER plate held at ARM'S length!",
+"[excited] You could WATCH its GIANT storms with your BARE eyes! ONE of them is BIGGER than EARTH!",
+"[mischievously] But we wouldn't HAVE a new moon! WE would BE the MOON!",
+"[excited] Jupiter is over THREE HUNDRED times HEAVIER than Earth, so WE'D be the one going AROUND!",
+"[surprised] THEN come the TIDES! Jupiter would PULL on our OCEANS twenty-five THOUSAND times HARDER than the Moon!",
+"[amazed] WATER could rise over WHOLE CITIES! Even SOLID GROUND would STRETCH and CRACK!",
+"[mischievously] HOW do we KNOW?! Jupiter ALREADY has a moon ALMOST this close! It's called IO!",
+"[excited] Jupiter SQUEEZES Io so HARD that HUNDREDS of VOLCANOES keep ERUPTING!",
+"[surprised] And the RADIATION there could KILL you within HOURS!",
+"[happy] LUCKILY, the REAL Jupiter stays HUNDREDS of MILLIONS of miles AWAY!",
+"[laughing] So be NICE to our BORING little MOON! It's PERFECT right WHERE it IS!"]

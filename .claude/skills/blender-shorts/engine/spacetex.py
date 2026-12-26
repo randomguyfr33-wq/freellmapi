@@ -48,6 +48,15 @@ def mars(W=8192):
     if os.path.exists(O + '/mars.jpg'): return
     c = up(P + '/planets/package/dist/textures/mars-1024.webp', W); y = np.linspace(0, 1, W // 2)[:, None]; m = np.clip((y - .28) / .2, 0, 1); h, b = craters(W, 16000, 8, .0016, .035, np.repeat(.15 + .85 * m, W, 1), 2.1, 0); n = noise(W, 5, 3, 500, 1.35)
     a = c * (1 + .085 * noise(W, 6, 2.5, 200, .9)[..., None]) + b[..., None] * .10; Image.fromarray((a * 255).clip(0, 255).astype('uint8')).save(O + '/mars.jpg', quality=94); hh(h * .7 + n * .0013, 'mars_h', 24)
+def jupiter(W=6144):  # Cassini map (NASA / JPL / SSI, public domain) with finer swirls: the map is bent along the bands by noise at small sizes
+    if os.path.exists(O + '/jupiter.jpg'): return
+    from scipy.ndimage import map_coordinates
+    H = W // 2; c = np.asarray(Image.open(P + '/planets/package/dist/textures/jupiter-1024.webp').convert('RGB').resize((W, H), Image.LANCZOS)).astype(np.float32) / 255; y, x = np.mgrid[0:H, 0:W].astype(np.float32); a, b, e = noise(W, 21, 8, 90, 1.2), noise(W, 22, 8, 90, 1.2), noise(W, 23, 5, 40, 1.0); q = np.stack([map_coordinates(c[..., i], [y + a * .8 + e * .15, x + b * 2.6], order=1, mode="wrap") for i in range(3)], 2)
+    st = gaussian_filter(np.random.default_rng(5).standard_normal((H, W)).astype(np.float32), (1.1, 11), mode='wrap'); st /= st.std(); q *= (1 + .010 * st + .022 * e)[..., None]; g = q.mean(2, keepdims=True); q = g + (q - g) * 1.35; la = np.abs(np.linspace(90, -90, H))[:, None, None]; w = np.clip((la - 62) / 18, 0, 1); q = q * (1 - w) + np.array([.47, .43, .39]) * (.9 + .25 * g) * w
+    Image.fromarray((np.clip(q * 1.04, 0, 1) * 255).astype('uint8')).save(O + '/jupiter.jpg', quality=94)
+def io(W=6144):  # Voyager and Galileo colour map (NASA / JPL / USGS, public domain)
+    if os.path.exists(O + '/io.jpg'): return
+    c = up(P + '/planets/package/dist/textures/io-1024.webp', W); g = c.mean(2); n = noise(W, 31, 3, 300, 1.25); a = c * (1 + .09 * noise(W, 32, 2.5, 120, .8)[..., None]); m = a.mean(2, keepdims=True); a = (m + (a - m) * 1.45) * np.array([1.22, 1.10, .92]); Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')).save(O + '/io.jpg', quality=94); hh(n * .0016 + (g - gaussian_filter(g, 60)) * .012, 'io_h', 24)
 def hh(h, n, k): v = np.clip(h * k * 65535 / 2 + 32768, 0, 65535).astype(np.uint16); Image.fromarray(v).save(f'{O}/{n}.png')
 def sky():
     if os.path.exists(O + '/stars.jpg'): return
@@ -55,4 +64,4 @@ def sky():
 if __name__ == '__main__':
     with ThreadPoolExecutor(5) as p:
         for j in [p.submit(get, 'three-globe@2.45.7', 'globe'), p.submit(get, '@freetiler/nasa-bluemarble', 'bluemarble'), p.submit(get, 'spacekit.js', 'sky'), p.submit(get, '@johnmorrisdotca/wakusei-planets@1.5.2', 'planets'), p.submit(pole)]: j.result()
-    k = sys.argv[1:] or ['earth', 'moon', 'mars', 'sky']; q = [subprocess.Popen([sys.executable, '-c', f'import sys;sys.path.insert(0,{os.path.dirname(os.path.abspath(__file__))!r});import spacetex as s;s.{n}()']) for n in k]; e = [x.wait() for x in q]; print('space pictures', 'FAILED' if any(e) else 'ready', O); sys.exit(any(e))
+    k = sys.argv[1:] or ['earth', 'moon', 'mars', 'sky', 'jupiter', 'io']; q = [subprocess.Popen([sys.executable, '-c', f'import sys;sys.path.insert(0,{os.path.dirname(os.path.abspath(__file__))!r});import spacetex as s;s.{n}()']) for n in k]; e = [x.wait() for x in q]; print('space pictures', 'FAILED' if any(e) else 'ready', O); sys.exit(any(e))
