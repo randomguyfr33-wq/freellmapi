@@ -2,7 +2,7 @@
 from ground import *
 ST=film('stop')
 CAST['dad']=dict(CAST['randy'],age=40,skin='middleage_caucasian_male')
-CAST['grey']=dict(CAST['doc'],outfit='male_casualsuit04',tex={},shoes='shoes06')
+CAST['grey']=dict(CAST['doc'],outfit='male_casualsuit04',tex={},shoes='shoes01')
 W1,W2=(.006,.055,.075),(.05,.055,.045)
 def cliff(x=(-60,60),y=20,h=22,seed=0,mat=None,back=90,nx=220,sc=1.0):  # front of a glacier: cracked, leaning blocks
     xs=np.linspace(*x,nx);u=np.linspace(0,1,90);X,U=np.meshgrid(xs,u);cell=np.floor(X/4.5*sc+1.2*pn(X*.1*sc+seed,U*3));o=2.6*pn(X*.17*sc+seed,U*1.3)+1.7*fb(X*.30*sc+seed,U*3,5)-1.6*np.clip(1-np.abs(pn(X*.23*sc+seed*2,U*.9))*7,0,1);gap=np.exp(-((X/4.5*sc+1.2*pn(X*.1*sc+seed,U*3)-cell-.5)/.5)**8);top=h*(1+.16*pn(X*.13*sc+seed,0*X)+.12*fb(X*.05*sc,0*X+seed,3));Y=y-o*1.0/sc+U*1.5;Z=top*U**.9;f1=grid(np.zeros(2),np.zeros(2),None,None) if 0 else None
