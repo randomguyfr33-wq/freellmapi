@@ -35,10 +35,9 @@ def meadow(el=40,az=-62,cloud=.45,lat=28,power=.75,**k):
 def C():  # he walks out, looks up
     c=None;SU.park(seed=5,trees=((-6,16),(6,18)));house((-3.2,9,0),6,8,7,lit=(0,));h=make('guy');c=farcam((0,-2,1.5),(0,0,1.4),36,1.6,3.0);D=1.5
     def up(t):
-        y=.45-.75*min(t,.75);h.rig.location=(0,y,0)
+        q=.55*t+.30*(1-math.exp(-t*2.2))/2.2;y=.42-q;h.rig.location=(0,y,0)
         n=sm((t-.55)/.40)
-        if t<.75: walk(h,t*.8+.2,step=.25,arms=.18,lean=0)
-        else: h.reset();h.stand(.085)
+        walk(h,q*1.15+.2,step=.22,arms=.15,lean=0)
         h.head(lr(0,-19,n),0,3);h.look(lr(0,-10,n),0);h.expr({'calm':1-n,'shock':.55*n,'smile':.45*n},eyebrows_up=.4*n,eye_closure=blink(t,.45));h.apply();f=face_at(h);shotcam(c,(.12,y-1.50,1.38),(-.01,y,1.45),t,38,f,.9,0,1)
     return up,D
 def D_():  # a bright arch over everything
@@ -68,7 +67,7 @@ def F():  # from the beach
         p=sm((t-.25)/.4);M=k.rig.rotation_euler.to_matrix();w0=V(k.rig.location)+M@k.fk('wrist.R')[1];hold(k,'R',w0.lerp(V((.96,1.55,2.12)),p),pole=(-1,.3,-.5),fingers=V((0,-.1,-1)).lerp(V((-.2,-.45,.85)),p),palm=V((1,0,0)).lerp(V((.3,-.3,-.6)),p));k.curl('R',22,14,each=[lr(20,0,p),lr(20,58,p),lr(20,62,p),lr(20,64,p)]);k.apply();S.set(t,.12);shotcam(c,(.2-.15*t,-2.4+.12*t,1.75),(0,12,6.6),t,64,(0,1.2,1.6),.6,0,4);c.data.dof.use_dof=False
     return up,D
 def G():  # from school
-    l,b,sp=meadow(40,-50,cloud=.35,trees=((-9,22),(10,24)),n=30000);bw=ground((.30,.10,.06),(.22,.07,.045),5,.012);k=plain((.66,.65,.60),.5);dk=plain((.05,.08,.12),.08,0,1);box(16,7,4.6,bw,(-1.5,17,2.3),bev=.02);box(16.6,7.6,.35,k,(-1.5,17,4.75),bev=.04)
+    l,b,sp=meadow(40,-50,cloud=.35,trees=((-9,22),(10,24)),n=30000,clear=(-2.23,1.03,-.63,13.5));bw=ground((.30,.10,.06),(.22,.07,.045),5,.012);k=plain((.66,.65,.60),.5);dk=plain((.05,.08,.12),.08,0,1);box(16,7,4.6,bw,(-1.5,17,2.3),bev=.02);box(16.6,7.6,.35,k,(-1.5,17,4.75),bev=.04)
     for f in(0,1):
         for i in range(7): x=-7.9+i*2.13;(f==0 and abs(x+1.5)<1.0) or (box(1.5,.06,1.15,k,(x,13.48,1.35+f*2.0),bev=0),box(1.3,.06,.95,dk,(x,13.45,1.35+f*2.0),bev=0),box(.05,.07,.95,k,(x,13.44,1.35+f*2.0),bev=0))
     box(2.4,.9,.18,k,(-1.5,13.1,2.75),bev=.02);box(1.7,.08,2.3,dk,(-1.5,13.46,1.15),bev=0);sg=MO.sign('school.png','SCHOOL',(1100,220),(44,62,92),(238,234,222),150);box(3.4,.10,.68,k,(-1.5,13.42,4.35),bev=.01);pic(3.3,.62,sg,(-1.5,13.36,4.35));box(3.2,14,.03,plain((.40,.39,.37),.9),(-.6,6.4,.0),bev=0)
