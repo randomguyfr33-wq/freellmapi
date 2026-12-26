@@ -5,7 +5,7 @@ from scans import scan
 import sets
 TXT=MY
 CAST['friend']={**CAST['friend'],'brow':'eyebrow009'}
-CAST['farmer']=dict(male=1,age=55,muscle=.5,weight=.45,height=.45,race={'asian':1},skin='middleage_asian_male',eyes='darkbrown',brow='eyebrow001',outfit='male_casualsuit04',tex={'male_casualsuit04':'tee_olive.jpg'},shoes='shoes06',st=dict(style='crop',color=(.05,.045,.042),seed=6,scale=.7),d={**EY})
+CAST['farmer']=dict(male=1,age=55,muscle=.5,weight=.45,height=.45,race={'asian':1},skin='middleage_asian_male',eyes='darkbrown',brow='eyebrow001',outfit='male_casualsuit04',tex={'male_casualsuit04':'tee_olive.jpg'},shoes='shoes01',st=dict(style='crop',color=(.05,.045,.042),seed=6,scale=.7),d={**EY})
 CAST['wo2']={**CAST['woman'],'skin':'young_asian_female','race':{'asian':1},'hair':('toigo_curled_under_bob',(.07,.05,.05)),'eyes':'darkbrown','tex':{'female_casualsuit01':'wtee_rose.jpg'}}
 def art():
     if os.path.exists(MY+'be_tag2.png'): return

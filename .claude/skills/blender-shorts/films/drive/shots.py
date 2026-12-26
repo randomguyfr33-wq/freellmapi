@@ -3,8 +3,8 @@ from nature import *
 from nature import _nm
 CAST['wo2']={**CAST['woman'],'skin':'young_asian_female','race':{'asian':1},'hair':('toigo_curled_under_bob',(.07,.05,.05)),'eyes':'darkbrown'}
 CAST['friend']={**CAST['friend'],'brow':'eyebrow009'}
-CAST['old']=dict(male=1,age=84,muscle=.42,weight=.44,height=.52,skin='old_caucasian_male',eyes='brown',brow='eyebrow009',browc=(1.9,1.9,1.9),outfit='male_casualsuit06',tex={'male_casualsuit06':'tee_white.jpg'},shoes='shoes05',st=dict(style='back',color=(.62,.62,.61),seed=4,n=9000,scale=1.1),d={'eyes/*-eye-scale-incr':.35,'head/head-oval':.35,'nose/nose-scale-horiz-decr':.2,'ears/*-ear-scale-incr':.35})
-CAST['kid']=dict(male=1,age=11,muscle=.45,weight=.48,height=.5,skin='young_caucasian_male2',eyes='brown',brow='eyebrow009',browc=(.75,.5,.36),outfit='male_casualsuit04',tex={'male_casualsuit04':'tee_blue.jpg'},shoes='shoes06',st=dict(style='side',color=(.10,.04,.015),seed=9,scale=.95),d={**EY})
+CAST['old']=dict(male=1,age=84,muscle=.42,weight=.44,height=.52,skin='old_caucasian_male',eyes='brown',brow='eyebrow009',browc=(1.9,1.9,1.9),outfit='male_casualsuit06',tex={'male_casualsuit06':'tee_white.jpg'},shoes='shoes04',st=dict(style='back',color=(.62,.62,.61),seed=4,n=9000,scale=1.1),d={'eyes/*-eye-scale-incr':.35,'head/head-oval':.35,'nose/nose-scale-horiz-decr':.2,'ears/*-ear-scale-incr':.35})
+CAST['kid']=dict(male=1,age=11,muscle=.45,weight=.48,height=.5,skin='young_caucasian_male2',eyes='brown',brow='eyebrow009',browc=(.75,.5,.36),outfit='male_casualsuit04',tex={'male_casualsuit04':'tee_blue.jpg'},shoes='shoes01',st=dict(style='side',color=(.10,.04,.015),seed=9,scale=.95),d={**EY})
 CAST['girl']=dict(male=0,age=11,muscle=.42,weight=.46,height=.5,bust=.0,skin='young_asian_female',race={'asian':1},eyes='darkbrown',brow='eyebrow010',outfit='female_casualsuit01',tex={'female_casualsuit01':'wtee.jpg'},shoes='shoes04',hair=('toigo_blunt_bob_with_bangs',(.09,.06,.05)),d={**EY})
 def art():
     if os.path.exists(MY+'dr_sign2.png'): return

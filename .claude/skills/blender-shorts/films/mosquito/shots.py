@@ -5,7 +5,7 @@ from scans import scan
 import land,sets
 TXT=MY
 CAST['friend']={**CAST['friend'],'brow':'eyebrow009'}
-CAST['kid']=dict(male=1,age=9,muscle=.45,weight=.46,height=.5,race={'african':1},skin='young_african_male',eyes='darkbrown',brow='eyebrow009',outfit='male_casualsuit04',tex={'male_casualsuit04':'tee_blue.jpg'},shoes='shoes06',st=dict(style='crop',color=(.008,.006,.005),seed=9,scale=.55),d={**EY})
+CAST['kid']=dict(male=1,age=9,muscle=.45,weight=.46,height=.5,race={'african':1},skin='young_african_male',eyes='darkbrown',brow='eyebrow009',outfit='male_casualsuit04',tex={'male_casualsuit04':'tee_blue.jpg'},shoes='shoes01',st=dict(style='crop',color=(.008,.006,.005),seed=9,scale=.55),d={**EY})
 CAST['mum']=dict(male=0,age=34,muscle=.45,weight=.5,height=.5,race={'african':1},skin='young_african_female',eyes='darkbrown',brow='eyebrow010',lash='eyelashes03',outfit='female_casualsuit01',tex={'female_casualsuit01':'wtee_teal.jpg'},shoes='shoes04',hair=('braid01',(.05,.035,.03)),d={**EY})
 CAST['wo2']={**CAST['woman'],'skin':'young_asian_female','race':{'asian':1},'hair':('toigo_curled_under_bob',(.07,.05,.05)),'eyes':'darkbrown','tex':{'female_casualsuit01':'wtee_rose.jpg'}}
 CAST['sci']={**CAST['doc'],'outfit':'male_elegantsuit01'}
