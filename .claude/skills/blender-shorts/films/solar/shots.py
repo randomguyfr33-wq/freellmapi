@@ -71,7 +71,7 @@ def C3():  # paper on fire
 def nightsky(gain=1.4,az=20,el=35): return SPC.stars(gain,SPC.galaxy(az,el,40),.10)
 def D1():  # northern lights over a palm beach
     nightsky(1.2,-60,25);s,m=sea(60,14,.55,1.0,7,(.003,.010,.016),.25,3,2,(-60,2,0));LD.far((.004,.008,.013),-.9);G_=lambda X,Y:.35-.16*(Y+3)+.03*fb(X*.8,Y*.8,4);grid(np.linspace(-30,30,160),np.linspace(-9,6,80),G_,dirt((.34,.27,.18),(.22,.17,.11),2));A_=[aurora([(-70,60),(-30,72),(5,66),(40,80),(90,70)],30,9,((1,.10,.12),(.75,.05,.28)),1.5,1,340,3.5),aurora([(-80,90),(-20,100),(30,92),(90,110)],38,12,((1,.18,.12),(.9,.06,.25)),1.3,4,340,4)]
-    pm=plain((.010,.014,.010),.8);LD.palm((-1.9,1.2,.1),6.2,1.3,2,-20);LD.palm((2.7,3.0,-.3),7.4,-1.0,5,30);LD.palm((-3.6,4.0,-.3),7.0,.8,8,10);h=make('dad',st=dict(style='side',color=(.02,.012,.01),n=5000));w=make('woman');h.rig.location=(-.25,-1.6,.10);h.rig.rotation_euler=(0,0,rad(172));w.rig.location=(.38,-1.5,.09);w.rig.rotation_euler=(0,0,rad(190));area((0,40,26),(0,-1.6,1),30,26000,(1,.16,.14));area((-3,-5,3),(0,-1.5,1),2,14,(.55,.35,.5));c=cam((0,-5,1),(0,0,2.5),50,4,2.8);D=2.8
+    pm=plain((.010,.014,.010),.8);LD.palm((-1.9,1.2,.1),6.2,1.3,2,-20);LD.palm((2.7,3.0,-.3),7.4,-1.0,5,30);LD.palm((-3.6,4.0,-.3),7.0,.8,8,10);h=make('dad',st=dict(style='side',color=(.02,.012,.01),n=5000));w=make('woman',tex={'female_casualsuit01':'wtee_navy.jpg'});h.rig.location=(-.25,-1.6,.10);h.rig.rotation_euler=(0,0,rad(172));w.rig.location=(.38,-1.5,.09);w.rig.rotation_euler=(0,0,rad(190));area((0,40,26),(0,-1.6,1),30,26000,(1,.16,.14));area((-3,-5,3),(0,-1.5,1),2,14,(.55,.35,.5));c=cam((0,-5,1),(0,0,2.5),50,4,2.8);D=2.8
     def up(t):
         m.time=t+3
         for i,(o,mp) in enumerate(A_): mp.inputs['Location'].default_value=(t*.10*(-1)**i,0,0);o.data.materials[0].node_tree.nodes['on'].outputs[0].default_value=(1.7-.3*i)*(1+.2*math.sin(t*3+i))
@@ -163,7 +163,7 @@ def H1():  # no lights
         for o in pt: o.data.energy=16*on
         for m in sh: m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=1.7*on
         k1.data.energy=lr(1.2,52,on);h.reset();sit(h,.13,-.46,.35,-3);n=sm((t-.36)/.25);h.spine(8,0,0);h.head(lr(14,-9,n),0,lr(0,12,n));h.look(lr(8,-5,n),0);p=V((0,.06,.80));bk.location=p;bk.rotation_euler=(rad(38),0,0)
-        for sd,s in(('L',1),('R',-1)): hold(h,sd,p+V((s*.155,.075,-.045)),pole=(s,.5,-.6),fingers=(-s*.35,-.8,.40),palm=(-s*.7,.1,.6));h.curl(sd,30,16)
+        for sd,s in(('L',1),('R',-1)): hold(h,sd,p+V((s*.190,.058,-.047)),pole=(s,.5,-.6),fingers=(-s*.88,-.37,-.29),palm=(0,-.62,.79));h.curl(sd,0,4)
         h.expr({'calm':1-n,'shock':.55*n});h.apply();shotcam(c,(.10,-1.55,1.20),(-.08,.35,1.05),t,46,face_at(h),.6,0,12)
     return up,D
 def H2():  # no fridge
@@ -220,7 +220,7 @@ def K1():  # 1989, in front of the television
         off=t>2.55 and not(2.62<t<2.68);tv.data.energy=0.01 if off else 30*(1+.35*math.sin(t*11)*math.sin(t*4.1));kk.data.energy=.5 if off else 20
         for o in pt: o.data.energy=.01 if off else 13
         for m in sh: m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=0 if off else 1.5
-        h.reset();sit(h,.17,-.46,.40,-8);n=sm((t-2.72)/.25);h.spine(2,0,0);h.head(lr(3,-10,n),0,lr(0,-12,n));h.look(lr(2,-4,n),0);bp=V((0,.06,.60));bw.location=bp;g_=kf(t,(.3,0),(.8,1),(.95,1),(1.4,0),(9,0));hold(h,'L',bp+V((.135,.06,.045)),pole=(1,.5,-.5),fingers=(-.8,-.5,.0),palm=(-.5,0,.8));h.curl('L',30,14);mo=face_at(h)+V((0,-.05,-.085));hold(h,'R',(bp+V((-.03,.05,.19))).lerp(mo+V((-.06,-.05,-.055)),g_),pole=(-1,.3,-.7),fingers=V((.5,-.35,-.8)).lerp(V((.45,.35,.75)),g_),palm=V((.3,.9,-.2)).lerp(V((.3,.8,-.3)),g_));h.curl('R',44,24);ch=max(0,math.sin(t*14))*(1.0<t<2.5);h.expr({'calm':1-n,'shock':.5*n},mouth_open=.15*ch+.25*g_,eye_closure=blink(t,.5,1.8));h.apply();k=t/D;shotcam(c,(lr(.25,.12,k),lr(-1.75,-1.45,k),1.18),(0,.35,.98),t,46,face_at(h),.6,0,20)
+        h.reset();sit(h,.17,-.46,.40,-8);n=sm((t-2.72)/.25);h.spine(2,0,0);h.head(lr(3,-10,n),0,lr(0,-12,n));h.look(lr(2,-4,n),0);bp=V((0,.06,.60));bw.location=bp;g_=kf(t,(.3,0),(.8,1),(.95,1),(1.4,0),(9,0));hold(h,'L',bp+V((.150,.065,.035)),pole=(1,.5,-.5),fingers=(-.30,-.95,.0),palm=(-.95,.30,.1));h.curl('L',26,10);mo=face_at(h)+V((0,-.05,-.085));hold(h,'R',(bp+V((-.03,.05,.19))).lerp(mo+V((-.06,-.05,-.055)),g_),pole=(-1,.3,-.7),fingers=V((.5,-.35,-.8)).lerp(V((.45,.35,.75)),g_),palm=V((.3,.9,-.2)).lerp(V((.3,.8,-.3)),g_));h.curl('R',44,24);ch=max(0,math.sin(t*14))*(1.0<t<2.5);h.expr({'calm':1-n,'shock':.5*n},mouth_open=.15*ch+.25*g_,eye_closure=blink(t,.5,1.8));h.apply();k=t/D;shotcam(c,(lr(.25,.12,k),lr(-1.75,-1.45,k),1.18),(0,.35,.98),t,46,face_at(h),.6,0,20)
     return up,D
 def snowtown(t_off=0):
     world((.020,.030,.065),1.0);nightsky(.7,20,25);s=snowm();G_=lambda X,Y:np.clip((Y-20)*.09,0,40)+.5*fb(X*.05,Y*.05,4);grid(np.linspace(-90,90,150),np.linspace(-30,170,170),G_,s);g=np.random.default_rng(8);H=[];pr=[]

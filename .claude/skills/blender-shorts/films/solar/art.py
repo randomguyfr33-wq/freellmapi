@@ -39,3 +39,7 @@ im=Image.new('RGB',(1000,560),(6,12,18));d=ImageDraw.Draw(im)
 for i in range(1,8): d.line((0,i*70,1000,i*70),fill=(22,40,52),width=2)
 P=[(x,430-60*math.sin(x*.012)-14*random.random()-(260*math.exp(-((x-800)/50)**2))) for x in range(0,1000,5)];d.line(P,fill=(90,235,160),width=6);d.text((24,20),'X-RAY FLUX',font=F(34),fill=(160,200,210));im.save(T+'flux.png')
 im=Image.new('RGB',(700,1400),(10,12,18));d=ImageDraw.Draw(im);d.text((350,300),'9:41',font=F(150),fill=(235,240,245),anchor='mm');d.rounded_rectangle((210,640,490,1080),40,outline=(230,235,240),width=14);d.rectangle((300,610,400,640),fill=(230,235,240));d.rectangle((240,800,460,1050),fill=(70,220,120));d.text((350,1160),'CHARGING',font=F(56),fill=(120,235,160),anchor='mm');im.save(T+'charge.png')
+# navy version of the woman's plain top (reads as clothing under the red sky)
+import numpy as np
+q=np.asarray(Image.open(T+'wtee.jpg').convert('RGB')).astype(float);y=(abs(q-np.array([188,150,70])).max(2)<40)[...,None]
+Image.fromarray(np.where(y,q*np.array([26,38,78])/np.array([188,150,70]),q).clip(0,255).astype('uint8')).save(T+'wtee_navy.jpg',quality=93)
