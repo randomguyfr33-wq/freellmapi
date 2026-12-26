@@ -93,10 +93,10 @@ def E():  # a giant star at the end of its life
     def up(t): k=1+.035*math.sin(t*7)+.05*sm((t-1.8)/1.2)*math.sin(t*22);sun_time(s,t*.35);s.scale=[k]*3;s.rotation_euler=(0,0,.2*t);g.scale=[k]*3;glare_power(g,1.3+1.0*sm((t-2.2)/1.0));spacecam(c,(.3-.2*t,-9.6+.5*t,.4),(0,0,0),lr(44,40,t/D))
     return up,D
 def F():  # boom
-    stars(1.0);s=sun_ball(1.9,(0,0,0),1.5,1.4);c=farcam((0,-9,0),(0,0,0),42);fl=glare(9,(0,-.5,0),(1,.90,.78),0,0,1.3);sh=[glare(1.0,(0,.1*i,0),q,0,.62,1.1) for i,q in enumerate(((1,.26,.05),(.14,.38,1),(.90,.12,.35)))];B1=Burst(1100,.032,glow((1,.20,.03),2.2),2);B2=Burst(900,.030,glow((.16,.42,1),2.8),5);o=nstar(.10,(0,0,0),3,64);g=glare(1.0,(0,0,0),NB,0,.0,2.6);D=1.45
+    stars(1.0);s=sun_ball(1.9,(0,0,0),1.5,1.4);c=farcam((0,-9,0),(0,0,0),42);fl=glare(7.5,(0,.6,0),(1,.50,.20),0,0,3.4,rays=.75);wf=glare(9,(0,-2,0),(1,.92,.82),0,0,1.2);sh=[glare(1.0,(0,.1*i,0),q,0,.62,1.1) for i,q in enumerate(((1,.26,.05),(.14,.38,1),(.90,.12,.35)))];B1=Burst(1100,.032,glow((1,.20,.03),2.2),2);B2=Burst(900,.030,glow((.16,.42,1),2.8),5);o=nstar(.10,(0,0,0),3,64);g=glare(1.0,(0,0,0),NB,0,.0,2.6);D=1.45
     def up(t):
-        k=sm(t/.16);s.scale=[max(.001,1-.93*sm(t/.13))]*3;s.hide_render=t>.13;q=max(0,t-.10);R=5.2*(1-math.exp(-q*1.9));B1.set((0,0,0),R+.05,(q>0)*1.);B2.set((0,0,0),R*.72+.05,(q>0)*1.);glare_power(fl,14*k*math.exp(-max(0,t-.14)*6.5))
-        for i,h in enumerate(sh): h.scale=[max(.01,R*(1.10-.17*i))]*3;glare_power(h,(q>0)*.55*math.exp(-q*.9))
+        k=sm(t/.16);s.scale=[max(.001,1-.93*sm(t/.13))]*3;s.hide_render=t>.13;q=max(0,t-.10);R=5.2*(1-math.exp(-q*1.9));B1.set((0,0,0),R+.05,(q>0)*1.);B2.set((0,0,0),R*.72+.05,(q>0)*1.);glare_power(wf,14*k*math.exp(-max(0,t-.12)*22));glare_power(fl,k*(1.3+5*math.exp(-max(0,t-.14)*3)));fl.scale=[.55+.55*sm(q/1.0)]*3
+        for i,h in enumerate(sh): h.scale=[max(.01,R*(1.10-.17*i))]*3;h.hide_render=True
         o.hide_render=t<.35;glare_power(g,1.6*sm((t-.35)/.4));spacecam(c,(.0,-9.2-.6*t,.3),(0,0,0),42)
     return up,D
 def G():  # a whole Sun pressed into a dot
@@ -206,8 +206,8 @@ def O1():  # lift a piece away
         k=sm(t/1.6);q=sm((t-1.0)/1.6);nst(o,t*.5);nst(b,t*(.6+5*q));w=.045*q*math.sin(t*60);e.location=V((.05+w,-.35,lr(-.55,.75,k)+w*.7));e.rotation_euler=(rad(4),rad(4*math.sin(t*2)),rad(-28));z=1+.42*q+.10*q*math.sin(t*44);b.scale=(.86*z,1.32*z,.52*z*(1+.5*q));g.location=e.location+V((0,1.6,.1));glare_power(g,2.0*q);l.location=e.location+V((0,-.2,.8));shotcam(c,(.30-.12*t,-5.6+.35*t,1.2),(.05,0,lr(.0,.62,k)),t,40,(0,0,0),.5,0,16);c.data.dof.use_dof=False
     return up,D
 def O2():  # and it lets go
-    stars(1.0);B1=Burst(1500,.032,glow((.10,.36,1),2.6),2,2);B2=Burst(700,.026,glow((1,.36,.06),2.8),3);c=farcam((0,-8,0),(0,0,0),44);fl=glare(9,(0,-1,0),(.88,.94,1),0,0,1.25);sh=glare(1.,(0,0,0),(.12,.38,1),0,.66,1.0);D=1.2
-    def up(t): R=7.5*(1-math.exp(-t*2.3))+.08;B1.set((0,0,0),R,1);B2.set((0,0,0),R*.8,1);glare_power(fl,16*math.exp(-t*19)+.06*math.exp(-t));sh.scale=[R*1.06]*3;glare_power(sh,.9*math.exp(-t*1.2));spacecam(c,(0,-8,.2),(0,0,0),lr(46,43,t/D))
+    stars(1.0);B1=Burst(1500,.032,glow((.10,.36,1),2.6),2,2);B2=Burst(700,.026,glow((1,.36,.06),2.8),3);c=farcam((0,-8,0),(0,0,0),44);wf=glare(9,(0,-2,0),(.88,.94,1),0,0,1.2);fl=glare(7.5,(0,.6,0),(.24,.50,1),0,0,3.2,rays=.8);D=1.2
+    def up(t): R=7.5*(1-math.exp(-t*2.3))+.08;B1.set((0,0,0),R,1);B2.set((0,0,0),R*.8,1);glare_power(wf,16*math.exp(-t*24));glare_power(fl,1.5+6*math.exp(-t*3.5));fl.scale=[.6+.6*sm(t/.8)]*3;spacecam(c,(0,-8,.2),(0,0,0),lr(46,43,t/D))
     return up,D
 def P1():  # seen from space
     S=(-.8,-1,.35);stars(1.0);sunlight(S,4.0);h=empty();e=earth(1.0,sun=S,atm=1.0);d=V((-.10,-1,.30)).normalized();c=farcam((0,-6,0),(0,0,0),40);fb=ball(1,glow((1,.30,.05),2.2),(0,0,0));fb.visible_shadow=False;f2=ball(1,glow((1,.72,.34),3.2),(0,0,0));G_=glare(1.,d*1.3,(1,.36,.08),0,.0,2.6);RR=[SU.ringline(1.0,r=.010,col=(1,.42,.12),s=2.0) for _ in range(3)];p=lampat(d*1.6,0,(1,.62,.30),.2);BU=Burst(420,.013,glow((1,.26,.04),3),4);D=2.0
