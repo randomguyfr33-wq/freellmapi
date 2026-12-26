@@ -1,0 +1,8 @@
+# Facts checked (26 Dec 2026)
+- A sugar cube of it weighs about 1 trillion kg, 1 billion tons, as much as a mountain; about 20 km wide with 1.5 Suns in it; left over when a massive star explodes: https://imagine.gsfc.nasa.gov/science/objects/neutron_stars1.html , https://science.nasa.gov/universe/stories/quick-reads/neutron-stars-are-weird/ (a teaspoon is several sugar cubes, so "about a billion" is on the safe side)
+- Fastest known spins 716 times a second, faster than a kitchen blender: https://public.nrao.edu/news/fastest-pulsar/ , https://phys.org/news/2006-01-astronomers-fastest-spinning-pulsar.html
+- Magnetars would wipe credit cards from far away (NASA pages say 40,000 or 100,000 miles, so the film says "thousands"): https://www.nasa.gov/image-article/chandra-studies-extraordinary-magnetar/ , https://www.esa.int/ESA_Multimedia/Images/2009/06/Illustration_of_a_magnetar
+- Without the star's gravity the stuff bursts apart; a spoonful on Earth would be a giant explosion: https://www.astronomy.com/science/what-would-happen-if-tablespoonful-neutron-star-was-brought-to-earth/ , https://askdruniverse.wsu.edu/2025/06/18/happen-put-piece-neutron-star-earth/ . Decay alone gives about 1e27 joules (gizmodo.com/5805244), all bombs ever built are below about 1e20 J.
+- Surface gravity about 100 billion times Earth's or more (own sum: G * 1.4 Suns / (10 km)^2 = 2e12 m/s2).
+- Closest known, RX J1856.5-3754: 200 to 500 light-years by different measurements, so "hundreds": https://en.wikipedia.org/wiki/RX_J1856.5-3754
+Pictures made in code; star map NASA SVS, Earth NASA, public domain. People: CC0.
