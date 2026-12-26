@@ -64,7 +64,7 @@ def D1():  # hugging the money
         w=.33*(1-z/31);d=.15*(1-z/34);nx=max(1,int(2*w/.165));ny=max(1,int(2*d/.078))
         for i in range(nx):
             for j in range(ny): X.append(((i-(nx-1)/2)*.165+rn.normal(0,.010),.10+(j-(ny-1)/2)*.078+rn.normal(0,.006),DZ+BH/2+z*BH*1.12));A.append(rn.normal(0,.10))
-    for i in range(9): a=i*.7+3.0;r=.46+.12*(i%2);X.append((r*math.cos(a)*1.1,.02+r*.55*math.sin(a),DZ+BH/2));A.append(rn.uniform(0,3))
+    for i in range(9): a=i*.7+3.0;r=.46+.12*(i%2);X.append((r*math.cos(a)*1.1,.02+r*.55*math.sin(a),DZ+BH/2+.0009+.0005*i));A.append(rn.uniform(0,3))
     cash(X,yaw(A));fb=[bundle() for _ in range(5)];c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.6);D=2.3;top=DZ+22*BH*1.12
     def up(t):
         h.reset();s=math.sin(t*4.2);h.spine(27,1.5*s,2*s);h.head(6,16+2*s,-8);h.look(2,-4)
