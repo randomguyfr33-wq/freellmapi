@@ -93,7 +93,7 @@ def E():  # a giant star at the end of its life
     def up(t): k=1+.035*math.sin(t*7)+.05*sm((t-1.8)/1.2)*math.sin(t*22);sun_time(s,t*.35);s.scale=[k]*3;s.rotation_euler=(0,0,.2*t);g.scale=[k]*3;glare_power(g,1.3+1.0*sm((t-2.2)/1.0));spacecam(c,(.3-.2*t,-9.6+.5*t,.4),(0,0,0),lr(44,40,t/D))
     return up,D
 def F():  # boom
-    stars(1.0);s=sun_ball(1.9,(0,0,0),1.5,1.4);c=farcam((0,-9,0),(0,0,0),42);fl=glare(9,(0,-.5,0),(1,.90,.78),0,0,1.3);sh=[glare(1.0,(0,.1*i,0),q,0,.62,1.1) for i,q in enumerate(((1,.26,.05),(.14,.38,1),(.90,.12,.35)))];B1=Burst(1500,.040,glow((1,.22,.03),2.6),2);B2=Burst(900,.030,glow((.16,.42,1),2.8),5);o=nstar(.10,(0,0,0),3,64);g=glare(1.0,(0,0,0),NB,0,.0,2.6);D=1.45
+    stars(1.0);s=sun_ball(1.9,(0,0,0),1.5,1.4);c=farcam((0,-9,0),(0,0,0),42);fl=glare(9,(0,-.5,0),(1,.90,.78),0,0,1.3);sh=[glare(1.0,(0,.1*i,0),q,0,.62,1.1) for i,q in enumerate(((1,.26,.05),(.14,.38,1),(.90,.12,.35)))];B1=Burst(1100,.032,glow((1,.20,.03),2.2),2);B2=Burst(900,.030,glow((.16,.42,1),2.8),5);o=nstar(.10,(0,0,0),3,64);g=glare(1.0,(0,0,0),NB,0,.0,2.6);D=1.45
     def up(t):
         k=sm(t/.16);s.scale=[max(.001,1-.93*sm(t/.13))]*3;s.hide_render=t>.13;q=max(0,t-.10);R=5.2*(1-math.exp(-q*1.9));B1.set((0,0,0),R+.05,(q>0)*1.);B2.set((0,0,0),R*.72+.05,(q>0)*1.);glare_power(fl,14*k*math.exp(-max(0,t-.14)*6.5))
         for i,h in enumerate(sh): h.scale=[max(.01,R*(1.10-.17*i))]*3;glare_power(h,(q>0)*.55*math.exp(-q*.9))
@@ -203,11 +203,11 @@ def N2():  # packed shoulder to shoulder
 def O1():  # lift a piece away
     stars(1.1);o=nstar(3.0,(0,2.4,-3.9),1.5);e,b=spoon(24,1,1.9,plain((.55,.57,.60),.38,.55));c=farcam((0,-6,1),(0,0,0),40);glare(5.6,(0,3.4,-3.9),NB,.8,.52,2.6);sunlight((-.6,-1,.9),2.0,(1,.95,.9),4);l=lampat((0,.1,1.6),420,NB,.6);g=glare(1.4,(0,0,0),(.75,.88,1),0,.0,2.2);D=2.65
     def up(t):
-        k=sm(t/1.6);q=sm((t-1.0)/1.6);nst(o,t*.5);nst(b,t*(.6+5*q));w=.045*q*math.sin(t*60);e.location=V((.05+w,-.35,lr(-.55,.75,k)+w*.7));e.rotation_euler=(rad(4),rad(4*math.sin(t*2)),rad(-28));z=1+.42*q+.10*q*math.sin(t*44);b.scale=(.86*z,1.32*z,.52*z*(1+.5*q));g.location=e.location+V((0,-.3,.1));glare_power(g,2.0*q);l.location=e.location+V((0,-.2,.8));shotcam(c,(.30-.12*t,-5.6+.35*t,1.2),(.05,0,lr(.0,.62,k)),t,40,(0,0,0),.5,0,16);c.data.dof.use_dof=False
+        k=sm(t/1.6);q=sm((t-1.0)/1.6);nst(o,t*.5);nst(b,t*(.6+5*q));w=.045*q*math.sin(t*60);e.location=V((.05+w,-.35,lr(-.55,.75,k)+w*.7));e.rotation_euler=(rad(4),rad(4*math.sin(t*2)),rad(-28));z=1+.42*q+.10*q*math.sin(t*44);b.scale=(.86*z,1.32*z,.52*z*(1+.5*q));g.location=e.location+V((0,1.6,.1));glare_power(g,2.0*q);l.location=e.location+V((0,-.2,.8));shotcam(c,(.30-.12*t,-5.6+.35*t,1.2),(.05,0,lr(.0,.62,k)),t,40,(0,0,0),.5,0,16);c.data.dof.use_dof=False
     return up,D
 def O2():  # and it lets go
     stars(1.0);B1=Burst(1500,.032,glow((.10,.36,1),2.6),2,2);B2=Burst(700,.026,glow((1,.36,.06),2.8),3);c=farcam((0,-8,0),(0,0,0),44);fl=glare(9,(0,-1,0),(.88,.94,1),0,0,1.25);sh=glare(1.,(0,0,0),(.12,.38,1),0,.66,1.0);D=1.2
-    def up(t): R=7.5*(1-math.exp(-t*2.3))+.08;B1.set((0,0,0),R,1);B2.set((0,0,0),R*.8,1);glare_power(fl,16*math.exp(-t*8)+.10*math.exp(-t));sh.scale=[R*1.06]*3;glare_power(sh,.9*math.exp(-t*1.2));spacecam(c,(0,-8,.2),(0,0,0),lr(46,43,t/D))
+    def up(t): R=7.5*(1-math.exp(-t*2.3))+.08;B1.set((0,0,0),R,1);B2.set((0,0,0),R*.8,1);glare_power(fl,16*math.exp(-t*19)+.06*math.exp(-t));sh.scale=[R*1.06]*3;glare_power(sh,.9*math.exp(-t*1.2));spacecam(c,(0,-8,.2),(0,0,0),lr(46,43,t/D))
     return up,D
 def P1():  # seen from space
     S=(-.8,-1,.35);stars(1.0);sunlight(S,4.0);h=empty();e=earth(1.0,sun=S,atm=1.0);d=V((-.10,-1,.30)).normalized();c=farcam((0,-6,0),(0,0,0),40);fb=ball(1,glow((1,.30,.05),2.2),(0,0,0));fb.visible_shadow=False;f2=ball(1,glow((1,.72,.34),3.2),(0,0,0));G_=glare(1.,d*1.3,(1,.36,.08),0,.0,2.6);RR=[SU.ringline(1.0,r=.010,col=(1,.42,.12),s=2.0) for _ in range(3)];p=lampat(d*1.6,0,(1,.62,.30),.2);BU=Burst(420,.013,glow((1,.26,.04),3),4);D=2.0
@@ -259,7 +259,7 @@ def R2():  # a very long dotted line
 def icecream(c):
     m,t,b=newmat('ice');T=NT(t);tc=T.n('TexCoord');n=T.n('TexNoise');T.L.new(tc.outputs['Object'],n.inputs[0]);n.inputs['Scale'].default_value=190;n.inputs['Detail'].default_value=6;T.L.new(T.mix(T.ss(n.outputs[0],.3,.7),tuple(q*.82 for q in c)+(1,),(*c,1)),b.inputs['Base Color']);b.inputs['Roughness'].default_value=.55;bp=T.n('Bump');bp.inputs['Strength'].default_value=.9;bp.inputs['Distance'].default_value=.0022;T.L.new(n.outputs[0],bp.inputs['Height']);T.L.new(bp.outputs[0],b.inputs['Normal']);return m
 def S1():  # a better spoonful
-    PA.room();bw=lathe([(0,0),(.030,0),(.034,.006),(.060,.034),(.074,.060),(.076,.062),(.073,.062),(.058,.038),(.030,.012),(0,.010)],plain((.16,.34,.46),.2,0,.7),(0,-.06,DZ));C_=[(.82,.62,.48),(.36,.17,.09),(.80,.36,.42)];S_=[meta([(0,0,0,.030),(.014,.006,-.010,.020),(-.015,.004,-.010,.020),(.002,-.016,-.010,.020),(.0,.014,.006,.018)]+[(.027*math.cos(a),.027*math.sin(a),-.019+.003*math.sin(a*3),.008) for a in np.linspace(0,6.0,11)],icecream(q),.0028) for q in C_]
+    PA.room();bw=lathe([(0,0),(.030,0),(.034,.006),(.060,.034),(.074,.060),(.076,.062),(.073,.062),(.058,.038),(.030,.012),(0,.010)],plain((.16,.34,.46),.2,0,.7),(0,-.06,DZ));C_=[(.82,.62,.48),(.36,.17,.09),(.80,.36,.42)];S_=[meta([(0,0,0,.030),(.014,.006,-.010,.020),(-.015,.004,-.010,.020),(.002,-.016,-.010,.020),(.0,.014,.006,.018)]+[(.020*math.cos(a),.020*math.sin(a),-.016+.003*math.sin(a*3),.008) for a in np.linspace(0,6.0,11)],icecream(q),.0028) for q in C_]
     for o,p in zip(S_,((-.028,-.075,DZ+.062),(.030,-.070,DZ+.060),(.0,-.030,DZ+.068))): o.location=p
     e=spoonmesh(1.0);sc=meta([(0,0,.004,.0135),(.004,.008,.004,.011),(-.004,-.008,.004,.011)],icecream(C_[0]),.0022);sc.parent=e;c=cam((0,-.5,1.0),(0,-.06,DZ+.05),36,.4,2.8);D=1.75
     def up(t): k=sm(t/1.0);e.location=V((.012,-.095,lr(DZ+.092,DZ+.175,k)));e.rotation_euler=(rad(lr(-20,-4,k)),0,rad(38));shotcam(c,(.14-.05*t,-.46+.03*t,DZ+.23),(0,-.07,lr(DZ+.075,DZ+.115,k)),t,38,(0,-.09,DZ+.12),.5,0,22);c.data.dof.aperture_fstop=5.6
