@@ -117,7 +117,7 @@ def snowfall(n,seed,box_=((-3,3),(-1,6),(0,5)),r_=.009,fall=.45,wind=-.25):
     def set_(t): p=P0.copy();p[:,2]=z0+(p[:,2]-z0-fall*sp*t)%(z1-z0);p[:,0]=x0+(p[:,0]-x0+wind*t+.10*np.sin(t*1.7+ph))%(x1-x0);me.vertices.foreach_set('co',(np.repeat(p,len(bv),0)+np.tile(bv,(n,1))).astype(np.float32).ravel());me.update()
     return set_
 def N():  # an old tree stands on in the dark
-    stars(2.6,galaxy(3,32,70),.05);far((.5,.55,.62));sn=ground((.10,.08,.05),(.07,.055,.04),1.2,.05,snow=1);grid(-60,60,-10,120,120,120,lambda X,Y:.25*fbm(X*.16,Y*.16,4,2),sn);fr=ground((.10,.075,.055),(.06,.045,.035),7,.03,snow=.42);tree((0,7,0),8.2,2,leaves=0,bark=fr);[tree((x,y,0),6,i+11,leaves=0,bark=fr) for i,(x,y) in enumerate(((-6,17),(6.5,19),(2,27)))];sunlight((-.6,.55,.55),.75,COLD,8);area((3.5,1.5,4),(0,7,3),3,160,(.65,.80,1));s=snowfall(420,2,((-4,4),(-2,8),(0,7)));c=cam((0,-3,1.2),(0,7,3.6),50);D=2.75
+    stars(2.6,galaxy(3,32,70),.05);far((.5,.55,.62));sn=ground((.10,.08,.05),(.07,.055,.04),1.2,.05,snow=1);grid(-60,60,-10,120,120,120,lambda X,Y:.25*fbm(X*.16,Y*.16,4,2),sn);fr=ground((.10,.075,.055),(.06,.045,.035),7,.03,snow=.42);tree((0,7,-.15),8.2,2,leaves=0,bark=fr);gh=float(.25*fbm(np.array([[0.]]),np.array([[7*.16]]),4,2).ravel()[0]);md=ball(1,sn,(.03,6.95,gh-.02));md.scale=(.85,.75,.34);[tree((x,y,-.3),6,i+11,leaves=0,bark=fr) for i,(x,y) in enumerate(((-6,17),(6.5,19),(2,27)))];sunlight((-.6,.55,.55),.75,COLD,8);area((3.5,1.5,4),(0,7,3),3,160,(.65,.80,1));s=snowfall(420,2,((-4,4),(-2,8),(0,7)));c=cam((0,-3,1.2),(0,7,3.6),50);D=2.75
     def up(t): s(t);shotcam(c,(.25-.12*t,-3.2+.22*t,1.15),(0,7,3.7),t,52,(0,7,3),.4,0,11);c.data.dof.use_dof=False
     return up,D
 def ringline(R,n=128,r=.012,col=(.55,.72,1),s=2.2,gap=None): return tube([(R*math.cos(a),R*math.sin(a),0) for a in [i*2*math.pi/n for i in range(n+1)]],r,glow(col,s))
@@ -149,7 +149,7 @@ def P2():  # eighteen miles a second
         spacecam(c,(.35-.1*t,-3.7,.1),(.05,0,.05),44)
     return up,D
 def jackets(who,col,z0=.90,**k): h=make(who,**k);puffer(h,col,z0=z0);return h
-GJ=dict(outfit='male_casualsuit02',tex={'male_casualsuit02':'tee_green.jpg'},st=dict(style='side',color=(.085,.028,.011),scale=.55,lift=.35))
+GJ=dict(outfit='male_casualsuit02',tex={'male_casualsuit02':'tee_green.jpg'},st=dict(style='crop',color=(.030,.011,.005),scale=.50,lift=.10))
 class Breath:
     def __init__(s,n=5): s.g=[glare(.12,(0,0,0),(.75,.83,.95),0,0,1.6) for _ in range(n)]
     def set(s,f,t,d=(.05,-1,0),k=.055):
@@ -175,7 +175,7 @@ def S():  # warm by the hot spring
         fl.energy=22+5*math.sin(t*23)+4*math.sin(t*37);pm.set(t)
         for q,s in((h,1),(k,-1)):
             q.reset();sit(q,.13,-.40,.42,6);q.spine(12,0,0);q.head(6+2*math.sin(t*2+s),0,s*lr(4,14,sm((t-.8)/.5)));q.look(3,s*4);L=(q.fk('upperarm01.L')[1].z+q.fk('upperarm01.R')[1].z)/2
-            for sd,x in(('L',1),('R',-1)): q.arm(sd,V((x*.12,-.46,L-.24+.01*math.sin(t*7+x))),pole=(x,.3,-.7),fingers=(-x*.15,-.85,.40),palm=(0,-.45,-.9));q.curl(sd,14,6)
+            for sd,x in(('L',1),('R',-1)): q.arm(sd,V((x*.17,-.50,L-.22+.01*math.sin(t*7+x))),pole=(x*.6,.3,-.8),fingers=(-x*.12,-.95,.25),palm=(0,-.30,-.95));q.curl(sd,14,6)
             q.expr({'calm':.7,'worry':.35},eye_closure=blink(t,.9 if s>0 else 1.5));q.apply();onhead(q,B1 if s>0 else B2,.044 if s>0 else .050);onneck(q,S1 if s>0 else S2)
         shotcam(c,(.12-.08*t,-2.55+.10*t,1.22),(0,.3,.66),t,45,face_at(h),.7,0,14)
     return up,D
