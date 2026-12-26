@@ -198,7 +198,7 @@ def make(n,**k):  # skin pores fade out unless it is a close-up (hi=1): in hard 
 def onhead(h,o,off=(0,0,0),rot=(0,0,0)):  # fix a prop to the head; off is measured from the point between the eyes
     b=h.rig.data.bones['head'];o.parent=h.rig;o.parent_type='BONE';o.parent_bone='head';o.matrix_parent_inverse=(b.matrix_local@Matrix.Translation((0,b.length,0))).inverted();o.location=h.eyeh+V(off);o.rotation_euler=[rad(q) for q in rot];return o
 def hardhat(h,c=(.75,.42,.03)):
-    m=plain(c,.35,0,.5);pr=[(.0,.114),(.045,.109),(.085,.089),(.108,.056),(.115,.02),(.116,0),(.150,-.008),(.150,-.012),(.114,-.006)];s=lathe(pr,m,n=40);s.scale=(.90,1.10,1);r=[box(.018,.17,.012,m,(x,0,.099),bev=.005) for x in(-.035,0,.035)];return onhead(h,par([s]+r,empty()),(0,.075,.058),(-6,0,0))
+    m=plain(c,.35,0,.5);pr=[(.0,.114),(.045,.109),(.085,.089),(.108,.056),(.115,.02),(.116,0),(.150,-.008),(.150,-.012),(.114,-.006)];s=lathe(pr,m,n=40);s.scale=(.90,1.10,1);Z=lambda x,y:float(np.interp(math.hypot(x/.90,y/1.10),[q[0] for q in pr[:5]],[q[1] for q in pr[:5]]));r=[tube([(x,y,Z(x,y)-.001-.016*abs(y/.095)**5) for y in np.linspace(-.095,.095,25)],.0065,m) for x in(-.033,0,.033)];return onhead(h,par([s]+r,empty()),(0,.075,.058),(-6,0,0))
 def fall(h,t,amp=1,seed=0):  # skydiver on his back or belly: limbs spread and flailing
     h.reset();h.spine(-14+5*math.sin(t*5+seed),4*math.sin(t*4.1),0);h.head(-6+6*math.sin(t*4.7),5*math.sin(t*3.9),0)
     for sd,s in(('L',1),('R',-1)):

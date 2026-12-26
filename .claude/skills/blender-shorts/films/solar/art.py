@@ -43,3 +43,12 @@ im=Image.new('RGB',(700,1400),(10,12,18));d=ImageDraw.Draw(im);d.text((350,300),
 import numpy as np
 q=np.asarray(Image.open(T+'wtee.jpg').convert('RGB')).astype(float);y=(abs(q-np.array([188,150,70])).max(2)<40)[...,None]
 Image.fromarray(np.where(y,q*np.array([26,38,78])/np.array([188,150,70]),q).clip(0,255).astype('uint8')).save(T+'wtee_navy.jpg',quality=93)
+# control room dials: grid power
+def dial(f,title,unit,mx,st,sub,red=None):
+    n=1024;im=Image.new('RGB',(n,n),(226,220,204));d=ImageDraw.Draw(im);c=n/2;a=lambda v:math.radians(-128+256*v/mx-90)
+    if red: d.arc((90,90,n-90,n-90),math.degrees(a(red[0])),math.degrees(a(red[1])),fill=(178,34,22),width=34)
+    for k in range(int(mx/sub)+1):
+        v=k*sub;big=v%st==0;r0,r1=(c-150 if big else c-120),c-88;q=a(v);d.line((c+r0*math.cos(q),c+r0*math.sin(q),c+r1*math.cos(q),c+r1*math.sin(q)),fill=(20,20,22),width=9 if big else 5)
+        if big: d.text((c+(c-205)*math.cos(q),c+(c-205)*math.sin(q)),str(int(v)),font=F(66),fill=(20,20,22),anchor='mm')
+    d.text((c,c+190),title,font=F(74),fill=(20,20,22),anchor='mm');d.text((c,c+280),unit,font=F(44),fill=(70,68,62),anchor='mm');im.save(T+f)
+dial('power.png','POWER','PERCENT',100,20,5)
