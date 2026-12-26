@@ -192,7 +192,7 @@ def scalepic(n): return screen(f'scale{n}.png',[(str(n),285 if n>99 else 330,170
 def scales(num,mars_=0):  # bathroom scale with bare-looking feet and a big display
     if mars_: habitat(win=False)
     else: world((.5,.55,.65),.22);tl=RG.SU and plain((.52,.56,.58),.22,0,.5);floor(5,5,plain((.30,.33,.35),.25,0,.4));[box(.30,.30,.012,tl,(-1.2+i*.305,-.9+j*.305,.004),bev=.003) for i in range(9) for j in range(9)];wall(5,2.6,paint((.36,.44,.46)),(0,1.5,0),0,None,plain((.62,.61,.58),.5));box(1.0,.7,.02,fabric((.16,.30,.36),260),(0,-.62,.02))
-    e=empty((0,0,.012));w=plain((.62,.62,.61),.2,0,.8);par([box(.40,.38,.045,w,(0,0,.028),bev=.016,seg=5),box(.20,.085,.012,plain((.015,.015,.018),.12,0,1),(0,-.143,.0505),bev=.005)],e);S_=[(pic(.180,.080,scalepic(n),(0,-.143,.0573),(0,0,0),em=2.0),n) for n in num];[setattr(o,'parent',e) for o,_ in S_];h=make('guy',st=None,shoes='shoes05');h.rig.location=(0,.108,.062);return S_,h
+    e=empty((0,0,.012));w=plain((.62,.62,.61),.2,0,.8);par([box(.40,.38,.045,w,(0,0,.028),bev=.016,seg=5),box(.20,.085,.012,plain((.015,.015,.018),.12,0,1),(0,-.143,.0505),bev=.005)],e);S_=[(pic(.180,.080,scalepic(n),(0,-.143,.0573),(0,0,0),em=2.0),n) for n in num];[setattr(o,'parent',e) for o,_ in S_];h=make('guy',st=None,shoes='shoes01');h.rig.location=(0,.108,.062);return S_,h
 def Q():  # a hundred pounds on Earth
     S_,h=scales((0,46,83,100));area((-.9,-1.3,1.6),(0,0,.1),.8,24,(1,.95,.88));area((1.1,.2,1.4),(0,0,.1),.6,10,COLD);c=cam((0,-.7,.6),(0,0,.1),34,.8,4.5);D=2.15
     def up(t):
@@ -307,7 +307,7 @@ def cover():
     if not os.path.exists(q):
         im=Image.new('RGB',(900,1200),(206,92,40));d=ImageDraw.Draw(im);a=np.asarray(im).astype(float);y=np.linspace(0,1,1200)[:,None,None];a=np.array([232,150,84])*(1-y)+np.array([150,58,26])*y;im=Image.fromarray(np.repeat(a,900,1).astype('uint8'));f=os.environ.get('SHORTS',os.path.expanduser('~/shorts'))+'/films/mars/st/H_1.4.png'
         if os.path.exists(f): p=Image.open(f).convert('RGB');p=p.resize((900,1600)).crop((0,190,900,1190));im.paste(p,(0,200))
-        d=ImageDraw.Draw(im);d.rectangle((0,0,900,215),fill=(24,16,14));d.text((450,108),'MARS WEEKLY',font=ImageFont.truetype(FB,112),fill=(255,206,150),anchor='mm');d.rectangle((0,950,900,1200),fill=(24,16,14));d.text((450,1020),'MOST FAMOUS',font=ImageFont.truetype(FB,98),fill='white',anchor='mm');d.text((450,1130),'PERSON ALIVE!',font=ImageFont.truetype(FB,98),fill=(255,206,150),anchor='mm');im.save(q)
+        d=ImageDraw.Draw(im);d.rectangle((0,0,900,215),fill=(24,16,14));d.text((450,108),'MARS WEEKLY',font=ImageFont.truetype(FB,98),fill=(255,206,150),anchor='mm');d.rectangle((0,950,900,1200),fill=(24,16,14));d.text((450,1020),'MOST FAMOUS',font=ImageFont.truetype(FB,98),fill='white',anchor='mm');d.text((450,1130),'PERSON ALIVE!',font=ImageFont.truetype(FB,98),fill=(255,206,150),anchor='mm');im.save(q)
     return q
 def Ah():  # on the cover
     habitat();h=make('guy');h.rig.location=(0,.55,0);mg=par([box(.27,.006,.36,plain((.6,.6,.58),.5),(0,.004,0),bev=0),pic(.27,.36,cover(),(0,0,0),r=.3,em=.12)],empty());area((-1.0,-1.3,2.1),(0,.3,1.4),.9,40,(1,.92,.82));area((1.4,-.2,1.9),(0,.5,1.5),.5,12,(1,.62,.42));c=cam((0,-1.2,1.6),(0,.5,1.4),40,1.8,4.5);D=2.45
