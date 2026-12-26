@@ -7,10 +7,11 @@ E = os.path.dirname(os.path.abspath(__file__)); film = sys.argv[1]; R = os.envir
 from render import cuts, good
 J = json.load(open(W + '/timing.json')); C = J['CAP']; SH = cuts(); w, h = 1080, 1920; FT = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 66)
 yy, xx = np.mgrid[0:h, 0:w]; vg = (1 - .26 * np.clip(((xx / w - .5) ** 2 * 2.2 + (yy / h - .5) ** 2 * 1.5), 0, 1))[..., None].astype(np.float32)
+def fit(s): L = FT.getlength(s); return FT if L <= 960 else FT.font_variant(size=int(66 * 958 / L))   # a caption a little too wide is drawn a little smaller
 def cap(t):
     s = next((c[2] for c in C if c[0] <= t < c[1]), ''); im = Image.new('RGBA', (w, h))
     if s:
-        k = Image.new('L', (w, h)); ImageDraw.Draw(k).text((w / 2, 1500), s, font=FT, fill=255, anchor='mm', stroke_width=5); b = k.filter(ImageFilter.GaussianBlur(7)); im = Image.composite(Image.new('RGBA', (w, h), (0, 0, 0, 205)), im, b.point(lambda v: min(255, v * 2))); ImageDraw.Draw(im).text((w / 2, 1500), s, font=FT, fill=(255, 255, 255, 255), anchor='mm', stroke_width=3, stroke_fill=(12, 12, 14, 235))
+        k = Image.new('L', (w, h)); ImageDraw.Draw(k).text((w / 2, 1500), s, font=fit(s), fill=255, anchor='mm', stroke_width=5); b = k.filter(ImageFilter.GaussianBlur(7)); im = Image.composite(Image.new('RGBA', (w, h), (0, 0, 0, 205)), im, b.point(lambda v: min(255, v * 2))); ImageDraw.Draw(im).text((w / 2, 1500), s, font=fit(s), fill=(255, 255, 255, 255), anchor='mm', stroke_width=3, stroke_fill=(12, 12, 14, 235))
     return im
 def go(i):
     n, a, _, o = next(s for s in SH if s[1] <= i < s[2]); im = Image.open(f'{W}/fr/{n}_{i - a + o:04d}.png').convert('RGB').resize((w, h), Image.LANCZOS); x = np.asarray(im).astype(np.float32) * vg; rn = np.random.default_rng(i)
@@ -18,7 +19,7 @@ def go(i):
 if __name__ == '__main__':
     miss = [f'{n}_{i:04d}' for n, a, b, o in SH for i in range(o, o + b - a) if not good(f'{W}/fr/{n}_{i:04d}.png')]
     if miss: sys.exit(f'{len(miss)} frames missing or broken: {miss[:8]}')
-    long = [c[2] for c in C if FT.getlength(c[2]) > 960]
+    long = [c[2] for c in C if FT.getlength(c[2]) > 1020]
     if long: sys.exit(f'captions too wide, split them: {long}')
     os.makedirs(W + '/out', exist_ok=True); subprocess.run([sys.executable, F + '/mix.py'], env={**os.environ, 'FILMDIR': W, 'PYTHONPATH': E}, check=True)
     with ProcessPoolExecutor(4) as p: list(p.map(go, range(SH[-1][2]), chunksize=8))
